@@ -452,7 +452,9 @@ def get_embedder():
     if _EMBEDDER is None:
         with _EMBEDDER_LOCK:
             if _EMBEDDER is None:
-                path = (os.environ.get("K4AA_SIGLIP_PATH") or "").strip() or "/opt/siglip2-vision"
+                path = (
+                    os.environ.get("K4AA_SIGLIP_PATH") or ""
+                ).strip() or "/opt/siglip2-vision"
                 if not os.path.isdir(path):
                     raise K4aaError("siglip_model_unavailable")
                 try:
