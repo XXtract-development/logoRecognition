@@ -138,7 +138,7 @@ Op ACC halen Triman en Groene Punt elk in twee runs ≥ 80% gevonden en ≤ 10% 
 
 - De zekerheidsdrempel is 0,9, zoals bij Nutri-Score. n8n stuurt die waarde al mee.
 - Haalt één van de twee de eis niet, dan gaat alleen de ander naar bruikbaar. De code voor beide wordt wel uitgerold.
-- De meetkosten zijn ongeveer $7 per volledige run, met een plafond van $15 voor twee runs. Een bijsturing vraagt dus extra budget, en daarvoor eerst akkoord.
+- De meetkosten zijn ongeveer $7 per volledige run. Het budget is $30 (besluit Friso 30-11): twee runs, en bij net niet halen één bijsturing met opnieuw twee runs. Daarna stopt het werk met de uitkomst en opties.
 - Hoogstens één bijsturing, op aggregaten. Die bijsturing gebeurt op dezelfde 352 etiketten en is dus afstemmen op de toetsset; het rapport noemt dat als beperking.
 - Het Triman-beeld op het blad: de bouwer stelt de bron vast (een actieve referentie die niet uit de 352 komt, anders het beeld uit de GS1-gids).
 - n8n is de enige afzender van het platte veld `packagingMarkedLabelAccreditationCode` naar de AI-service.
