@@ -65,6 +65,8 @@ TOP15 = sorted(
     ]
 )
 # The only codes this route may hand out as a usable proposal; the rest are doubtful.
+# SPEC-triman-groene-punt CAP-9 (30-11): vegan logos stay out until an expert check confirms which are valid.
+# The aiService allowed-code gate must keep the same list (outside this repo).
 BRUIKBAAR = frozenset(
     {
         "WEIDEMELK",
@@ -72,8 +74,6 @@ BRUIKBAAR = frozenset(
         "RAINFOREST_ALLIANCE_PEOPLE_NATURE",
         "FOREST_STEWARDSHIP_COUNCIL_MIX",
         "BETER_LEVEN_1_STER",
-        "VEGAN_SOCIETY_VEGAN_LOGO",
-        "EUROPEAN_V_LABEL_VEGAN",
     }
 )
 

@@ -2,6 +2,9 @@
 
 ## 30 november 2026
 
+**Logoherkenning: vegan-keurmerken worden niet meer als zeker aangeleverd**
+- Vegan-logo's die de logoherkenning vindt, krijgen voortaan de status twijfelachtig en gaan naar controle, net als Groene Punt en Triman.
+
 **Logoherkenning: vastgelopen scans en oude resultaten zijn betrouwbaarder**
 - Een scan die vastloopt of crasht wordt nu ook in de scangeschiedenis als mislukt vastgelegd.
 - Een eerder herkenningsresultaat wordt alleen nog hergebruikt als de set referentielogo's sinds die keer niet is veranderd.
