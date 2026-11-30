@@ -1,4 +1,4 @@
-"""Bouwt het K4-aa-referentieblad met 15 tegels (SPEC-nutriscore-k4aa-de CAP-1).
+"""Bouwt het K4-aa-referentieblad met 15 tegels (SPEC-nutriscore-k4aa-de CAP-1) en zet daarna de Triman-tegel (SPEC-triman-groene-punt CAP-1).
 
 Het blad van de spike (13 tegels, sha256 d39f1905...) levert de bestaande tegels als celuitsneden;
 Nutri-Score D en E komen uit de synthetische seeds (zelfde stijl als A/B/C). De tegels staan
@@ -26,6 +26,9 @@ OLD = sorted(
     ]
 )  # fmt: skip
 TILES = sorted(OLD + ["NUTRISCORE_D", "NUTRISCORE_E"])
+# SPEC-triman-groene-punt CAP-1: TRIMAN staat buiten de alfabetische volgorde, in de vrije cel
+# (rij 4, kolom 4), zodat de 15 andere tegels niet verschuiven.
+TRIMAN_CEL = (3, 3)
 FONT = "/System/Library/Fonts/Supplemental/Arial.ttf"
 
 
@@ -58,6 +61,17 @@ def _new_tile(seed, code):
     return cell
 
 
+def add_triman(sheet, bron):
+    """SPEC-triman-groene-punt CAP-1: zet de Triman-tegel in de vrije cel van een bestaand blad (bytes of pad)."""
+    im = Image.open(io.BytesIO(sheet) if isinstance(sheet, bytes) else sheet).convert(
+        "RGB"
+    )
+    im.paste(_new_tile(bron, "TRIMAN"), _cell(*TRIMAN_CEL)[:2])
+    out = io.BytesIO()
+    im.save(out, "PNG")
+    return out.getvalue()
+
+
 def build(base, seeds):
     """base: spike sheet (path or bytes); seeds: {"NUTRISCORE_D": path, "NUTRISCORE_E": path} → PNG bytes."""
     old = Image.open(io.BytesIO(base) if isinstance(base, bytes) else base).convert(
@@ -76,11 +90,24 @@ def build(base, seeds):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", required=True)
-    ap.add_argument("--seed-d", required=True)
-    ap.add_argument("--seed-e", required=True)
+    ap.add_argument("--base")
+    ap.add_argument("--seed-d")
+    ap.add_argument("--seed-e")
+    ap.add_argument(
+        "--triman",
+        help="bronbeeld Triman (GS1-gidsbeeld); met --sheet alleen die tegel toevoegen",
+    )
+    ap.add_argument("--sheet", help="bestaand blad waarin de Triman-tegel komt")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    data = build(a.base, {"NUTRISCORE_D": a.seed_d, "NUTRISCORE_E": a.seed_e})
+    if a.triman:
+        if not a.sheet:
+            ap.error("--triman vraagt om --sheet")
+        with open(a.sheet, "rb") as fh:
+            data = add_triman(fh.read(), a.triman)
+    else:
+        if not (a.base and a.seed_d and a.seed_e):
+            ap.error("--base, --seed-d en --seed-e zijn nodig")
+        data = build(a.base, {"NUTRISCORE_D": a.seed_d, "NUTRISCORE_E": a.seed_e})
     with open(a.out, "wb") as fh:
         fh.write(data)

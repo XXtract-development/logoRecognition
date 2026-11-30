@@ -1,0 +1,29 @@
+{
+  "run_key": "story-spec-triman-groene-punt",
+  "decision_mode": "criteria",
+  "links": {
+    "trace_report_path": "_bmad-output/test-artifacts/trace/traceability-matrix-story-spec-triman-groene-punt.md",
+    "trace_report_url": "",
+    "artifact_url": "",
+    "journey_evidence_url": ""
+  },
+  "tests": {
+    "total": 119,
+    "passed": 119,
+    "failed": 0,
+    "skipped_cases": 0,
+    "fixme_cases": 0,
+    "pending_cases": 0,
+    "scope": "gerichte k4aa-set, incl. 8 triman-tests"
+  },
+  "heuristics": {
+    "ui_journey_status": "not_applicable",
+    "ui_state_status": "not_applicable"
+  },
+  "oracle": {
+    "granularity": "criteria",
+    "coverageBasis": "acceptance_criteria",
+    "oracleResolutionMode": "formal_requirements",
+    "oracleConfidence": "high"
+  }
+}

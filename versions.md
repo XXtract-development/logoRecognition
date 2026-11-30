@@ -1,5 +1,12 @@
 # Versiegeschiedenis
 
+## 30 november 2026
+
+**Logoherkenning: Triman wordt herkend**
+- De herkenningsroute krijgt een eigen keurmerk voor Triman, los van de Groene Punt.
+- Triman wordt nog niet naar de productdata geschreven; dat gebeurt pas na een meting op de testomgeving.
+- De route staat standaard uit; voor gewone gebruikers verandert er niets.
+
 ## 25 november 2026
 
 **Logoherkenning: Nutri-Score-letter wordt apart van het uitgesneden label gelezen**

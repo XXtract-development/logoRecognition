@@ -1,0 +1,37 @@
+{
+  "run_key": "story-spec-triman-groene-punt",
+  "decision": "PASS",
+  "scope": "CAP-1",
+  "gate_policy": {
+    "p0_required": 100,
+    "p1_target": 90,
+    "p1_minimum": 80,
+    "overall_minimum": 80,
+    "source": "skill defaults"
+  },
+  "coverage": {
+    "p0": {
+      "covered": 2,
+      "total": 2,
+      "pct": 100
+    },
+    "p1": {
+      "covered": 5,
+      "total": 5,
+      "pct": 100
+    },
+    "overall": {
+      "covered": 7,
+      "total": 7,
+      "pct": 100
+    }
+  },
+  "concerns": [
+    "test 8 slaat over zonder toetsmap",
+    "SigLIP-test met vaste embeddings bewijst logica, niet herkenning (CAP-2)",
+    "GS1-bron 112px, 2x vergroot op blad",
+    "blad-TRIMAN buiten alfabetische volgorde (bewust)",
+    "prioriteiten afgeleid"
+  ],
+  "blocking": []
+}

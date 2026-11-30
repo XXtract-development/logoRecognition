@@ -5,7 +5,7 @@ Contract: _bmad-output/specs/spec-logo-scan-k4aa/{SPEC,ontwerp}.md and
 _bmad-output/specs/spec-nutriscore-k4aa-de/SPEC.md.
 
 Windows and model settings are byte-equal to the spike (fase-b/fb_k1.py, fb_common.py);
-prompt, schema and reference sheet deviate on purpose (Nutri-Score D/E); all are pinned in
+prompt, schema and reference sheet deviate on purpose (Nutri-Score D/E, TRIMAN); all are pinned in
 tests/test_k4aa_atdd.py.
 Logs carry error classes and counts only: never the key, an image, the prompt or an answer.
 """
@@ -61,6 +61,7 @@ TOP15 = sorted(
         "NUTRISCORE_C",
         "NUTRISCORE_B",
         "VEGAN_SOCIETY_VEGAN_LOGO",
+        "TRIMAN",  # SPEC-triman-groene-punt CAP-1
     ]
 )
 # The only codes this route may hand out as a usable proposal; the rest are doubtful.
@@ -76,13 +77,13 @@ BRUIKBAAR = frozenset(
     }
 )
 
-# --- K1a prompt (verbatim from the spike) -------------------------------------
+# --- K1a prompt (spike base, changes: see module docstring) -------------------------------------
 OMSCHRIJVING = {
     "BETER_LEVEN_1_STER": "Dutch 'Beter Leven' animal-welfare mark with exactly ONE star (2 or 3 stars: use \"ander\").",  # noqa: E501
     "EUROPEAN_V_LABEL_VEGAN": "European V-Label: a V with a leaf, with the word 'vegan'.",
     "EU_ORGANIC_FARMING": "EU organic logo: white stars forming a leaf on a green rectangle.",  # noqa: E501
     "FOREST_STEWARDSHIP_COUNCIL_MIX": "FSC tree-and-check logo with the word 'MIX' (FSC 100% or FSC Recycled: use \"ander\").",  # noqa: E501
-    "GREEN_DOT": "Der Gruene Punkt / Green Dot: two interlocking arrows forming a circle.",  # noqa: E501
+    "GREEN_DOT": 'Der Gruene Punkt / Green Dot: two interlocking arrows forming a circle. Not Triman: Triman has a solid figure standing inside an open circle of arrows (use "TRIMAN").',  # noqa: E501
     "MARINE_STEWARDSHIP_COUNCIL_LABEL": "MSC blue ecolabel: a fish shape with a tick, 'MSC'.",  # noqa: E501
     "NUTRISCORE_A": "Nutri-Score bar with the letter A highlighted (enlarged).",
     "NUTRISCORE_B": "Nutri-Score bar with the letter B highlighted (enlarged).",
@@ -91,8 +92,10 @@ OMSCHRIJVING = {
     "NUTRISCORE_E": "Nutri-Score bar with the letter E highlighted (enlarged).",
     "PREGNANCY_WARNING": "Alcohol warning pictogram: silhouette of a pregnant woman (often drinking) inside a circle with a diagonal strike-through. Not on the reference sheet.",  # noqa: E501
     "RAINFOREST_ALLIANCE_PEOPLE_NATURE": "Rainforest Alliance seal: a round seal with a frog and the text 'Rainforest Alliance' and 'people & nature'.",  # noqa: E501
-    "RECYCLABLE_GENERAL_CLAIM": "Generic recycling symbol: a Moebius loop of three chasing arrows WITHOUT a material number or material name (numbered resin codes, sorting/bin pictograms, Triman and 'recycled content' seals: use \"ander\").",  # noqa: E501
+    "RECYCLABLE_GENERAL_CLAIM": "Generic recycling symbol: a Moebius loop of three chasing arrows WITHOUT a material number or material name (numbered resin codes, sorting/bin pictograms, 'recycled content' seals: use \"ander\").",  # noqa: E501
     "VEGAN": "Generic vegan claim badge or stamp with the word 'VEGAN' that is neither the V-Label nor the Vegan Society sunflower. Not on the reference sheet.",  # noqa: E501
+    # SPEC-triman-groene-punt CAP-1: eigen code, eigen vak op het referentieblad (rij 4, kolom 4).
+    "TRIMAN": 'Triman: a solid figure standing inside an open circle of arrows, one arm reaching toward the arrowhead. Not a material code, not a bin or sorting-panel icon, and not Der Gruene Punkt (use "GREEN_DOT" for that).',  # noqa: E501
     "VEGAN_SOCIETY_VEGAN_LOGO": "The Vegan Society trademark: a sunflower-like flower with the word 'VEGAN'.",  # noqa: E501
     "WEIDEMELK": "Dutch 'Weidemelk' (meadow milk) logo: a round badge with a cow and the word 'WEIDEMELK' around it.",  # noqa: E501
 }
