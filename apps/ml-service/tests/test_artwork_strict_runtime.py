@@ -182,46 +182,143 @@ async def test_strict_reference_storage_failure_exercises_actual_loader(
     assert captured["http_client"].connection_pool_kw["retries"].total is False
 
 
+async def _drain_admitted(route):
+    # Spec SPEC-flaky-admission-cancel CAP-1: wait for the admitted work itself, with a
+    # failure deadline instead of a fixed sleep.
+    pending = set(route._STRICT_TASKS)
+    if pending:
+        _, not_done = await asyncio.wait(pending, timeout=5)
+        assert not not_done, "admitted work did not finish within 5 s"
+
+
 @pytest.mark.asyncio
 async def test_actual_work_holds_admission_after_caller_cancellation(runtime):
     route, _, model, _, _, app = runtime
     import threading
 
+    lock = threading.Lock()
     entered = 0
     started = threading.Event()
     release = threading.Event()
 
     def blocked_embedding(image, **kwargs):
         nonlocal entered
-        entered += 1
-        if entered == 2:
+        with lock:
+            entered += 1
+            call = entered
+        if call == 2:
             started.set()
         release.wait(2)
         return np.ones(512, dtype=np.float32)
 
     model.generate_embedding_sync.side_effect = blocked_embedding
+    second = None
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://test"
     ) as client:
         first = asyncio.create_task(client.post("/ml/artwork/classify", json=payload()))
-        second = asyncio.create_task(
-            client.post("/ml/artwork/classify", json=payload())
-        )
-        for _ in range(100):
-            if started.is_set():
-                break
-            await asyncio.sleep(0.005)
-        assert started.is_set()
-        first.cancel()
-        with pytest.raises(asyncio.CancelledError):
-            await first
-        assert len(route._STRICT_TASKS) == 2
-        busy = await client.post("/ml/artwork/classify", json=payload())
-        assert busy.status_code == 503
-        release.set()
-        await second
-        await asyncio.sleep(0)
-        assert not route._STRICT_TASKS
+        try:
+            second = asyncio.create_task(
+                client.post("/ml/artwork/classify", json=payload())
+            )
+            for _ in range(100):
+                if started.is_set():
+                    break
+                await asyncio.sleep(0.005)
+            assert started.is_set()
+            first.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await first
+            assert len(route._STRICT_TASKS) == 2
+            busy = await client.post("/ml/artwork/classify", json=payload())
+            assert busy.status_code == 503
+            release.set()
+            await second
+            await _drain_admitted(route)
+            assert not route._STRICT_TASKS
+        finally:
+            release.set()
+            pending = [task for task in (first, second) if task is not None]
+            for task in pending:
+                task.cancel()
+            await asyncio.gather(*pending, return_exceptions=True)
+            await _drain_admitted(route)
+
+
+@pytest.mark.asyncio
+async def test_forced_order_cancelled_work_finishes_last(runtime):
+    # Spec SPEC-flaky-admission-cancel CAP-2/CAP-5: the cancelled first caller's
+    # admitted work finishes after the second caller's answer.
+    route, _, model, _, _, app = runtime
+    import threading
+
+    lock = threading.Lock()
+    entered = 0
+    first_entered = threading.Event()
+    second_entered = threading.Event()
+    release_first = threading.Event()
+    release_second = threading.Event()
+
+    def blocked_embedding(image, **kwargs):
+        nonlocal entered
+        with lock:
+            entered += 1
+            call = entered
+        if call == 1:
+            first_entered.set()
+            release_first.wait(5)
+        else:
+            second_entered.set()
+            release_second.wait(5)
+        return np.ones(512, dtype=np.float32)
+
+    model.generate_embedding_sync.side_effect = blocked_embedding
+    second = None
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        first = asyncio.create_task(client.post("/ml/artwork/classify", json=payload()))
+        try:
+            for _ in range(100):
+                if first_entered.is_set():
+                    break
+                await asyncio.sleep(0.005)
+            assert first_entered.is_set()
+            second = asyncio.create_task(
+                client.post("/ml/artwork/classify", json=payload())
+            )
+            for _ in range(100):
+                if second_entered.is_set():
+                    break
+                await asyncio.sleep(0.005)
+            assert second_entered.is_set()
+            first.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await first
+            assert len(route._STRICT_TASKS) == 2
+            busy = await client.post("/ml/artwork/classify", json=payload())
+            assert busy.status_code == 503
+            release_second.set()
+            await second
+            # CAP-4: only the cancelled work is admitted, so a new request gets in.
+            assert len(route._STRICT_TASKS) == 1
+            admitted = await client.post("/ml/artwork/classify", json=payload())
+            assert admitted.status_code == 200
+            release_first.set()
+            await _drain_admitted(route)
+            assert not route._STRICT_TASKS
+            # CAP-4: with nothing admitted, a new request gets 200 UNKNOWN.
+            after = await client.post("/ml/artwork/classify", json=payload())
+            assert after.status_code == 200
+            assert after.json()["results"][0]["t3777_code"] == "UNKNOWN"
+        finally:
+            release_first.set()
+            release_second.set()
+            pending = [task for task in (first, second) if task is not None]
+            for task in pending:
+                task.cancel()
+            await asyncio.gather(*pending, return_exceptions=True)
+            await _drain_admitted(route)
 
 
 @pytest.mark.asyncio

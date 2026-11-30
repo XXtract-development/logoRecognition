@@ -1,0 +1,18 @@
+{
+  "runScope": "story",
+  "runKey": "story-spec-flaky-admission-cancel",
+  "targetType": "story",
+  "targetId": "SPEC-flaky-admission-cancel",
+  "sourceSha": "fa10bc687e33e0740e5a52d9512fe95f522067bb",
+  "collectionStatus": "COLLECTED",
+  "criteria": [
+    {"id": "CAP-1", "priority": "P0", "priorityBasis": "inferred", "coverage": "FULL", "tests": ["test_actual_work_holds_admission_after_caller_cancellation@238", "test_forced_order_cancelled_work_finishes_last@309"]},
+    {"id": "CAP-2", "priority": "P0", "priorityBasis": "inferred", "coverage": "FULL", "tests": ["test_forced_order_cancelled_work_finishes_last@286", "test_forced_order_cancelled_work_finishes_last@294"]},
+    {"id": "CAP-3", "priority": "P1", "priorityBasis": "inferred", "coverage": "FULL", "tests": ["test_forced_order_cancelled_work_finishes_last@309", "test_forced_order_cancelled_work_finishes_last@314-321", "test_actual_work_holds_admission_after_caller_cancellation@238-245"], "evidence": "run output: 0 PytestUnraisableExceptionWarning in 50x loops"},
+    {"id": "CAP-4", "priority": "P0", "priorityBasis": "inferred", "coverage": "FULL", "tests": ["test_forced_order_cancelled_work_finishes_last@298,300,304,306,312-313", "test_actual_work_holds_admission_after_caller_cancellation@232,234"]},
+    {"id": "CAP-5", "priority": "P1", "priorityBasis": "inferred", "coverage": "FULL", "evidence": "_bmad-output/test-artifacts/spec-flaky-admission-cancel-red-run.txt (historical, pre-fix version of the test)"}
+  ],
+  "rejectedEvidence": [],
+  "summary": {"p0": {"total": 3, "full": 3, "pct": 100}, "p1": {"total": 2, "full": 2, "pct": 100}, "overall": {"total": 5, "full": 5, "pct": 100}},
+  "liveResults": {"present": false}
+}

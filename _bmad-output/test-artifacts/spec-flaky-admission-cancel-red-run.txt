@@ -1,0 +1,83 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_forced_order_cancelled_work_finishes_last ________________
+
+runtime = (<module 'app.api.artwork' from '/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky...at 0x126957690>, namespace(fetchval=<AsyncMock id='4510056592'>), <fastapi.applications.FastAPI object at 0x12ccf5b50>)
+
+    @pytest.mark.asyncio
+    async def test_forced_order_cancelled_work_finishes_last(runtime):
+        # Spec SPEC-flaky-admission-cancel CAP-2/CAP-5: the cancelled first caller's admitted
+        # work finishes after the second caller's answer, so admission is still held then.
+        route, _, model, _, _, app = runtime
+        import threading
+    
+        lock = threading.Lock()
+        entered = 0
+        first_entered = threading.Event()
+        second_entered = threading.Event()
+        release_first = threading.Event()
+        release_second = threading.Event()
+    
+        def blocked_embedding(image, **kwargs):
+            nonlocal entered
+            with lock:
+                entered += 1
+                call = entered
+            if call == 1:
+                first_entered.set()
+                release_first.wait(5)
+            else:
+                second_entered.set()
+                release_second.wait(5)
+            return np.ones(512, dtype=np.float32)
+    
+        model.generate_embedding_sync.side_effect = blocked_embedding
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            first = asyncio.create_task(client.post("/ml/artwork/classify", json=payload()))
+            try:
+                for _ in range(400):
+                    if first_entered.is_set():
+                        break
+                    await asyncio.sleep(0.005)
+                assert first_entered.is_set()
+                second = asyncio.create_task(
+                    client.post("/ml/artwork/classify", json=payload())
+                )
+                for _ in range(400):
+                    if second_entered.is_set():
+                        break
+                    await asyncio.sleep(0.005)
+                assert second_entered.is_set()
+                first.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await first
+                assert len(route._STRICT_TASKS) == 2
+                busy = await client.post("/ml/artwork/classify", json=payload())
+                assert busy.status_code == 503
+                release_second.set()
+                await second
+                await asyncio.sleep(0)
+>               assert not route._STRICT_TASKS
+E               AssertionError: assert not {<Task pending name='Task-3' coro=<strict_runtime_endpoint.<locals>.wrapper.<locals>.run() running at /Users/frisovanw...lden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py:113]>}
+E                +  where {<Task pending name='Task-3' coro=<strict_runtime_endpoint.<locals>.wrapper.<locals>.run() running at /Users/frisovanw...lden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py:113]>} = <module 'app.api.artwork' from '/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py'>._STRICT_TASKS
+
+tests/test_artwork_strict_runtime.py:282: AssertionError
+----------------------------- Captured stdout call -----------------------------
+2026-11-30 22:25:08 [info     ] Artwork classification complete extra={'regions': 1, 'persisted_crops': False, 'blank_crops': 0}
+=========================== short test summary info ============================
+FAILED tests/test_artwork_strict_runtime.py::test_forced_order_cancelled_work_finishes_last
+1 failed in 3.65s
+Task was destroyed but it is pending!
+task: <Task pending name='Task-3' coro=<strict_runtime_endpoint.<locals>.wrapper.<locals>.run() running at /Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py:98> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[strict_runtime_endpoint.<locals>.wrapper.<locals>.completed() at /Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py:113]>
+Exception ignored in: <coroutine object strict_runtime_endpoint.<locals>.wrapper.<locals>.run at 0x12cd6e020>
+RuntimeError: coroutine ignored GeneratorExit
+Task was destroyed but it is pending!
+task: <Task pending name='Task-7' coro=<classify_crop() running at /Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/services/classification.py:469> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_release_waiter(<Future pendi...ask_wakeup()]>)() at /Users/frisovanweelden/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/asyncio/tasks.py:431]>
+Task was destroyed but it is pending!
+task: <Task pending name='Task-11' coro=<to_thread() running at /Users/frisovanweelden/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/asyncio/threads.py:25> wait_for=<Future finished result=<ndarray instance at 0x12cd571b0>> cb=[shield.<locals>._inner_done_callback() at /Users/frisovanweelden/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/asyncio/tasks.py:891, gather.<locals>._done_callback() at /Users/frisovanweelden/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/asyncio/tasks.py:764]>
+
+--- Repeat run (scratch loop driver, one process, same test) ---
+RESULT runs=10 failures=10 (exit codes 1 x10)
+Failing line: tests/test_artwork_strict_runtime.py:282  assert not route._STRICT_TASKS
