@@ -143,6 +143,13 @@ describe('CAP-1 — a crashed job is stored as failed', () => {
     expect(out.status).toBe('failed');
     expect(out.logoResults.stap1).toBeUndefined();
   });
+  it('1.1 a running k4aa scan: stap1 carries the route and fase lokalisatie', async () => {
+    const server = await app(); const id = await submit(server);
+    h.redis.store.set(stateKeyOf(), JSON.stringify({ ...redisState(), status: 'running', route: 'k4aa' }));
+    row(id).status = 'running';
+    await crash(id, 'boom');
+    expect(row(id).logoResults.stap1).toEqual({ route: 'k4aa', fase: 'lokalisatie', fout: 'boom' });
+  });
   it('1.2 terminal Redis state: row not touched', async () => {
     const server = await app(); const id = await submit(server);
     h.redis.store.set(stateKeyOf(), JSON.stringify({ ...redisState(), status: 'done' }));

@@ -2,7 +2,7 @@
 
 ## Deferred from: code review of story-19-5 (2026-07-06)
 
-- **Normaliseer `t3777Code` in de flywheel-declaratie-guard.** In `apps/api/src/services/flywheel/bootstrap-run.ts:253` vergelijkt de guard `m.code === t3777Code` strikt. `m.code` is via `parseDeclaredMarks` altijd `trim().toUpperCase()`, maar de `t3777Code`-kant (uit `bootstrap_queue`-seed) is niet expliciet genormaliseerd. Bestaand gedrag (geen 19.5-regressie; identiek aan de oude `codes.includes`); de sampler-caller is veilig omdat `buildIndex` de code uppercaset. Rest-risico: een lowercase/ongetrimde `bootstrap_queue.t3777Code` → guard matcht niet → GTIN onterecht overgeslagen. Fix-optie: `t3777Code.trim().toUpperCase()` in de guard, of uppercase borgen bij de queue-seed. Bron: Edge Case Hunter, code review 19.5.
+- **Normaliseer `t3777Code` in de flywheel-declaratie-guard.** In `apps/api/src/services/flywheel/bootstrap-run.ts:253` vergelijkt de guard `m.code === t3777Code` strikt. `m.code` is via `parseDeclaredMarks` altijd `trim().toUpperCase()`, maar de `t3777Code`-kant (uit `bootstrap_queue`-seed) is niet expliciet genormaliseerd. Bestaand gedrag (geen 19.5-regressie; identiek aan de oude `codes.includes`); de sampler-caller is veilig omdat `buildIndex` de code uppercaset. Rest-risico: een lowercase/ongetrimde `bootstrap_queue.t3777Code` → guard matcht niet → GTIN onterecht overgeslagen. Fix-optie: `t3777Code.trim().toUpperCase()` in de guard, of uppercase borgen bij de queue-seed. Bron: Edge Case Hunter, code review 19.5. **Opgelost** (SPEC-deferred-cleanup CAP-3, 30-11-2026): de guard vergelijkt `t3777Code.trim().toUpperCase()`.
 
 ## Deferred from: code review of 19-14-ivfflat-index-onder-fetch (2026-07-11)
 
@@ -43,7 +43,7 @@
   evidence: Pre-existente seedGuideEntry update active=true; nonblankinhoud bewijst geen label/goedkeuring. Script is niet uitgevoerd.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-logo-scan-robustness.md`
-  summary: De `failed`-handler van de logo-scan-worker (gecrashte of vastgelopen job) schrijft alleen de Redis-staat en nooit de rij in `logo_scans`; zulke scans ontbreken in de tabel en krijgen dus ook geen `stap1`.
+  summary: De `failed`-handler van de logo-scan-worker (gecrashte of vastgelopen job) schrijft alleen de Redis-staat en nooit de rij in `logo_scans`; zulke scans ontbreken in de tabel en krijgen dus ook geen `stap1`. **Opgelost** (SPEC-deferred-cleanup CAP-1, 30-11-2026): de handler schrijft nu ook de rij.
   evidence: `apps/api/src/services/pipeline/logo-scan-flow.ts` registerLogoScanWorker → `logoScanWorker.on('failed', …)` roept `writeIfOpen(failedState(...))` aan zonder `saveOutcome`; vooraf bestaand gedrag (Story 1.3), door de review van spec-logo-scan-robustness (Edge6) gesignaleerd.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-scan-reuse-code-version.md`
@@ -67,7 +67,7 @@
   evidence: Blind Hunter-review 30-10-2026; `lekparen.json` komt uit de originele waarheid. Bewijs: `fb_lek.py` opnieuw draaien op de toegevoegde vakken en de tabel "zonder lekparen" herberekenen.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-logo-scan-k4aa.md`
-  summary: De hergebruiksleutel (`referencePoolVersion` = aantal + jongste createdAt) ziet een vervangen referentiebestand of een wissel deactiveren/heractiveren niet; legacy en K4-aa kunnen dan een oud resultaat hergebruiken.
+  summary: De hergebruiksleutel (`referencePoolVersion` = aantal + jongste createdAt) ziet een vervangen referentiebestand of een wissel deactiveren/heractiveren niet; legacy en K4-aa kunnen dan een oud resultaat hergebruiken. **Opgelost voor het vervangen pad en (de)activeren** (SPEC-deferred-cleanup CAP-2, 30-11-2026; de sleutel bevat nu een hash van de actieve set). **Open:** een bestand dat onder hetzelfde pad wordt overschreven of onder hetzelfde id opnieuw wordt ingebed.
   evidence: `logo-scan-store.ts:50`; bestond al vóór K4-aa (review B5, 31-10-2026); oplossing = id/pad-hash van de actieve set in de sleutel.
 - source_spec: `_bmad-output/implementation-artifacts/spec-logo-scan-k4aa.md`
   summary: Integratietest voor `get_siglip_references`/`upsert_siglip_embedding` tegen een echte database (TEST_DATABASE_URL), zoals `tests/unit/test_ivfflat_probes_19_14.py`, vóór migratie 0023 naar ACC gaat.

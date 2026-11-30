@@ -2,6 +2,11 @@
 
 ## 30 november 2026
 
+**Logoherkenning: vastgelopen scans en oude resultaten zijn betrouwbaarder**
+- Een scan die vastloopt of crasht wordt nu als mislukt afgesloten, zodat hij niet eindeloos als bezig blijft staan.
+- Een eerder herkenningsresultaat wordt alleen nog hergebruikt als de set referentielogo's sinds die keer niet is veranderd.
+- Productcodes die met een spatie of in kleine letters zijn aangeleverd, worden bij het zoeken naar nieuwe voorbeelden goed herkend in plaats van overgeslagen.
+
 **Logoherkenning: Triman wordt herkend**
 - De herkenningsroute krijgt een eigen keurmerk voor Triman, los van de Groene Punt.
 - Triman wordt nog niet naar de productdata geschreven; dat gebeurt pas na een meting op de testomgeving.

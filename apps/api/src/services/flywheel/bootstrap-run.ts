@@ -427,6 +427,7 @@ export async function searchAndQueueClassForReview(
   let skippedNonDeclaring = 0;
   let budgetSpent = 0;
   let truncated = false;
+  const declaredCode = t3777Code.trim().toUpperCase(); // queue codes may arrive untrimmed or in lower case
 
   for (const gtin of candidateGtins) {
     if (budgetSpent >= remainingBudget) {
@@ -448,7 +449,7 @@ export async function searchAndQueueClassForReview(
     // dus accreditatie-declarerende GTINs (bootstrap 17.1) passeren ongewijzigd. De
     // guard blijft hard: reason `ok` én de code moet in enig veld gedeclareerd zijn.
     const decl = await resolveDeclaredMarks(gtin);
-    if (decl.reason !== 'ok' || !decl.marks.some((m) => m.code === t3777Code)) {
+    if (decl.reason !== 'ok' || !decl.marks.some((m) => m.code === declaredCode)) {
       // Niet-declarerende GTIN: overslaan, tellen, loggen (AC1-contract).
       skippedNonDeclaring += 1;
       logger.info('Klasse-zoektocht: GTIN declareert de code niet — overgeslagen', {

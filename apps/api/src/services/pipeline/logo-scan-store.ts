@@ -5,6 +5,7 @@
  * `undefined` ("unavailable"), never an exception, so the caller falls back to Story 1.2
  * behaviour (Redis only, no dedupe). A missing table is logged once, until a call succeeds again.
  */
+import { createHash } from 'node:crypto';
 import prisma from '../../core/db';
 import { createLogger } from '../../core/logger';
 
@@ -45,14 +46,31 @@ export interface ScanRow {
   /** Reuse key `<model version>@<commit>`; a K4-aa scan carries `/k4aa@`. */
   modelVersion?: string;
 }
-export interface ScanKey { productId: string; imageHash: string; modelVersion: string; referenceVersion: string }
+export interface ScanKey { productId: string; imageHash: string; modelVersion: string; referenceVersion: string; policyVersion: string }
 export type SaveOutcome = 'saved' | 'superseded' | 'skipped';
 
-/** Signature of the active reference pool: `<count>:<latest createdAt>`. */
-export async function referencePoolVersion(): Promise<string | undefined> {
+/** sha256 hex over the active reference rows sorted by id, one line `id|storagePath` each; undefined when unreadable. */
+async function referenceSetHash(): Promise<string | undefined> {
   try {
-    const r = await prisma.referenceLogo.aggregate({ where: { active: true }, _count: true, _max: { createdAt: true } });
-    return `${r._count}:${r._max.createdAt ? new Date(r._max.createdAt).toISOString() : 'none'}`;
+    const rows = await prisma.referenceLogo.findMany({ where: { active: true }, select: { id: true, storagePath: true } });
+    const sorted = [...rows].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    return createHash('sha256').update(sorted.map(r => `${r.id}|${r.storagePath}`).join('\n')).digest('hex');
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Signature of the active reference pool: `version` = `<count>:<latest createdAt>`; `hash` = the active set itself (see referenceSetHash).
+ * The hash is read in parallel with the aggregate; a failing hash read leaves `hash` undefined and keeps the version.
+ */
+export async function referencePoolVersion(): Promise<{ version: string; hash?: string } | undefined> {
+  try {
+    const [r, hash] = await Promise.all([
+      prisma.referenceLogo.aggregate({ where: { active: true }, _count: true, _max: { createdAt: true } }),
+      referenceSetHash(),
+    ]);
+    return { version: `${r._count}:${r._max.createdAt ? new Date(r._max.createdAt).toISOString() : 'none'}`, hash };
   } catch (err) {
     logger.warn('reference pool version unavailable; no deduplication', { error: err instanceof Error ? err.message : 'unknown' });
     return undefined;

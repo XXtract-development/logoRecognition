@@ -178,11 +178,14 @@ export function submitLogoScan(input: {
     }
     // Reads run inside the serialized admission: a slow database must not stall every POST, so each read has a short deadline and counts as "unavailable".
     const guarded = <T>(work: Promise<T>) => withDeadline(work, DB_READ_DEADLINE_MS).catch(() => undefined);
-    const referenceVersion = await guarded(referencePoolVersion());
+    const pool = await guarded(referencePoolVersion());
+    const referenceVersion = pool?.version;
     const cur = productId && referenceVersion ? await guarded(currentImage(productId)) : null;
     const dbOn = referenceVersion !== undefined && cur !== undefined; // false: table missing or database down → Story 1.2 behaviour
+    // Policy version + reference-set hash: a stored result is reused only for the same active set. '+none' is never looked up ('none' is not hex).
+    const policyKey = `${policyVersion()}+${pool?.hash ?? 'none'}`;
     // '@none' is never looked up ('none' is not hex), so rows without a code version are never reused.
-    const tracked = { imageHash, modelVersion: reuseKey ?? `${modelVersion ?? 'unknown'}@none`, referenceVersion: referenceVersion ?? '', policyVersion: policyVersion(), consumer: input.consumer, requestedAt };
+    const tracked = { imageHash, modelVersion: reuseKey ?? `${modelVersion ?? 'unknown'}@none`, referenceVersion: referenceVersion ?? '', policyVersion: policyKey, consumer: input.consumer, requestedAt };
     const base: LogoScanState = {
       scanId: '', status: 'pending', createdAt: now, consumer: input.consumer, imageHash,
       productId, pipelineId: input.pipelineId, gpcCategoryCode: input.gpcCategoryCode,
@@ -198,10 +201,10 @@ export function submitLogoScan(input: {
       await writeState({ ...base, scanId, status: 'superseded' });
       return { scanId };
     }
-    if (dbOn && productId && !input.rescan && reuseKey) {
-      const hit = await guarded(findReusableScan({ productId, imageHash, modelVersion: reuseKey, referenceVersion: referenceVersion! }, input.consumer, new Date(now - 86400000)));
+    if (dbOn && productId && !input.rescan && reuseKey && pool?.hash) {
+      const hit = await guarded(findReusableScan({ productId, imageHash, modelVersion: reuseKey, referenceVersion: referenceVersion!, policyVersion: policyKey }, input.consumer, new Date(now - 86400000)));
       // A stored result is only reusable when it was made for the same signal word, category and mapping policy as this request.
-      if (hit && sameRequest(hit, base)) {
+      if (hit && sameRequest(hit, base, policyKey)) {
         await advanceCurrentImage(productId, imageHash, requestedAt, cur ?? null);
         logger.info('logo-scan deduplicated', { consumer: input.consumer, pipelineId: input.pipelineId, reusedScanId: hit.scanId });
         return { scanId: hit.scanId, deduplicated: true as const };
@@ -252,10 +255,10 @@ function codeVersion(): string | undefined {
 }
 
 const GPC = /^\d{8}$/;
-function sameRequest(hit: ScanRow, base: LogoScanState): boolean {
+function sameRequest(hit: ScanRow, base: LogoScanState, policyKey: string): boolean {
   const results = (hit.logoResults ?? {}) as { signaalwoord?: string; zoekruimte?: { gpcCategoryCode?: string } };
   const gpc = base.gpcCategoryCode && GPC.test(base.gpcCategoryCode) ? base.gpcCategoryCode : undefined;
-  return results.signaalwoord === base.signalWord && results.zoekruimte?.gpcCategoryCode === gpc && hit.policyVersion === policyVersion();
+  return results.signaalwoord === base.signalWord && results.zoekruimte?.gpcCategoryCode === gpc && hit.policyVersion === policyKey;
 }
 
 function stateFromRow(row: ScanRow): LogoScanState {
@@ -494,6 +497,23 @@ export async function runLogoScanJob({ scanId }: { scanId: string }): Promise<vo
   logger.info('logo-scan finished', { scanId, status: final?.status, processingTimeMs: final?.processingTimeMs, consumer: state.consumer });
 }
 
+/**
+ * The worker reported the job as failed (crash, stall): the scan ends failed like any other failed scan. Redis already terminal → untouched.
+ * A row that is done or superseded keeps its state; Redis then becomes superseded or failed. Redis gone → the row alone is marked from its own data.
+ */
+async function failCrashedJob(scanId: string, err: Error): Promise<void> {
+  const state = await readState(scanId);
+  if (state && terminal(state)) return;
+  const row = state ? undefined : await findScan(scanId);
+  const current = state ?? (row ? stateFromRow(row) : undefined);
+  if (!current) return;
+  const failed = failedState(current, 'recognition_unavailable', {
+    stap1: { ...routeOf(current), fase: current.status === 'running' ? 'lokalisatie' : 'wachtrij', fout: foutklasse(err) },
+  });
+  const outcome = await saveOutcome(scanId, { status: 'failed', reason: 'recognition_unavailable', logoResults: { ...failed.logoResults, stap1: failed.stap1 } });
+  if (state) await writeIfOpen(outcome === 'superseded' ? supersededState(state) : failed);
+}
+
 let logoScanWorker: Worker | null = null;
 /** Register the `logo-scan` worker. Concurrency LOGO_SCAN_CONCURRENCY (default 2). */
 export function registerLogoScanWorker(): Worker {
@@ -505,9 +525,7 @@ export function registerLogoScanWorker(): Worker {
   logoScanWorker.on('failed', (job, err) => {
     logger.error('logo-scan job crashed', { jobId: job?.id, error: err.message });
     if (!job?.data?.scanId) return;
-    readState(job.data.scanId)
-      .then(st => st && writeIfOpen(failedState(st, 'recognition_unavailable')))
-      .catch(() => undefined);
+    failCrashedJob(job.data.scanId, err).catch(() => undefined);
   });
   return logoScanWorker;
 }
