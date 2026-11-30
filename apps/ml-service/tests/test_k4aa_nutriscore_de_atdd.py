@@ -29,8 +29,8 @@ SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "scripts/k4aa_referentieb
 # --- CAP-1: codelijst, prompt, schema, blad --------------------------------------
 
 
-def test_cap1_codelist_has_17_codes_with_nutriscore_d_and_e(k4):
-    assert len(k4.TOP15) == 17
+def test_cap1_codelist_has_18_codes_with_nutriscore_d_and_e(k4):
+    assert len(k4.TOP15) == 18  # SPEC-triman-groene-punt CAP-1: TRIMAN erbij (was 17)
     assert {"NUTRISCORE_A", "NUTRISCORE_B", "NUTRISCORE_C", "NUTRISCORE_D", "NUTRISCORE_E"} <= set(k4.TOP15)
     assert k4.TOP15 == sorted(k4.TOP15)
     assert "NUTRISCORE_D" not in k4.BRUIKBAAR and "NUTRISCORE_E" not in k4.BRUIKBAAR
@@ -55,13 +55,14 @@ def test_cap1_parse_keeps_d_and_e(k4):
     assert [m["code"] for m in k4.parse(content, 0, 0, 100, 100)] == ["NUTRISCORE_D", "NUTRISCORE_E"]
 
 
-def test_cap1_reference_sheet_is_rebuilt_with_15_tiles_and_a_repo_builder(k4):
+def test_cap1_reference_sheet_is_rebuilt_with_15_tiles_and_a_repo_builder(k4):  # + TRIMAN via add_triman, SPEC-triman-groene-punt CAP-1
     assert SCRIPT.is_file(), "bouwscript naast het blad ontbreekt"
     spec = importlib.util.spec_from_file_location("k4aa_referentieblad", SCRIPT)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     assert "NUTRISCORE_D" in mod.TILES and "NUTRISCORE_E" in mod.TILES and len(mod.TILES) == 15
     assert mod.TILES == sorted(mod.TILES)
+    assert mod.TRIMAN_CEL == (3, 3) and callable(mod.add_triman)  # SPEC-triman-groene-punt CAP-1
     sheet = k4.referentieblad_bytes()
     assert hashlib.sha256(sheet).hexdigest() != OLD_SHEET_SHA
     assert Image.open(io.BytesIO(sheet)).size == (1440, 1176)

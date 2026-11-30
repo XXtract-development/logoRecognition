@@ -156,23 +156,24 @@ run = asyncio.run
 
 
 # Bewust gewijzigd, SPEC-nutriscore-k4aa-de: INSTRUCTIE, SCHEMA en referentieblad bevatten nu Nutri-Score D/E.
+# Bewust gewijzigd, SPEC-triman-groene-punt CAP-1: TRIMAN in TOP15, INSTRUCTIE (omschrijvingen), SCHEMA en blad (rij 4, kolom 4).
 # De drie hashes worden bij de bouw vastgelegd; model, temperatuur, vensters en JPEG-regels blijven gelijk aan de spike.
 def test_cap2_instruction_schema_sheet_and_model_equal_the_frozen_spike(k4):
     assert (
         hashlib.sha256((k4.INSTRUCTIE + "||" + k4.DEEL).encode()).hexdigest()
-        == "7d029a41afdbb337b38b6b9a91a0929d15f81afcaceab910a4419fda30d11e72"
+        == "81945292747306395d22b559a7d19ff3c110a7787b66ae341e598ed3e2c89997"  # SPEC-triman-groene-punt CAP-1
     )
     assert (
         hashlib.sha256(json.dumps(k4.SCHEMA, sort_keys=True).encode()).hexdigest()
-        == "f4dbb752a04fb3f81207f712a8b37290fa4be4424abc6225a2012bb017baf035"
+        == "17fc5b1d913e8c58a1d7571f7dd941275797232d61efd5f4084d88b18b48ebcb"  # SPEC-triman-groene-punt CAP-1
     )
     assert (
         hashlib.sha256(k4.referentieblad_bytes()).hexdigest()
-        == "37a11b996f617130a8cf65ed8f5ab3973d42fa1dfa8e3eb128fc72065995708e"
+        == "cce24bb1333343ea214fbbd8edca77f2778cedfad358bf27282052745b62100b"  # SPEC-triman-groene-punt CAP-1
     )
     assert k4.MODEL == "google/gemini-3.8-flash"
     assert set(k4.BRUIKBAAR) == BRUIKBAAR
-    assert len(k4.TOP15) == 17 and set(BRUIKBAAR) <= set(k4.TOP15)
+    assert len(k4.TOP15) == 18 and set(BRUIKBAAR) <= set(k4.TOP15)  # SPEC-triman-groene-punt CAP-1 (was 17)
 
 
 def test_cap2_windows_are_whole_label_plus_tile_windows_6(k4):
