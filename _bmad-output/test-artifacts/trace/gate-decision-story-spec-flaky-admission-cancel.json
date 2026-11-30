@@ -1,0 +1,16 @@
+{
+  "runScope": "story",
+  "runKey": "story-spec-flaky-admission-cancel",
+  "targetType": "story",
+  "targetId": "SPEC-flaky-admission-cancel",
+  "gateDecision": "PASS",
+  "gatePolicy": {"p0_required": 100, "p1_target": 90, "p1_minimum": 80, "overall_minimum": 80, "sources": "skill defaults"},
+  "p0Coverage": 100,
+  "p1Coverage": 100,
+  "overallCoverage": 100,
+  "criticalGaps": 0,
+  "rationale": "P0 coverage is 100%, P1 coverage is 100% (target 90%), and overall coverage is 100% (minimum 80%).",
+  "waivers": {"entries": [], "note": "none filed; none applied"},
+  "caveats": ["priorities inferred (SPEC states none)", "CAP-5 rests on a historical red run artifact", "no live verification results"],
+  "sourceSha": "fa10bc687e33e0740e5a52d9512fe95f522067bb"
+}
