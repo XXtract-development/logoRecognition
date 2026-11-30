@@ -23,14 +23,12 @@ from PIL import Image
 
 KEY = "FAKE_TEST_KEY_K4AA_0123456789"
 BASE = "https://openrouter.ai/api/v1"
-BRUIKBAAR = {
+BRUIKBAAR = {  # SPEC-triman-groene-punt CAP-9 (30-11): vegan-logo's niet meer toegestaan
     "WEIDEMELK",
     "MARINE_STEWARDSHIP_COUNCIL_LABEL",
     "RAINFOREST_ALLIANCE_PEOPLE_NATURE",
     "FOREST_STEWARDSHIP_COUNCIL_MIX",
     "BETER_LEVEN_1_STER",
-    "VEGAN_SOCIETY_VEGAN_LOGO",
-    "EUROPEAN_V_LABEL_VEGAN",
 }
 
 
@@ -174,6 +172,49 @@ def test_cap2_instruction_schema_sheet_and_model_equal_the_frozen_spike(k4):
     assert k4.MODEL == "google/gemini-3.8-flash"
     assert set(k4.BRUIKBAAR) == BRUIKBAAR
     assert len(k4.TOP15) == 18 and set(BRUIKBAAR) <= set(k4.TOP15)  # SPEC-triman-groene-punt CAP-1 (was 17)
+
+
+# SPEC-triman-groene-punt CAP-9 (30-11): vegan-logo's blijven in de herkenning, maar zijn niet bruikbaar.
+def test_cap9_vegan_codes_are_recognised_but_not_usable(k4):
+    assert {"EUROPEAN_V_LABEL_VEGAN", "VEGAN_SOCIETY_VEGAN_LOGO"} <= set(k4.TOP15)
+    assert not {"EUROPEAN_V_LABEL_VEGAN", "VEGAN_SOCIETY_VEGAN_LOGO"} & set(k4.BRUIKBAAR)
+
+
+# SPEC-triman-groene-punt CAP-9 (30-11): een vegan-detectie krijgt uncertain en requires_review.
+def test_cap9_vegan_detections_need_review(monkeypatch, k4, world):
+    from app.services.database import db_service
+
+    rows = refs_rows(
+        [
+            ("EUROPEAN_V_LABEL_VEGAN", 0.95),
+            ("WEIDEMELK", 0.9),
+            ("VEGAN_SOCIETY_VEGAN_LOGO", 0.85),
+        ]
+    )
+    monkeypatch.setattr(
+        db_service, "get_siglip_references", AsyncMock(return_value=rows), raising=False
+    )
+    mock_http(
+        monkeypatch,
+        k4,
+        lambda req, n: httpx.Response(
+            200,
+            json=answer(
+                [
+                    {"code": "EUROPEAN_V_LABEL_VEGAN", "box_2d": [100, 100, 300, 300]},
+                    {"code": "WEIDEMELK", "box_2d": [400, 400, 600, 600]},
+                    {"code": "VEGAN_SOCIETY_VEGAN_LOGO", "box_2d": [700, 700, 900, 900]},
+                ]
+            ),
+        ),
+    )
+    monkeypatch.setattr(k4, "_backoff", lambda attempt: 0, raising=False)
+    out = run(k4.scan(png_bytes(1000, 800), lambda: 120.0))
+    dets = {d["t3777_code"]: d for d in out["detections"]}
+    assert set(dets) == {"EUROPEAN_V_LABEL_VEGAN", "WEIDEMELK", "VEGAN_SOCIETY_VEGAN_LOGO"}
+    for code in ("EUROPEAN_V_LABEL_VEGAN", "VEGAN_SOCIETY_VEGAN_LOGO"):
+        assert dets[code]["uncertain"] is True and dets[code]["requires_review"] is True
+    assert dets["WEIDEMELK"]["uncertain"] is False and dets["WEIDEMELK"]["requires_review"] is False
 
 
 def test_cap2_windows_are_whole_label_plus_tile_windows_6(k4):
