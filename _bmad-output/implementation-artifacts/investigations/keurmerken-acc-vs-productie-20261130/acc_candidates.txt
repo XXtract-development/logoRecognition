@@ -1,0 +1,10 @@
+t3777_code|status|origin|created_at|gekoppeld
+RAINFOREST_ALLIANCE_PEOPLE_NATURE|rejected|review|2026-07-08|False
+RAINFOREST_ALLIANCE_PEOPLE_NATURE|promoted|review|2026-07-08|True
+RAINFOREST_ALLIANCE_PEOPLE_NATURE|promoted|review|2026-07-08|True
+SEPARATE_COLLECTION|promoted|review|2026-07-08|True
+PREGNANCY_WARNING|rejected|review|2026-07-08|False
+RAINFOREST_ALLIANCE_PEOPLE_NATURE|rejected|review|2026-07-08|False
+RAINFOREST_ALLIANCE_PEOPLE_NATURE|rejected|review|2026-07-08|False
+TRIMAN|promoted|review|2026-07-08|True
+RECYCLABLE_GENERAL_CLAIM|promoted|review|2026-07-08|True
