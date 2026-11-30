@@ -20,9 +20,9 @@ Friso wil Triman en Groene Punt op productie in gebruik hebben (besluit 30-11-20
 - **Groene Punt wordt in 30–33 van de 45 gevallen gemeld, maar 12–13 meldingen zijn fout,** en elke melding is twijfelachtig. Van de 13 foute meldingen in de run van 25-11 staan er 10 op etiketten met Triman: de route leest Triman als Groene Punt.
 - **Wat de keten zou schrijven** (zekerheid ≥ 0,9) is 21–25 van de 45 Groene Punten, met 0–1 fout. Het aantal fouten haalt de eis dus al, het aantal gevonden niet.
 
-De keten schrijft een herkend keurmerk nu zonder controle naar de productdata. Dat geldt ook voor de zeven keurmerken die nu al binnenkomen (Weidemelk, MSC, Rainforest Alliance, FSC Mix, Beter Leven 1 ster, V-label, Vegan Society):
+Vóór deze spec schreef de keten een herkend keurmerk zonder controle naar de productdata, ook de zeven die toen als bruikbaar golden (Weidemelk, MSC, Rainforest Alliance, FSC Mix, Beter Leven 1 ster, V-label, Vegan Society):
 
-- n8n geeft ook twijfelachtige keurmerken door.
+- n8n laat via de logoroute geen keurmerken door (alleen Nutri-Score) en geeft geen twijfel mee. De zeven komen waarschijnlijk via het geneste pad uit de tekstuitlezing binnen (aanname, vast te stellen bij CAP-7).
 - De AI-service heeft voor dit veld geen poort.
 - SyncTradeItemXml vindt het bestaande element niet en voegt daardoor dubbelen toe.
 
@@ -57,22 +57,25 @@ De eis van Friso is per keurmerk minstens 80% gevonden en hoogstens 10% fout. Be
 - **CAP-3** — Bruikbaar alleen als de eis gehaald is
   - **intent:** Een keurmerk komt zonder twijfelvlag uit de route alleen als het de eis haalt.
   - **success:** TRIMAN en GREEN_DOT staan alleen in `BRUIKBAAR` als het CAP-2-rapport voor dat keurmerk in beide runs ≥ 80% gevonden en ≤ 10% fout toont, op de maat "geschreven door de keten". De commit verwijst naar het rapport en de pin-test is bijgewerkt. Haalt een keurmerk de eis niet, dan blijft het twijfelachtig en schrijft de keten het niet.
-- **CAP-4** — Twijfel gaat mee door de keten
-  - **intent:** n8n geeft per keurmerkwaarde door of de logodienst eraan twijfelt; de AI-poort beslist.
-  - **success:** Het twijfelsignaal is `bewijs.redenen` met `twijfelachtig`, want `uitkomststand` is op deze route altijd `voorstel`.
-
-    Toetsen van de knoop `Logo-herkenning toevoegen`, in beide kopieën van de workflow, laten zien:
-    - Elke `_shadow`-regel voor `packagingMarkedLabelAccreditationCode` draagt `twijfel: true|false`.
-    - Nutri-Score-velden gaan precies zo door als nu.
-    - De twee kopieën zijn gelijk.
-    - De fixtures in `tests/logoherkenning-contract.test.js` zijn bijgewerkt.
+- **CAP-4** — Keurmerken en twijfel gaan door n8n
+  - **intent:** n8n geeft herkende keurmerken door aan de AI-service, per waarde met de twijfel van de logodienst; n8n filtert niet, de AI-poort beslist (besluit Friso 30-11).
+  - **success:** Het twijfelsignaal is `bewijs.redenen` met `twijfelachtig`, want `uitkomststand` is op deze route altijd `voorstel`. Toetsen laten zien:
+    - De subflow (`Blok teruggeven`) geeft naast `NUTRISCORE_*` ook items door waarvan de GS1-vertaling `packagingMarkedLabelAccreditationCode` vult (beoordeeld na het regelfilter), met dezelfde filters als Nutri-Score (niet afgewezen, zekerheid 0 t/m 1, GS1-lijst). Per keurmerk-item komt alleen `bewijs: {redenen: [...]}` erbij; andere soorten niet.
+    - Elke `_shadow`-regel voor `packagingMarkedLabelAccreditationCode` draagt `twijfel: true|false`. `false` alleen als elk item met die waarde een redenenlijst heeft zonder `twijfelachtig`; ontbreekt die bij één item, dan `true`.
+    - Nutri-Score blijft gelijk: alle bestaande Nutri-Score-fixtures geven onder `deepStrictEqual` dezelfde uitvoer, en in een gemengde fixture zijn de Nutri-Score-velden en -schaduwregels gelijk aan die van de run met alleen Nutri-Score. `itemCount` en `route` tellen alle doorgegeven items.
+    - De jsCode van `Logo-herkenning toevoegen` is gelijk in alle drie de kopieën: `workflows/acc/ocr-product-data-extractor-upgrade.json`, `workflows/ocr-product-data-extractor-upgrade.json` en `workflows/acc/ocr-ai-controle-flow.json` (opnieuw gegenereerd met `scripts/build-controle-flow.js`).
+    - De verboden-sleuteltoets staat `bewijs` alleen toe in de vorm `{redenen: [...]}`. Schaduwregels voor keurmerken hebben zeven eigenschappen plus `twijfel`.
+    - Nieuwe fixtures: alleen keurmerk, gemengd, dezelfde waarde uit twee items waarvan één twijfelachtig, en een item zonder `bewijs`.
+    - n8n gaat pas naar ACC als de aanpassing van CAP-5 (schakelaar uit laat logo-codes vallen) op `acc` staat. Afwijking 30-11: n8n stond 18:36Z op ACC, aiService 18:53Z; in dat venster liep de logo-subflow 0 keer.
+    - **CAP-4b:** `twijfel` is ook `true` als een item met die waarde `classificatie_onvolledig`, `tegenstrijdig` of `onder_drempel` draagt. `route_k4aa_niet_gevalideerd`, `tabelstand_voorstel`, `versie_wijkt_af` en `ghs_plafond` tellen niet: `versie_wijkt_af` staat in run 2 op elk item. Toets per reden, in alle drie de kopieën.
 - **CAP-5** — Poort in de AI-service voor alle keurmerken
   - **intent:** De AI-service laat een keurmerkcode uit de logoherkenning alleen door als die toegestaan, zeker en niet twijfelachtig is, en alleen als de schakelaar aan staat. Dit geldt voor alle keurmerken in dit veld (besluit Friso 30-11).
   - **success:** Toetsen naar het patroon van `nutriScore.js`, met een beslissing per waarde:
-    - **Toegestane codes:** `BRUIKBAAR` van de route, dus nu de zeven, plus GREEN_DOT en TRIMAN zodra die de eis halen. Eén bron, of een test die beide lijsten gelijk houdt.
-    - **Per code:** de code is toegestaan, heeft zekerheid ≥ 0,9 en is niet twijfelachtig. Een code die afvalt, verdwijnt met een logcode (onder drempel, niet toegestaan of twijfel); de andere codes gaan door.
-    - **Schakelaar `ACCREDITATION_FROM_LOGO_ENABLED`** staat standaard uit. Uit betekent: gedrag precies als nu, getoetst met de huidige uitkomst voor de zeven.
-    - **Het geneste pad** `fields.packagingMarkingModule` gaat door dezelfde poort en wordt zonder dubbelen samengevoegd met het platte veld.
+    - **Toegestane codes:** `BRUIKBAAR` van de route (na CAP-9: `WEIDEMELK`, `MARINE_STEWARDSHIP_COUNCIL_LABEL`, `RAINFOREST_ALLIANCE_PEOPLE_NATURE`, `FOREST_STEWARDSHIP_COUNCIL_MIX`, `BETER_LEVEN_1_STER`), plus GREEN_DOT en TRIMAN zodra die de eis halen. Zie CAP-9 voor hoe beide lijsten gelijk blijven.
+    - **Per code:** de code is toegestaan, heeft zekerheid ≥ 0,9 en is niet twijfelachtig. Een code die afvalt, verdwijnt met een logcode (onder drempel, niet toegestaan of twijfel); de andere codes gaan door. Kan een toegestane code niet geschreven worden omdat `packagingMarking` een lijst of tekst is, dan valt hij weg met `ACCREDITATION_MODULE_SHAPE`, getoetst.
+    - **Schakelaar `ACCREDITATION_FROM_LOGO_ENABLED`** staat standaard uit. Uit betekent: logo-codes in het platte veld vallen weg met `ACCREDITATION_SWITCH_OFF`; het geneste pad werkt als vóór deze spec (`test/accreditationLogoBaseline.test.js`).
+    - **Het platte veld** `packagingMarkedLabelAccreditationCode` gaat nooit via de algemene vertaling, ook niet met de schakelaar uit. Aan: alleen via de poort.
+    - **Het geneste pad** `fields.packagingMarkingModule` (keurmerken die de AI uit de tekst haalt) gaat ook met de schakelaar aan door zoals nu, zonder poort (besluit Friso 30-11). Met de schakelaar aan: de geneste codes ongewijzigd plus de toegestane logo-codes, zonder dubbelen.
 - **CAP-6** — Juist schrijven in de XML
   - **intent:** SyncTradeItemXml zet een keurmerkcode uit de AI-run op de GS1-plek, zonder dubbelen en zonder bestaande keurmerken weg te halen. Een mens kan keurmerken wel blijven verwijderen.
   - **success:** Unittests met XSD-controle:
@@ -88,10 +91,11 @@ De eis van Friso is per keurmerk minstens 80% gevonden en hoogstens 10% fout. Be
 - **CAP-7** — Bewijs op ACC
   - **intent:** De hele keten werkt op ACC voor één bestaand product.
   - **success:** Voor één ACC-product, met de schakelaar aan op ACC:
-    - Na een klik in het AI-paneel staat een zeker herkende code één keer in de XML. Dat is GREEN_DOT of TRIMAN als die de eis haalt, anders één van de zeven.
+    - Na een klik in het AI-paneel staat een zeker herkende code één keer in de XML. Dat is één van de toegestane codes van CAP-9 (bij voorkeur Weidemelk, de enige met genoeg etiketten in de meetset). Het product is zo gekozen dat het opgeslagen geneste `fields.packagingMarkingModule` die code niet bevat (Mongo-query op `_id` erbij), zodat alleen de logoroute hem kan schrijven.
     - Een twijfelachtige Groene Punt komt niet in de XML.
     - `aiServiceAiData.processStatus` voor dat `tradeitemId` is `processed`.
     - Een tweede klik geeft geen dubbele, en een log of `aiServiceLogs` toont dat die tweede klik SyncTradeItemXml echt bereikte.
+    - Voor één product met een keurmerk uit de tekst: het geneste `fields.packagingMarkingModule` in de opgeslagen AI-uitvoer bevat die code vóór en na het aanzetten gelijk (query erbij).
 
     De SQL- en Mongo-query (gericht op `_id`) staan erbij. Dit schrijft op ACC, dus eerst een manifest en akkoord.
 - **CAP-8** — Uitrolplan productie
@@ -99,11 +103,14 @@ De eis van Friso is per keurmerk minstens 80% gevonden en hoogstens 10% fout. Be
   - **success:** Een genummerd manifest in deze volgorde:
     1. aiService: poort met de schakelaar uit.
     2. SyncTradeItemXml.
-    3. n8n-productieworkflow `workflows/ocr-product-data-extractor-upgrade.json`.
-    4. logoRecognition: nieuwe `RELEASE_SHA` en digests in `check-production-config.py` en `docker-compose.prod.yml`.
-    5. Schakelaar aan, na apart akkoord van Friso. Daarvoor moeten CAP-2 en CAP-7 gehaald zijn.
+    3. logoRecognition: nieuwe `RELEASE_SHA` en digests in `check-production-config.py` en `docker-compose.prod.yml` (met CAP-9).
+    4. n8n-productie: eerst de subflow `logo-recognition` (bestaat op productie nog niet; met een productiesleutel en id), dan de workflow `workflows/ocr-product-data-extractor-upgrade.json`, dan de n8n-schakelaar `logoRecognitionEnabled.prod`. Elk met terugdraaien: de test die productie uit pint (`tests/logoherkenning-contract.test.js:608`), de regel geen productie-subflow (`spec-logoherkenning-in-hoofdflow` r.49) en `prodPending` (`scripts/deploy.js:157`). Deze stap zet ook Nutri-Score uit het logo op productie in beweging; de stand van `NUTRISCORE_FROM_LOGO_ENABLED` op productie wordt vooraf gemeten en volgt het besluit van Friso.
+    5. Schakelaar aan, na apart akkoord van Friso. Daarvoor moeten CAP-2 en CAP-7 gehaald zijn en CAP-6 en CAP-9 op productie staan.
 
     Per stap staat erin wat, waar, letterlijk wat en hoe terug te draaien, en de productieversie die vooraf gemeten is. Elke stap wordt na akkoord uitgevoerd en daarna teruggelezen. Na het aanzetten volgt een controle op één productieproduct (code één keer in de XML) en tellen we 24 uur lang de logcodes.
+- **CAP-9** — Vegan-logo's niet toegestaan
+  - **intent:** De keten schrijft geen vegan-keurmerk uit de logoherkenning tot een vakinhoudelijke controle laat zien welke vegan-logo's geldig zijn (besluit Friso 30-11).
+  - **success:** `EUROPEAN_V_LABEL_VEGAN` en `VEGAN_SOCIETY_VEGAN_LOGO` staan niet meer in `BRUIKBAAR` (logoRecognition) en niet in de toegestane codes van de poort (aiService); beide repo's pinnen exact dezelfde vijf codes in een test en wijzigen in dezelfde uitrol (geen gedeelde bron; het commentaar "Eén bron" in `accreditationLogo.js` wordt gecorrigeerd). Bijwerking: vegan-items krijgen `uncertain`/`requires_review` en gelden ook in wachtrij en oogst als twijfel. Reden: in CAP-2 gaf V-Label 7 foute op 9-10 meldingen; Vegan Society wacht op verificatie door Sandra. Terugzetten van Vegan Society gaat via een nieuwe spec-update na die verificatie.
 
 ## Constraints
 
@@ -111,7 +118,7 @@ De eis van Friso is per keurmerk minstens 80% gevonden en hoogstens 10% fout. Be
 - Geen beeld uit de 352 toetsetiketten op het referentieblad of in de prompt. De actieve referenties van TRIMAN (11) en GREEN_DOT (37) worden op GTIN tegen de 352 gecontroleerd.
 - Nutri-Score blijft ongewijzigd: de route, de letterlezer, de poort en de sync. Een daling in de lettermaat blokkeert de uitrol.
 - Bij de AI-run blijven bestaande keurmerken in het product altijd staan; de run voegt alleen toe (besluit Friso 30-11). Wijzigingen door een mens blijven vervangen.
-- Met de schakelaar uit blijft de keten precies werken zoals nu, ook voor de zeven keurmerken die nu al binnenkomen.
+- Met de schakelaar uit schrijft de logoroute geen keurmerk; keurmerken uit de tekst blijven werken zoals vóór deze spec.
 - Elke push naar `acc` verplaatst `acc-deploy` geforceerd naar die commit. Werk voor ACC gaat dus via `acc`, vanaf `origin/acc` ≥ `4cffaff`.
 - Productie gaat alleen via een goedgekeurd manifest, met akkoord per stap.
 - Logs bevatten alleen aantallen, codes en logcodes, nooit een beeld, prompt of antwoord.
@@ -142,3 +149,4 @@ Op ACC halen Triman en Groene Punt elk in twee runs ≥ 80% gevonden en ≤ 10% 
 - Hoogstens één bijsturing, op aggregaten. Die bijsturing gebeurt op dezelfde 352 etiketten en is dus afstemmen op de toetsset; het rapport noemt dat als beperking.
 - Het Triman-beeld op het blad: de bouwer stelt de bron vast (een actieve referentie die niet uit de 352 komt, anders het beeld uit de GS1-gids).
 - n8n is de enige afzender van het platte veld `packagingMarkedLabelAccreditationCode` naar de AI-service.
+- CAP-4 vervangt voor keurmerk-items (alleen) de non-goal-regel van de n8n-spec `spec-logoherkenning-in-hoofdflow` (r.84): andere soorten dan `NUTRISCORE_*` en een redenenlijst in de uitvoer.
