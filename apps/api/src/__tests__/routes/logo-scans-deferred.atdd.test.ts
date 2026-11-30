@@ -23,7 +23,7 @@ const h = vi.hoisted(() => {
   const queue = { jobs: [] as Array<{ name: string; data: any; opts: any }>, waiting: 0, active: 0, failAdd: false };
   const pool = { count: 5, max: new Date('2026-09-01T00:00:00Z') as Date | null, fail: false };
   const fake = { db: null as any };
-  const rows = { list: [] as Array<{ id: string; storagePath: string }>, fail: false };
+  const rows = { list: [] as Array<{ id: string; storagePath: string }>, fail: false, hang: false };
   const worker = { failed: null as null | ((job: any, err: Error) => void) };
   const log = { warn: vi.fn(), error: vi.fn(), info: vi.fn(), debug: vi.fn() };
   return { redis, queue, pool, rows, worker, fake, log };
@@ -53,6 +53,7 @@ vi.mock('../../core/db', async () => {
         findMany: vi.fn(async (args?: any) => {
           if (!args?.select?.storagePath) return [{ t3777Code: 'RECYCLABLE', fieldType: 'PackagingMarkedLabelAccreditationCode' }];
           if (h.rows.fail) throw new Error('db down');
+          if (h.rows.hang) return new Promise(() => {});
           return h.rows.list;
         }),
         aggregate: vi.fn(async () => { if (h.pool.fail) throw new Error('db down'); return { _count: h.pool.count, _max: { createdAt: h.pool.max } }; }),
@@ -115,7 +116,7 @@ beforeEach(() => {
   delete process.env.SOURCE_COMMIT;
   h.redis.store.clear(); h.queue.jobs.length = 0; h.queue.waiting = 0; h.queue.active = 0; h.queue.failAdd = false;
   h.pool.count = 5; h.pool.max = new Date('2026-09-01T00:00:00Z'); h.pool.fail = false;
-  h.rows.list = A(); h.rows.fail = false;
+  h.rows.list = A(); h.rows.fail = false; h.rows.hang = false;
   db().scans.length = 0; db().current.length = 0; db().state.missingTable = false; db().state.calls.length = 0;
   Object.values(h.log).forEach(f => f.mockClear());
   vi.mocked(mlClient.localizeArtwork).mockReset().mockResolvedValue({ detections: [{ bbox: { x: 0, y: 0, width: 32, height: 32 } }], truncated: false } as any);
@@ -132,11 +133,14 @@ async function crash(scanId: string, message = 'job stalled more than allowable 
   h.worker.failed!({ id: scanId, data: { scanId } }, new Error(message));
   await new Promise(r => setTimeout(r, 30));
 }
+// The handler is fire-and-forget: poll instead of trusting a fixed pause on a busy machine.
+const eventually = (check: () => void) => vi.waitFor(check, { timeout: 2000 });
 
 describe('CAP-1 — a crashed job is stored as failed', () => {
   it('1.1 open row becomes failed with reason, logoResults and stap1; GET has no stap1', async () => {
     const server = await app(); const id = await submit(server);
     await crash(id, 'x'.repeat(300));
+    await eventually(() => expect(redisState().status).toBe('failed'));
     expect(row(id)).toMatchObject({ status: 'failed', reason: 'recognition_unavailable' });
     expect(row(id).logoResults).toMatchObject({ status: 'failed', stap1: { fase: 'wachtrij', fout: 'x'.repeat(100) } });
     const out = (await get(server, id)).json();
@@ -170,6 +174,14 @@ describe('CAP-1 — a crashed job is stored as failed', () => {
     await crash(id);
     expect(row(id).status).toBe('done');
     expect(row(id).reason).toBeUndefined();
+    await eventually(() => expect(redisState().status).toBe('done'));
+  });
+  it('1.5 Redis unreadable: the row is still marked failed', async () => {
+    const server = await app(); const id = await submit(server);
+    const spy = vi.spyOn(h.redis, 'get').mockRejectedValueOnce(new Error('redis down'));
+    await crash(id);
+    await eventually(() => expect(row(id).status).toBe('failed'));
+    spy.mockRestore();
   });
   it('1.4 Redis state gone: the open row is still marked failed', async () => {
     const server = await app(); const id = await submit(server);
@@ -207,8 +219,14 @@ describe('CAP-2 — reuse only while the reference set is the same', () => {
     const server = await app(); h.rows.fail = true;
     const id = await scan(server, await png());
     expect(row(id).policyVersion).toMatch(/^[0-9a-f]{64}\+none$/);
-    expect(row(id).referenceVersion).toBeTruthy();
+    expect(row(id).referenceVersion).toBe('5:2026-09-01T00:00:00.000Z');
+    expect((await get(server, id)).json().logoResults.referenceVersion).toContain('5:2026-09-01T00:00:00.000Z');
     expect((await again(server)).deduplicated).toBeUndefined();
+  });
+  it('2.3 a hash read that never answers: the row is still stored, with +none', async () => {
+    const server = await app(); h.rows.hang = true;
+    const id = await submit(server);
+    expect(row(id).policyVersion).toMatch(/\+none$/);
   });
   it('2.4 an older matching row is found behind a newer row of another set', async () => {
     const server = await app(); const first = await scan(server, await png());

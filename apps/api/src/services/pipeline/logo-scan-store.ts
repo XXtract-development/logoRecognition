@@ -50,13 +50,23 @@ export interface ScanKey { productId: string; imageHash: string; modelVersion: s
 export type SaveOutcome = 'saved' | 'superseded' | 'skipped';
 
 /** sha256 hex over the active reference rows sorted by id, one line `id|storagePath` each; undefined when unreadable. */
+// ponytail: every admission loads all active rows (hundreds); hash in SQL or cache ~30 s if the library grows large.
+// Own deadline, shorter than the admission read's 1 s: a slow hash must not make the whole pool version unavailable.
+const HASH_DEADLINE_MS = 800;
 async function referenceSetHash(): Promise<string | undefined> {
+  let timer: NodeJS.Timeout | undefined;
   try {
-    const rows = await prisma.referenceLogo.findMany({ where: { active: true }, select: { id: true, storagePath: true } });
+    const rows = await Promise.race([
+      prisma.referenceLogo.findMany({ where: { active: true }, select: { id: true, storagePath: true } }),
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), HASH_DEADLINE_MS); }),
+    ]);
     const sorted = [...rows].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     return createHash('sha256').update(sorted.map(r => `${r.id}|${r.storagePath}`).join('\n')).digest('hex');
-  } catch {
+  } catch (err) {
+    logger.warn('reference set hash unavailable; no reuse', { error: err instanceof Error ? err.message : 'unknown' });
     return undefined;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

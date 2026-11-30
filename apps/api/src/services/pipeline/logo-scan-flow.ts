@@ -502,7 +502,8 @@ export async function runLogoScanJob({ scanId }: { scanId: string }): Promise<vo
  * A row that is done or superseded keeps its state; Redis then becomes superseded or failed. Redis gone → the row alone is marked from its own data.
  */
 async function failCrashedJob(scanId: string, err: Error): Promise<void> {
-  const state = await readState(scanId);
+  // Redis down: still mark the row; Redis is only written when it could be read.
+  const state = await readState(scanId).catch(() => undefined);
   if (state && terminal(state)) return;
   const row = state ? undefined : await findScan(scanId);
   const current = state ?? (row ? stateFromRow(row) : undefined);
@@ -511,6 +512,11 @@ async function failCrashedJob(scanId: string, err: Error): Promise<void> {
     stap1: { ...routeOf(current), fase: current.status === 'running' ? 'lokalisatie' : 'wachtrij', fout: foutklasse(err) },
   });
   const outcome = await saveOutcome(scanId, { status: 'failed', reason: 'recognition_unavailable', logoResults: { ...failed.logoResults, stap1: failed.stap1 } });
+  if (state && outcome === 'skipped') {
+    // The worker may already have stored `done` without reaching Redis: the row wins, as in getLogoScan.
+    const stored = await findScan(scanId);
+    if (stored?.status === 'done') { await writeIfOpen(stateFromRow(stored)); return; }
+  }
   if (state) await writeIfOpen(outcome === 'superseded' ? supersededState(state) : failed);
 }
 
