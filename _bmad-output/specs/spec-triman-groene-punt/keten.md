@@ -1,29 +1,32 @@
 # Keten en bestaande code (brownfield)
 
-Alle verwijzingen zijn gelezen op `origin/acc` (logoRecognition `72110ed`, n8n `1618b23`, aiService `f78bf3f`, SyncTradeItemXml `6b51b85`) op 30-11-2026.
+Alle verwijzingen zijn gelezen op 30-11-2026: logoRecognition `origin/acc-deploy` `72110ed` (sinds PR #46 inhoudelijk gelijk aan `origin/acc` `4cffaff`; release-commit getagd `release-r4-da38b144`), en op `origin/acc` van n8n `1618b23`, aiService `f78bf3f`, SyncTradeItemXml `6b51b85`).
 
 | Stap | Repo | Waar | Nu | Wat deze spec vraagt |
 |---|---|---|---|---|
-| 1. Herkennen | logoRecognition | `apps/ml-service/app/services/k4aa.py`: `TOP15` (r.45), `BRUIKBAAR` (r.67), `OMSCHRIJVING` (r.80), `SHEET_PATH` → `app/assets/k4aa/referentieblad.png`, uncertain-vlag (r.982) | TRIMAN ontbreekt in `TOP15`, in `OMSCHRIJVING` en op het blad. `RECYCLABLE_GENERAL_CLAIM` zegt "Triman: use ander". GREEN_DOT staat wel in `TOP15` maar niet in `BRUIKBAAR`. Het blad heeft een leeg vak (rij 5, kolom 4) | CAP-1, CAP-3 |
+| 1. Herkennen | logoRecognition | `apps/ml-service/app/services/k4aa.py`: `TOP15` (r.45), `BRUIKBAAR` (r.67), `OMSCHRIJVING` (r.80), `SHEET_PATH` → `app/assets/k4aa/referentieblad.png`, uncertain-vlag (r.982) | TRIMAN ontbreekt in `TOP15`, in `OMSCHRIJVING` en op het blad. `RECYCLABLE_GENERAL_CLAIM` zegt "Triman: use ander". GREEN_DOT staat wel in `TOP15` maar niet in `BRUIKBAAR`. Het blad heeft 4 rijen van 4 vakken, 15 gevuld; leeg vak rij 4, kolom 4 | CAP-1, CAP-3 |
 | 1a. Pins | logoRecognition | `apps/ml-service/tests/test_k4aa_atdd.py` (hashes INSTRUCTIE/DEEL, SCHEMA, blad; `len(TOP15)==17`; `BRUIKBAAR`), `apps/api/.../prod-compose-logo-env.atdd.test.ts` | Vastgepind op de spike | Bewust bijwerken, met commentaar `SPEC-triman-groene-punt` |
 | 1b. Bevestiging | logoRecognition | SigLIP-regel (code bij top-3 soorten tegen actieve referenties) | TRIMAN 11 en GREEN_DOT 37 actieve referenties, allemaal met SigLIP2-embedding, op productie en ACC gelijk (`siglip.sql`) | Niets |
-| 2. Doorgeven | n8n | `workflows/acc/ocr-product-data-extractor-upgrade.json`, knoop `Logo-herkenning toevoegen` | Zet `packagingMarkedLabelAccreditationCode` met de waarden van **alle** items (ook twijfelachtige) in `fields`, en een `_shadow['fg-symbols']`-regel per waarde met `confidence`. Geen twijfelinformatie. Verwijdert eerdere waarden van dit veld | CAP-4: twijfel meegeven, alleen voor dit veld (Nutri-Score is altijd twijfelachtig en moet blijven doorgaan) |
-| 3. Poort | aiService | `src/processors/nutriScore.js` (patroon: schakelaar, drempel ≥ 0,9, waardecontrole, logcodes); aanroep `src/ai_data_processor.js:463`; `ignoredKeys` in `src/processors/basic.js:2175`; pad in `src/structure/preparedStructure.json:310` | `packagingMarkedLabelAccreditationCode` staat niet in `ignoredKeys` en gaat zonder poort via de algemene tak naar `ai.job.completed` | CAP-5: eigen poort naar het voorbeeld van `nutriScore.js` |
-| 4. Schrijven | SyncTradeItemXml | `app/Services/PackagingMarkingModuleHandler.php::handle` | Zoekt `PackagingMarkingModule` met hoofdletter P en vindt het element daarom nooit. Bestaande codes worden dus niet verwijderd en nieuwe komen achteraan, met dubbelen als gevolg. De code is bedoeld om alle codes te vervangen | CAP-6: element goed vinden, geen dubbelen, bestaande codes houden, XSD-geldig |
-| 5. Contract | aiService, SyncTradeItemXml, catalogService | `scripts/contracts/generate-ai-job-contract.js`, de vendored `ai-job-completed.contract.json` + `.contract-version`, en de pin in `AiLabelWhitelistContractTest` | Of `packagingMarkingModule` al op de whitelist staat, is niet gecontroleerd (UNVERIFIED) | Alleen bijwerken als het pad ontbreekt |
+| 2. Doorgeven | n8n | `workflows/acc/ocr-product-data-extractor-upgrade.json`, knoop `Logo-herkenning toevoegen` | Zet `packagingMarkedLabelAccreditationCode` met de waarden van **alle** items (ook twijfelachtige) in `fields`, en een `_shadow['fg-symbols']`-regel per waarde met `confidence`. Geen twijfelinformatie. Verwijdert eerdere waarden van dit veld | CAP-4: per waarde `twijfel` in `_shadow` (signaal: `bewijs.redenen` bevat `twijfelachtig`); niet zelf filteren. Twee gelijke kopieën: `workflows/acc/…` en `workflows/ocr-product-data-extractor-upgrade.json`; fixtures `tests/logoherkenning-contract.test.js:175` |
+| 3. Poort | aiService | `src/processors/nutriScore.js` (patroon: schakelaar, drempel ≥ 0,9, waardecontrole, logcodes); aanroep `src/ai_data_processor.js:463`; `ignoredKeys` in `src/processors/basic.js:2175`; pad in `src/structure/preparedStructure.json:310` | `packagingMarkedLabelAccreditationCode` staat niet in `ignoredKeys` en gaat zonder poort via de algemene tak naar `ai.job.completed`, ook voor de zeven bruikbare codes. Het geneste pad `fields.packagingMarkingModule` gaat ook ongecontroleerd door (`src/lookupVerifier.js:208-217` `extractSpecialistModules`). Status per product: `aiServiceAiData.processStatus` (`src/ai_data_processor.js:766`) | CAP-5: poort per waarde voor alle keurmerken, schakelaar `ACCREDITATION_FROM_LOGO_ENABLED` |
+| 4. Schrijven | SyncTradeItemXml | `app/Services/PackagingMarkingModuleHandler.php::handle` | Zoekt `PackagingMarkingModule` met hoofdletter P en vindt het element daarom nooit. Bestaande codes worden dus niet verwijderd en nieuwe komen achteraan, met dubbelen als gevolg. De code is bedoeld om alle codes te vervangen, en voegt achteraan toe (`appendChild`, r.91) in plaats van op de XSD-plek. De handler wordt ook aangeroepen voor `requestType 'frontend'` (`XmlModuleUpdateService.php:85,140-152`); voorbeeld van een splitsing op `'ai'`: `HealthRelatedInformationModuleHandler.php:30` | CAP-6: bij `'ai'` alleen toevoegen zonder dubbelen op de XSD-plek; bij andere typen vervangen |
+| 5. Contract | aiService, SyncTradeItemXml, catalogService | `scripts/contracts/generate-ai-job-contract.js`, de vendored `ai-job-completed.contract.json` + `.contract-version`, en de pin in `AiLabelWhitelistContractTest` | Het pad staat al op de whitelist: `generate-ai-job-contract.js:129`, SyncTradeItemXml `contract.json:115`, catalogService `AiLabelService.php:122` | Geen contractwijziging |
 
 ## Meetgegevens
 
 - Toetsset: `~/logo-meetset-20261018/proef-detector/toets/uitslag.json`. Die bevat 352 bevestigde etiketten, met per keurmerk `aanwezig` of `afwezig`.
-- Script: `_bmad-output/implementation-artifacts/investigations/keurmerken-acc-vs-productie-20261130/gd_triman.py`. "Gemeld" betekent dat er een item met die soort in de uitkomst staat. Fout = onterechte meldingen gedeeld door alle meldingen.
-- Uitgangspunt voor de route k4aa:
+- Script: `_bmad-output/implementation-artifacts/investigations/keurmerken-acc-vs-productie-20261130/gd_triman.py`. Dat script telt alleen etiketten met een antwoord (noemer 42/41); CAP-2 telt vanaf nu op alle 352, zonder antwoord = niet gevonden. Zekerheid staat in `items[].zekerheid`, twijfel in `items[].bewijs.redenen`.
+- Positieven in de toetsset: Groene Punt 45, Triman 53. Testmappen voor Friso: `~/Desktop/groene-punt-triman-testetiketten` (86 etiketten met een van beide) en `~/Desktop/groene-punt-triman-lijkende-etiketten` (48 zonder, met recyclingsymbool, kunststofcode of een eerdere foute melding).
+- Uitgangspunt voor de route k4aa, op alle 352:
 
-| Keurmerk | Run 25-11 | Run 24-11 |
-|---|---|---|
-| Triman | 0/51 gevonden | 0/50 gevonden |
-| Groene Punt | 30/42 gevonden (71%), 13/43 fout | 33/41 gevonden (80%), 12/45 fout |
+| Keurmerk | Run 25-11 gemeld | Run 25-11 zekerheid ≥ 0,9 | Run 24-11 gemeld | Run 24-11 zekerheid ≥ 0,9 |
+|---|---|---|---|---|
+| Triman | 0/53 | 0/53 | 0/53 | 0/53 |
+| Groene Punt gevonden | 30/45 | 21/45 (47%) | 33/45 | 25/45 (56%) |
+| Groene Punt fout | 13/43 | 1/22 | 12/45 | 0/25 |
 
 - Van de 13 foute Groene Punten in run 25-11 staan er 10 op een etiket met Triman.
+- Geen antwoord: 17 etiketten in run 25-11, 25 in run 24-11. Verschil tussen de runs bij "gemeld": ongeveer 9 punten; daarom twee runs.
 - Runmappen: `~/logo-meetset-20261018/nutriscore-k4aa-letterlezer-20261125/volledig/antwoorden` (run 25-11) en `~/logo-meetset-20261018/nutriscore-acc-k4aa-20261124` (run 24-11).
 - ACC draait met `LOGO_SCAN_ROUTE=k4aa` in de app- en de ml-service-container (gemeten op 30-11).
 
@@ -32,3 +35,4 @@ Alle verwijzingen zijn gelezen op `origin/acc` (logoRecognition `72110ed`, n8n `
 - Productie draait app `da38b144` met `LOGO_SCAN_ROUTE=k4aa` op `logo-detection.xxtract.com`.
 - De release is vastgelegd in `scripts/deployment/production/check-production-config.py` (`RELEASE_SHA` en image-digests) en in `docker-compose.prod.yml`.
 - Van de AI-service en SyncTradeItemXml is de productieversie niet gemeten (UNVERIFIED). Het manifest stelt die eerst vast.
+- Veilige volgorde (CAP-8): aiService (schakelaar uit) → SyncTradeItemXml → n8n-productieworkflow → logoRecognition → schakelaar aan.
