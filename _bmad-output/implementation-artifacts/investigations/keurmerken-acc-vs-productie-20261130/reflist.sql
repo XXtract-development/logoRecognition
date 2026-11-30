@@ -1,0 +1,1 @@
+SELECT t3777_code, variant_label, active, storage_path FROM reference_logos ORDER BY 1,2;

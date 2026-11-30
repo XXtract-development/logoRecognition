@@ -1,0 +1,1 @@
+SELECT category, value, is_active FROM logos ORDER BY 1,2;
