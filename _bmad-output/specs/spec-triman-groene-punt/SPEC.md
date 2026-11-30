@@ -104,7 +104,7 @@ De eis van Friso is per keurmerk minstens 80% gevonden en hoogstens 10% fout. Be
     1. aiService: poort met de schakelaar uit.
     2. SyncTradeItemXml.
     3. logoRecognition: nieuwe `RELEASE_SHA` en digests in `check-production-config.py` en `docker-compose.prod.yml` (met CAP-9).
-    4. n8n-productie: eerst de subflow `logo-recognition` (bestaat op productie nog niet; met een productiesleutel en id), dan de workflow `workflows/ocr-product-data-extractor-upgrade.json`, dan de n8n-schakelaar `logoRecognitionEnabled.prod`. Elk met terugdraaien: de test die productie uit pint (`tests/logoherkenning-contract.test.js:608`), de regel geen productie-subflow (`spec-logoherkenning-in-hoofdflow` r.49) en `prodPending` (`scripts/deploy.js:157`). Deze stap zet ook Nutri-Score uit het logo op productie in beweging; de stand van `NUTRISCORE_FROM_LOGO_ENABLED` op productie wordt vooraf gemeten en volgt het besluit van Friso.
+    4. n8n-productie: eerst de subflow `logo-recognition` (bestaat op productie nog niet; met een productiesleutel en id), dan de workflow `workflows/ocr-product-data-extractor-upgrade.json`, dan de n8n-schakelaar `logoRecognitionEnabled.prod`. Elk met terugdraaien: de test die productie uit pint (`tests/logoherkenning-contract.test.js:608`), de regel geen productie-subflow (`spec-logoherkenning-in-hoofdflow` r.49) en `prodPending` (`scripts/deploy.js:157`). Deze stap zet ook Nutri-Score uit het logo op productie in gang, bewust (besluit Friso 30-11); de stand van `NUTRISCORE_FROM_LOGO_ENABLED` op productie wordt vooraf gemeten en in het manifest genoemd.
     5. Schakelaar aan, na apart akkoord van Friso. Daarvoor moeten CAP-2 en CAP-7 gehaald zijn en CAP-6 en CAP-9 op productie staan.
 
     Per stap staat erin wat, waar, letterlijk wat en hoe terug te draaien, en de productieversie die vooraf gemeten is. Elke stap wordt na akkoord uitgevoerd en daarna teruggelezen. Na het aanzetten volgt een controle op één productieproduct (code één keer in de XML) en tellen we 24 uur lang de logcodes.
@@ -135,6 +135,7 @@ Buiten deze spec vallen:
 - de legacy-route;
 - een getraind model;
 - wijzigingen in het AI-paneel;
+- vegan-keurmerken die de AI uit de tekst haalt tegenhouden (besluit Friso 30-11);
 - keurmerken opschonen die al in productdata staan, ook de dubbelen die door de huidige fout zijn ontstaan.
 
 ## Success signal
