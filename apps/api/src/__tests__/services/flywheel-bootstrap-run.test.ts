@@ -19,7 +19,7 @@ import prisma from '../../core/db';
 import { mlClient } from '../../services/ml-client';
 import { resolveDeclaredMarks } from '../../services/t3777-declarations';
 import { shouldSkipForPause } from '../../services/flywheel/pause';
-import { runBootstrap, resolveSeedPath, candidateGtinsForCode } from '../../services/flywheel/bootstrap-run';
+import { runBootstrap, resolveSeedPath, candidateGtinsForCode, searchAndQueueClassForReview } from '../../services/flywheel/bootstrap-run';
 
 // Story 19.5: de guard leest nu de 5/5 declared-marks (resolveDeclaredMarks), niet
 // langer de T3777-only resolveDeclarations. De mock-factory levert de 5/5-lezer.
@@ -641,5 +641,14 @@ describe('Story 19.9 — realRefPaths-contract naar mlClient.bootstrapSearch', (
     await runBootstrap();
     const { data } = mockPrisma.artworkReviewItem.create.mock.calls[0][0];
     expect(data.confidence).toBe(0.92);
+  });
+});
+
+describe('SPEC-deferred-cleanup CAP-3 — de guard normaliseert de queue-code', () => {
+  it('een code met spaties en kleine letters matcht de gedeclareerde mark', async () => {
+    mockMarks.mockResolvedValue(marksOf(['VEGAN']));
+    const res = await searchAndQueueClassForReview(' vegan ', ['111'], { remainingBudget: 5, deadline: Date.now() + 10_000 });
+    expect(res.skippedNonDeclaring).toBe(0);
+    expect(mockMl.bootstrapSearch).toHaveBeenCalledTimes(1);
   });
 });
