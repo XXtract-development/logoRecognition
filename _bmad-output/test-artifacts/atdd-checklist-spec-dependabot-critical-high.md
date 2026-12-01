@@ -31,3 +31,11 @@ FAIL: test_cap2_happy_dom (test_dependency_security.Removed.test_cap2_happy_dom)
 Ran 5 tests in 0.005s
 FAILED (failures=5)
 ```
+
+## PR-B: CAP-4 (vite 6.4.4), red phase 2026-12-01
+
+- [ ] `test_cap4_vite_direct`: apps/web importer in the lockfile resolves vite 6.4.4; no other 6.x.
+- [ ] `test_cap4_asset_names_not_required`: `assetFileNames` does not dereference `assetInfo.name` unguarded.
+- Not unit-testable (evidence by command / ACC check): web type-check, tests, `vite build`; ACC bundle name changes on a cache-free request.
+
+Command: `python3 -m unittest discover -s .github/tests -p test_dependency_security.py` -> 2 failing, 5 passing.

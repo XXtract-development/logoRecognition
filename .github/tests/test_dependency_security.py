@@ -45,6 +45,15 @@ class Pinned(unittest.TestCase):
         for name in ["vitest", "@vitest/ui", "@vitest/coverage-v8"]:
             self.assertEqual(resolved(name), {"2.1.9"}, name)
 
+    def test_cap4_vite_direct(self):
+        importer = LOCK.split("\n  apps/web:\n")[1].split("\n  packages/")[0]
+        self.assertRegex(importer, r"\n      vite:\n        specifier: 6\.4\.4\n        version: 6\.4\.4")
+        self.assertEqual({v for v in resolved("vite") if v.startswith("6.")}, {"6.4.4"})
+
+    def test_cap4_asset_names_not_required(self):
+        config = (ROOT / "apps/web/vite.config.ts").read_text()
+        self.assertNotRegex(config, r"assetInfo\.name\.")
+
 
 if __name__ == "__main__":
     unittest.main()
