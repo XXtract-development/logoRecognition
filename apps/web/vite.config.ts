@@ -122,10 +122,8 @@ export default defineConfig({
           }
         },
         assetFileNames: (assetInfo) => {
-          let extType = assetInfo.name.split('.').at(1);
-          if (/png|jpe?g|svg|gif|tiff|bmp|ico/i.test(extType)) {
-            extType = 'img';
-          }
+          const ext = path.extname(assetInfo.names?.[0] ?? assetInfo.name ?? '').slice(1) || 'misc';
+          const extType = /png|jpe?g|svg|gif|tiff|bmp|ico/i.test(ext) ? 'img' : ext;
           return `assets/${extType}/[name]-[hash][extname]`;
         },
         chunkFileNames: 'js/[name]-[hash].js',
