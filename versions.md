@@ -5,6 +5,7 @@
 **Beveiliging: onderdelen bijgewerkt**
 - Beveiligingsupdates van onderliggende onderdelen; voor gebruikers verandert er niets.
 - Het bouwgereedschap van de webpagina is bijgewerkt; voor gebruikers verandert er niets.
+- De beeldverwerking is bijgewerkt; voor gebruikers verandert er niets.
 
 ## 30 november 2026
 

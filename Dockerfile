@@ -100,6 +100,10 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
 
 USER appuser
 
+# Fail the build unless the copied sharp is >= 0.35.5 and can encode a PNG
+RUN node -e "const [a,b,c]=require('sharp').versions.sharp.split('.').map(Number);if(!(a>0||b>35||(b===35&&c>=5))){console.error('need sharp >= 0.35.5, have '+require('sharp').versions.sharp);process.exit(1)}"
+RUN node -e "require('sharp')({create:{width:2,height:2,channels:3,background:'#fff'}}).png().toBuffer().catch(e=>{console.error(e);process.exit(1)})"
+
 EXPOSE ${APP_PORT:-8000}
 
 # NOTE: The API (main.ts) must serve static files from ./public using @fastify/static.
