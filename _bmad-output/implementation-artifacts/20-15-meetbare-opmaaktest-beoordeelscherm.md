@@ -203,6 +203,9 @@ eenmalige installatie.**
 `apps/web/vitest.config.ts:16` (`jsdom`) en `apps/web/vite.config.ts:142` (`happy-dom`) spreken
 elkaar tegen. Niet opgeruimd — geen van beide doet layout, dus het raakt de uitkomst niet.
 
+Opgelost 2026-12-01 (SPEC-dependabot-critical-high CAP-2): het `test`-blok met `happy-dom` is uit
+`vite.config.ts` gehaald en `happy-dom` is geen afhankelijkheid meer.
+
 ## Change Log
 
 - 2026-08-17: Gebouwd; adversariële code-review FAIL (3 high, 6 medium) -> alle bevindingen verwerkt; nulmeting bijgesteld (beeldvenster 490/190 i.p.v. 522/222, laagste bediening 129 px onder de vouw i.p.v. 53); faalbewijs opnieuw gedraaid. Status -> review.

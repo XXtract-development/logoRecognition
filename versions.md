@@ -1,5 +1,10 @@
 # Versiegeschiedenis
 
+## 1 december 2026
+
+**Beveiliging: onderdelen bijgewerkt**
+- Beveiligingsupdates van onderliggende onderdelen; voor gebruikers verandert er niets.
+
 ## 30 november 2026
 
 **Logoherkenning: vegan-keurmerken worden niet meer als zeker aangeleverd**
