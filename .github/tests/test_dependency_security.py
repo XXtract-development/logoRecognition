@@ -54,6 +54,17 @@ class Pinned(unittest.TestCase):
         config = (ROOT / "apps/web/vite.config.ts").read_text()
         self.assertIn("assetInfo.names?.[0] ?? assetInfo.name ?? ''", config)
 
+    def test_cap5_sharp_patched(self):
+        versions = resolved("sharp")
+        self.assertTrue(versions, "no sharp in pnpm-lock.yaml")
+        old = {v for v in versions if tuple(map(int, v.split("."))) < (0, 35, 5)}
+        self.assertEqual(old, set())
+
+    def test_cap5_docker_runtime_gate(self):
+        runtime = (ROOT / "Dockerfile").read_text().split("AS runtime")[1]
+        self.assertRegex(runtime, r"RUN node -e .*sharp.*0\.35\.5")
+        self.assertRegex(runtime, r"RUN node -e .*\.png\(\)\.toBuffer\(\)")
+
 
 if __name__ == "__main__":
     unittest.main()

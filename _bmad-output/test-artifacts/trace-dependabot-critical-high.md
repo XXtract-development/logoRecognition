@@ -36,3 +36,16 @@ P0 4/4 (100%), P1 3/3 (100%), overall 7/7.
 | ACC runs the vite 6.4.4 build | image build log of the merge commit + cache-free request (after deploy) | PENDING (post-merge) |
 
 Gate: PASS for merge (3/3 pre-merge criteria); the post-merge ACC check decides whether it stays.
+
+## PR-C: CAP-5 (sharp 0.35.5), 2026-12-01
+
+| Criterion | Evidence | Status |
+|---|---|---|
+| every sharp in the lockfile >= 0.35.5 | `test_cap5_sharp_patched` (red before build, green after) | FULL |
+| api type-check and tests pass | tsc exit 0; 1687 tests passed | FULL |
+| changelogs checked against sharp calls, deviations recorded | plan-dependabot-sharp.md, changelog section | FULL |
+| 0.33.5 vs 0.35.5 comparison recorded | same section (synthetic images; CMYK differs) | FULL |
+| runtime stage fails the build unless sharp >= 0.35.5 encodes a PNG | `test_cap5_docker_runtime_gate` (text); gate commands run locally, negative run by hand; first real run in the acc image build | PARTIAL until the acc build |
+| ACC app container healthy | after deploy | PENDING (post-merge) |
+
+Gate: CONCERNS before merge (gate command not yet run inside the image; no docker build possible locally; a failed build means no deploy). Becomes PASS when the acc image build succeeds and the ACC app container is healthy.
