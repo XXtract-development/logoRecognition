@@ -4,12 +4,13 @@ import { exportToCSV } from './export';
 describe('exportToCSV', () => {
   it('writes the header row (SPEC-dependabot-critical-high CAP-1: unchanged)', async () => {
     let blob: Blob | undefined;
-    window.URL.createObjectURL = vi.fn((b: Blob) => {
-      blob = b;
+    // spyOn, so restoreMocks puts the globals back
+    vi.spyOn(window.URL, 'createObjectURL').mockImplementation((b) => {
+      blob = b as Blob;
       return 'blob:x';
     });
-    window.URL.revokeObjectURL = vi.fn();
-    HTMLAnchorElement.prototype.click = vi.fn();
+    vi.spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
     exportToCSV([
       {

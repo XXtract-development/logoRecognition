@@ -115,7 +115,7 @@ export default defineConfig({
             if (id.includes('konva') || id.includes('react-konva')) {
               return 'canvas-vendor';
             }
-            if (id.includes('jspdf') || id.includes('papaparse')) {
+            if (id.includes('papaparse')) {
               return 'export-vendor';
             }
             return 'vendor';
@@ -136,31 +136,5 @@ export default defineConfig({
   optimizeDeps: {
     include: ['react', 'react-dom', 'antd', 'zustand', 'i18next'],
     exclude: ['@vite/client', '@vite/env']
-  },
-  test: {
-    globals: true,
-    environment: 'happy-dom',
-    setupFiles: './tests/setup.ts',
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'json', 'html', 'lcov'],
-      exclude: [
-        'node_modules/',
-        'dist/',
-        '*.config.*',
-        'tests/',
-        '**/*.d.ts',
-        '**/*.spec.ts',
-        '**/*.test.ts',
-        '**/*.spec.tsx',
-        '**/*.test.tsx',
-      ],
-      thresholds: {
-        branches: 90,
-        functions: 90,
-        lines: 90,
-        statements: 90,
-      }
-    }
   }
 });

@@ -1,12 +1,13 @@
 """SPEC-dependabot-critical-high: guards the manifests and lockfile against
 the vulnerable packages coming back."""
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCK = (ROOT / "pnpm-lock.yaml").read_text()
-MANIFESTS = [ROOT / "package.json", *ROOT.glob("apps/*/package.json"), *ROOT.glob("packages/*/package.json")]
+MANIFESTS = [ROOT / "package.json", *ROOT.glob("apps/*/package.json"), *ROOT.glob("packages/*/package.json"), *ROOT.glob("tests/*/package.json")]
 
 
 def resolved(name):
@@ -25,8 +26,12 @@ class Removed(unittest.TestCase):
         self.assert_gone("jspdf-autotable")
 
     def test_cap1_no_references(self):
-        for path in ["apps/web/src/utils/export.ts", "apps/web/vite.config.ts"]:
-            self.assertNotIn("jspdf", (ROOT / path).read_text().lower(), path)
+        files = subprocess.run(["git", "ls-files", "apps", "packages", "Dockerfile"], cwd=ROOT,
+                               capture_output=True, text=True, check=True).stdout.split()
+        self.assertIn("apps/web/vite.config.ts", files)
+        hits = [f for f in files if f.endswith((".ts", ".tsx", ".js", ".json", "Dockerfile"))
+                and "jspdf" in (ROOT / f).read_text(errors="ignore").lower()]
+        self.assertEqual(hits, [])
 
     def test_cap2_happy_dom(self):
         self.assert_gone("happy-dom")
