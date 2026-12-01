@@ -49,3 +49,7 @@ Gate: PASS for merge (3/3 pre-merge criteria); the post-merge ACC check decides 
 | ACC app container healthy | after deploy | PENDING (post-merge) |
 
 Gate: CONCERNS before merge (gate command not yet run inside the image; no docker build possible locally; a failed build means no deploy). Becomes PASS when the acc image build succeeds and the ACC app container is healthy.
+
+Post-merge update (2026-12-01 07:33Z), acc@c89dd45e403c52e4e248498cccf6858b0e9ebcc7: image build run 46597519307 succeeded including both gate steps; ACC app container healthy, 0 restarts, sharp 0.35.5 encodes a PNG; /health ok. CAP-5 criteria 5 and 6 FULL. Gate PR-C: PASS.
+CAP-4 post-merge (07:19Z): build log "vite v6.4.4", ACC healthy, entry bundle changed. Gate PR-B: PASS.
+CAP-1..3 post-merge (06:35Z): ACC app and ml healthy at b9d8717.
