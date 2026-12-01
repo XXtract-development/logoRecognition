@@ -1,0 +1,227 @@
+Red-run fix/meetclient-slaap-review (bmad-build, review-ronde op c89dd45..bc4c00a)
+Client: origin/acc bc4c00a scripts/nutriscore_measure.py (kopie, niet de werkboom)
+Tests: scripts/test_nutriscore_measure.py, de definitieve versie van deze commit
+Commando: python3 -m pytest test_nutriscore_measure.py -q (in een kopie buiten de repo)
+
+..............................................................FFFF.FFF.. [ 91%]
+....FFF                                                                  [100%]
+=================================== FAILURES ===================================
+____ test_r4_network_unreachable_is_posted_again_once[URLError/ENETUNREACH] ____
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_r4_network_unreachable_is0')
+soort = 'URLError/ENETUNREACH'
+
+    @pytest.mark.parametrize("soort", ["URLError/ENETUNREACH", "URLError/EHOSTUNREACH"])
+    def test_r4_network_unreachable_is_posted_again_once(tmp_path, soort):
+        truth, img, out = _setup(tmp_path)
+        calls = []
+    
+        def post(path, fields, image_path, key):
+            calls.append(os.path.basename(image_path))
+            if len(calls) == 1:
+                return 0, {"soort": soort}  # na een slaap is het netwerk nog niet terug: niets is verstuurd
+            return 202, {"scanId": "S1"}
+        got = m.run(truth, img, out, SECRET, post, Fake().get, poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+>       assert calls.count("1.png") == 2 and got["1"] is not None
+E       AssertionError: assert (1 == 2)
+E        +  where 1 = <built-in method count of list object at 0x107b23100>('1.png')
+E        +    where <built-in method count of list object at 0x107b23100> = ['1.png', '2.png'].count
+
+test_nutriscore_measure.py:760: AssertionError
+___ test_r4_network_unreachable_is_posted_again_once[URLError/EHOSTUNREACH] ____
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_r4_network_unreachable_is1')
+soort = 'URLError/EHOSTUNREACH'
+
+    @pytest.mark.parametrize("soort", ["URLError/ENETUNREACH", "URLError/EHOSTUNREACH"])
+    def test_r4_network_unreachable_is_posted_again_once(tmp_path, soort):
+        truth, img, out = _setup(tmp_path)
+        calls = []
+    
+        def post(path, fields, image_path, key):
+            calls.append(os.path.basename(image_path))
+            if len(calls) == 1:
+                return 0, {"soort": soort}  # na een slaap is het netwerk nog niet terug: niets is verstuurd
+            return 202, {"scanId": "S1"}
+        got = m.run(truth, img, out, SECRET, post, Fake().get, poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+>       assert calls.count("1.png") == 2 and got["1"] is not None
+E       AssertionError: assert (1 == 2)
+E        +  where 1 = <built-in method count of list object at 0x107b59ec0>('1.png')
+E        +    where <built-in method count of list object at 0x107b59ec0> = ['1.png', '2.png'].count
+
+test_nutriscore_measure.py:760: AssertionError
+_____________ test_soort_names_an_unreachable_network_by_its_errno _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107add3b0>
+
+    def test_soort_names_an_unreachable_network_by_its_errno(monkeypatch):
+        def boom(*a, **k):
+            raise urllib.error.URLError(OSError(errno.ENETUNREACH, "Network is unreachable"))
+        monkeypatch.setattr(m._OPENER, "open", boom)
+        st, body = m._http("POST", "/x", "k")
+>       assert st == 0 and body["soort"] == "URLError/ENETUNREACH"
+E       AssertionError: assert (0 == 0 and 'URLError/OSError' == 'URLError/ENETUNREACH'
+E         
+E         - URLError/ENETUNREACH
+E         + URLError/OSError)
+
+test_nutriscore_measure.py:768: AssertionError
+______________ test_stuck_running_scan_is_reported_as_vastgelopen ______________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_stuck_running_scan_is_rep0')
+
+    def test_stuck_running_scan_is_reported_as_vastgelopen(tmp_path):
+        truth, img, out = _setup(tmp_path)
+        os.makedirs(os.path.join(out, "_scans"))
+        json.dump({"scanId": "S1", "pogingen": 2}, open(os.path.join(out, "_scans", "1.json"), "w"))
+        posts = []
+    
+        def post(path, fields, image_path, key):
+            posts.append(os.path.basename(image_path))
+            return 202, {"scanId": "S9"}
+        m.run(truth, img, out, SECRET, post, lambda p, k: (200, {"status": "running"}),
+              poll_s=0, max_wait_s=0, workers=1)
+>       assert _errors(out)["1"]["fase"] == "vastgelopen"  # niet stil: de run meldt dat hij vastzit
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'wachten' == 'vastgelopen'
+E         
+E         - vastgelopen
+E         + wachten
+
+test_nutriscore_measure.py:782: AssertionError
+_____ test_unfixable_poll_answer_stops_polling_and_keeps_the_scan_id[400] ______
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_unfixable_poll_answer_sto0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107e3d520>, st = 400
+
+    @pytest.mark.parametrize("st", [400, 302, 200])
+    def test_unfixable_poll_answer_stops_polling_and_keeps_the_scan_id(tmp_path, monkeypatch, st):
+        _clock(monkeypatch)  # zonder nepklok zou dit de volle 300 s echt wachten
+        truth, img, out = _setup(tmp_path)
+        calls = []
+    
+        def get(path, key):
+            calls.append(path)
+            return st, None
+        m.run(truth, img, out, SECRET, lambda p, f, i, k: (202, {"scanId": "S" + os.path.basename(i)[:-4]}),
+              get, poll_s=3, max_wait_s=300, workers=1)
+>       assert calls.count(f"{m.SCANS}/S1") <= 2  # poll + eindophalen, niet 300 s lang
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 102 <= 2
+E        +  where 102 = <built-in method count of list object at 0x107ad4240>('/api/v1/pipeline/logo-scans/S1')
+E        +    where <built-in method count of list object at 0x107ad4240> = ['/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', ...].count
+
+test_nutriscore_measure.py:805: AssertionError
+_____ test_unfixable_poll_answer_stops_polling_and_keeps_the_scan_id[302] ______
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_unfixable_poll_answer_sto1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1078ac5d0>, st = 302
+
+    @pytest.mark.parametrize("st", [400, 302, 200])
+    def test_unfixable_poll_answer_stops_polling_and_keeps_the_scan_id(tmp_path, monkeypatch, st):
+        _clock(monkeypatch)  # zonder nepklok zou dit de volle 300 s echt wachten
+        truth, img, out = _setup(tmp_path)
+        calls = []
+    
+        def get(path, key):
+            calls.append(path)
+            return st, None
+        m.run(truth, img, out, SECRET, lambda p, f, i, k: (202, {"scanId": "S" + os.path.basename(i)[:-4]}),
+              get, poll_s=3, max_wait_s=300, workers=1)
+>       assert calls.count(f"{m.SCANS}/S1") <= 2  # poll + eindophalen, niet 300 s lang
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 102 <= 2
+E        +  where 102 = <built-in method count of list object at 0x107d77900>('/api/v1/pipeline/logo-scans/S1')
+E        +    where <built-in method count of list object at 0x107d77900> = ['/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', ...].count
+
+test_nutriscore_measure.py:805: AssertionError
+_____ test_unfixable_poll_answer_stops_polling_and_keeps_the_scan_id[200] ______
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_unfixable_poll_answer_sto2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107dc6d50>, st = 200
+
+    @pytest.mark.parametrize("st", [400, 302, 200])
+    def test_unfixable_poll_answer_stops_polling_and_keeps_the_scan_id(tmp_path, monkeypatch, st):
+        _clock(monkeypatch)  # zonder nepklok zou dit de volle 300 s echt wachten
+        truth, img, out = _setup(tmp_path)
+        calls = []
+    
+        def get(path, key):
+            calls.append(path)
+            return st, None
+        m.run(truth, img, out, SECRET, lambda p, f, i, k: (202, {"scanId": "S" + os.path.basename(i)[:-4]}),
+              get, poll_s=3, max_wait_s=300, workers=1)
+>       assert calls.count(f"{m.SCANS}/S1") <= 2  # poll + eindophalen, niet 300 s lang
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 102 <= 2
+E        +  where 102 = <built-in method count of list object at 0x107ab2540>('/api/v1/pipeline/logo-scans/S1')
+E        +    where <built-in method count of list object at 0x107ab2540> = ['/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', '/api/v1/pipeline/logo-scans/S1', ...].count
+
+test_nutriscore_measure.py:805: AssertionError
+_____________ test_corrupt_scan_file_sends_nothing_and_is_recorded _____________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_corrupt_scan_file_sends_n0')
+
+    def test_corrupt_scan_file_sends_nothing_and_is_recorded(tmp_path):
+        truth, img, out = _setup(tmp_path)
+        os.makedirs(os.path.join(out, "_scans"))
+        open(os.path.join(out, "_scans", "1.json"), "w").write("{geen json")
+        posts = []
+        m.run(truth, img, out, SECRET, lambda p, f, i, k: posts.append(i) or (202, {"scanId": "S9"}),
+              Fake().get, poll_s=0, max_wait_s=1, workers=1)
+        assert "1.png" not in posts  # onbekend of er al een scan is: niet opnieuw sturen
+>       assert _errors(out)["1"]["fase"] == "intern"
+               ^^^^^^^^^^^^^^^^^
+E       KeyError: '1'
+
+test_nutriscore_measure.py:865: KeyError
+____________ test_failed_scan_id_save_is_recorded_with_the_scan_id _____________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_failed_scan_id_save_is_re0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107b49c50>
+
+    def test_failed_scan_id_save_is_recorded_with_the_scan_id(tmp_path, monkeypatch):
+        truth, img, out = _setup(tmp_path)
+    
+        def boom(*a, **k):
+            raise OSError("schijf vol")
+        monkeypatch.setattr(m, "_save_scan", boom)
+        m.run(truth, img, out, SECRET, lambda p, f, i, k: (202, {"scanId": "S" + os.path.basename(i)[:-4]}),
+              Fake().get, poll_s=0, max_wait_s=1, workers=1)
+        rec = _errors(out)["1"]
+>       assert rec["fase"] == "scanId-niet-bewaard" and rec["scanId"] == "S1"
+E       AssertionError: assert ('intern' == 'scanId-niet-bewaard'
+E         
+E         - scanId-niet-bewaard
+E         + intern)
+
+test_nutriscore_measure.py:877: AssertionError
+___________________ test_missing_caffeinate_on_macos_says_so ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107b4a4a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x107d3bd50>
+
+    def test_missing_caffeinate_on_macos_says_so(monkeypatch, capsys):
+        monkeypatch.setattr(sys, "platform", "darwin")
+        monkeypatch.setattr(m.shutil, "which", lambda name: None)
+        assert m._start_wakker(popen=lambda cmd: None) is None
+>       assert "caffeinate" in capsys.readouterr().err
+E       AssertionError: assert 'caffeinate' in ''
+E        +  where '' = CaptureResult(out='', err='').err
+E        +    where CaptureResult(out='', err='') = readouterr()
+E        +      where readouterr = <_pytest.capture.CaptureFixture object at 0x107d3bd50>.readouterr
+
+test_nutriscore_measure.py:884: AssertionError
+=========================== short test summary info ============================
+FAILED test_nutriscore_measure.py::test_r4_network_unreachable_is_posted_again_once[URLError/ENETUNREACH]
+FAILED test_nutriscore_measure.py::test_r4_network_unreachable_is_posted_again_once[URLError/EHOSTUNREACH]
+FAILED test_nutriscore_measure.py::test_soort_names_an_unreachable_network_by_its_errno
+FAILED test_nutriscore_measure.py::test_stuck_running_scan_is_reported_as_vastgelopen
+FAILED test_nutriscore_measure.py::test_unfixable_poll_answer_stops_polling_and_keeps_the_scan_id[400]
+FAILED test_nutriscore_measure.py::test_unfixable_poll_answer_stops_polling_and_keeps_the_scan_id[302]
+FAILED test_nutriscore_measure.py::test_unfixable_poll_answer_stops_polling_and_keeps_the_scan_id[200]
+FAILED test_nutriscore_measure.py::test_corrupt_scan_file_sends_nothing_and_is_recorded
+FAILED test_nutriscore_measure.py::test_failed_scan_id_save_is_recorded_with_the_scan_id
+FAILED test_nutriscore_measure.py::test_missing_caffeinate_on_macos_says_so
+10 failed, 69 passed in 7.14s
+exit=1
