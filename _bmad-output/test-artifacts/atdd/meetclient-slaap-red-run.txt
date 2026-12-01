@@ -1,0 +1,380 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.0.3, pluggy-1.6.0 -- /opt/homebrew/opt/python@3.14/bin/python3.14
+rootdir: /private/tmp/claude-501/-Users-frisovanweelden-Documents-projects-logoRecognition/93c9ddfd-9970-41b3-beba-8d9a6d557414/scratchpad/redcheck
+plugins: anyio-4.12.1
+collecting ... collected 62 items / 39 deselected / 23 selected
+
+test_nutriscore_measure.py::test_r1_macos_starts_caffeinate_bound_to_this_process FAILED [  4%]
+test_nutriscore_measure.py::test_r2_sleep_between_polls_keeps_polling_the_same_scan FAILED [  8%]
+test_nutriscore_measure.py::test_r3_status_zero_from_a_reset_connection_carries_its_kind FAILED [ 13%]
+test_nutriscore_measure.py::test_r3_dns_failure_kind_is_urlerror_gaierror FAILED [ 17%]
+test_nutriscore_measure.py::test_r3_non_json_2xx_kind_is_jsondecodeerror FAILED [ 21%]
+test_nutriscore_measure.py::test_r3_status_zero_record_in_a_run_has_the_kind FAILED [ 26%]
+test_nutriscore_measure.py::test_r4_lost_post_reply_is_not_posted_again[antwoord0] FAILED [ 30%]
+test_nutriscore_measure.py::test_r4_lost_post_reply_is_not_posted_again[antwoord1] FAILED [ 34%]
+test_nutriscore_measure.py::test_r4_lost_post_reply_is_not_posted_again[antwoord2] FAILED [ 39%]
+test_nutriscore_measure.py::test_r4_lost_post_reply_is_not_posted_again[antwoord3] FAILED [ 43%]
+test_nutriscore_measure.py::test_r4_connection_refused_is_retried_because_nothing_was_sent PASSED [ 47%]
+test_nutriscore_measure.py::test_r4_scan_id_is_kept_on_disk_while_the_scan_is_pending FAILED [ 52%]
+test_nutriscore_measure.py::test_r4_saved_scan_id_is_polled_not_posted_again FAILED [ 56%]
+test_nutriscore_measure.py::test_r5_scan_finished_after_the_deadline_is_collected_at_the_end FAILED [ 60%]
+test_nutriscore_measure.py::test_r4_only_safe_status_zero_kinds_are_posted_again FAILED [ 65%]
+test_nutriscore_measure.py::test_r4_failed_scan_is_forgotten_so_the_next_run_sends_again PASSED [ 69%]
+test_nutriscore_measure.py::test_r4_unknown_scan_404_is_forgotten FAILED [ 73%]
+test_nutriscore_measure.py::test_r4_nothing_sent_is_posted_again_once[antwoord0] PASSED [ 78%]
+test_nutriscore_measure.py::test_r4_nothing_sent_is_posted_again_once[antwoord1] PASSED [ 82%]
+test_nutriscore_measure.py::test_r4_server_error_keeps_the_scan_id_for_the_next_run FAILED [ 86%]
+test_nutriscore_measure.py::test_r2_no_clock_jump_gives_no_sleep_message PASSED [ 91%]
+test_nutriscore_measure.py::test_r3_status_zero_on_the_poll_deadline_carries_its_kind FAILED [ 95%]
+test_nutriscore_measure.py::test_r5_sweep_stops_after_a_status_zero_answer FAILED [100%]
+
+=================================== FAILURES ===================================
+____________ test_r1_macos_starts_caffeinate_bound_to_this_process _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107a6ac40>
+
+    def test_r1_macos_starts_caffeinate_bound_to_this_process(monkeypatch):
+        calls = []
+        monkeypatch.setattr(sys, "platform", "darwin")
+>       monkeypatch.setattr(m.shutil, "which", lambda name: "/usr/bin/caffeinate")
+                            ^^^^^^^^
+E       AttributeError: module 'nutriscore_measure' has no attribute 'shutil'
+
+test_nutriscore_measure.py:514: AttributeError
+___________ test_r2_sleep_between_polls_keeps_polling_the_same_scan ____________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r2_sleep_between_polls_ke0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107a6afd0>
+capsys = <_pytest.capture.CaptureFixture object at 0x106ee1a90>
+
+    def test_r2_sleep_between_polls_keeps_polling_the_same_scan(tmp_path, monkeypatch, capsys):
+        now = _clock(monkeypatch)
+        truth, img, out = _setup(tmp_path)
+        seen = []
+    
+        def post(path, fields, image_path, key):
+            return 202, {"scanId": "S" + os.path.basename(image_path)[:-4]}
+    
+        def get(path, key):
+            sid = path.rsplit("/", 1)[1]
+            seen.append(sid)
+            if sid == "S1" and seen.count("S1") == 1:
+                now[0] += 3600  # de Mac sliep een uur tussen twee polls
+                return 200, {"status": "running"}
+            return 200, {"status": "done", "logoResults": {"detections": [{"t3777_code": "NUTRISCORE_A"}]}}
+    
+        got = m.run(truth, img, out, SECRET, post, get, poll_s=3, max_wait_s=300, workers=1)
+>       assert got["1"] is not None
+E       assert None is not None
+
+test_nutriscore_measure.py:538: AssertionError
+_________ test_r3_status_zero_from_a_reset_connection_carries_its_kind _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106ed6450>
+
+    def test_r3_status_zero_from_a_reset_connection_carries_its_kind(monkeypatch):
+        def boom(*a, **k):
+            raise ConnectionResetError("reset")
+        monkeypatch.setattr(m._OPENER, "open", boom)
+        st, body = m._http("GET", "/x", "k")
+>       assert st == 0 and body["soort"] == "ConnectionResetError"
+                           ^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+test_nutriscore_measure.py:549: TypeError
+________________ test_r3_dns_failure_kind_is_urlerror_gaierror _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106ef6be0>
+
+    def test_r3_dns_failure_kind_is_urlerror_gaierror(monkeypatch):
+        def boom(*a, **k):
+            raise urllib.error.URLError(socket.gaierror("nodename nor servname"))
+        monkeypatch.setattr(m._OPENER, "open", boom)
+        st, body = m._http("GET", "/x", "k")
+>       assert st == 0 and body["soort"] == "URLError/gaierror"
+                           ^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+test_nutriscore_measure.py:557: TypeError
+_________________ test_r3_non_json_2xx_kind_is_jsondecodeerror _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106ef6250>
+
+    def test_r3_non_json_2xx_kind_is_jsondecodeerror(monkeypatch):
+        monkeypatch.setattr(m._OPENER, "open", lambda *a, **k: _Resp(200, b"<html>"))
+        st, body = m._http("GET", "/x", "k")
+>       assert st == 0 and body["soort"] == "JSONDecodeError"
+                           ^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+test_nutriscore_measure.py:563: TypeError
+_______________ test_r3_status_zero_record_in_a_run_has_the_kind _______________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r3_status_zero_record_in_0')
+
+    def test_r3_status_zero_record_in_a_run_has_the_kind(tmp_path):
+        truth, img, out = _setup(tmp_path)
+        m.run(truth, img, out, SECRET, lambda *a: (0, {"soort": "TimeoutError"}), Fake().get,
+              poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+>       assert _errors(out)["1"] == {"fase": "versturen", "status": 0, "soort": "TimeoutError"}
+E       AssertionError: assert {'fase': 'ver..., 'status': 0} == {'fase': 'ver..., 'status': 0}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'soort': 'TimeoutError'}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (4 lines hidden), use '-vv' to show
+
+test_nutriscore_measure.py:570: AssertionError
+____________ test_r4_lost_post_reply_is_not_posted_again[antwoord0] ____________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_lost_post_reply_is_not0')
+antwoord = (0, {'soort': 'TimeoutError'})
+
+    @pytest.mark.parametrize("antwoord", [(0, {"soort": "TimeoutError"}), (0, {"soort": "URLError/TimeoutError"}),
+                                          (502, None), (504, None)])
+    def test_r4_lost_post_reply_is_not_posted_again(tmp_path, antwoord):
+        truth, img, out = _setup(tmp_path)
+        calls = []
+    
+        def post(path, fields, image_path, key):
+            calls.append(os.path.basename(image_path))
+            return antwoord  # antwoord verloren of onduidelijk: de scan kan wel bestaan
+        got = m.run(truth, img, out, SECRET, post, Fake().get, poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+>       assert calls.count("1.png") == 1 and got["1"] is None
+E       AssertionError: assert (4 == 1)
+E        +  where 4 = <built-in method count of list object at 0x107720d00>('1.png')
+E        +    where <built-in method count of list object at 0x107720d00> = ['1.png', '1.png', '1.png', '1.png', '2.png', '2.png', ...].count
+
+test_nutriscore_measure.py:583: AssertionError
+____________ test_r4_lost_post_reply_is_not_posted_again[antwoord1] ____________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_lost_post_reply_is_not1')
+antwoord = (0, {'soort': 'URLError/TimeoutError'})
+
+    @pytest.mark.parametrize("antwoord", [(0, {"soort": "TimeoutError"}), (0, {"soort": "URLError/TimeoutError"}),
+                                          (502, None), (504, None)])
+    def test_r4_lost_post_reply_is_not_posted_again(tmp_path, antwoord):
+        truth, img, out = _setup(tmp_path)
+        calls = []
+    
+        def post(path, fields, image_path, key):
+            calls.append(os.path.basename(image_path))
+            return antwoord  # antwoord verloren of onduidelijk: de scan kan wel bestaan
+        got = m.run(truth, img, out, SECRET, post, Fake().get, poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+>       assert calls.count("1.png") == 1 and got["1"] is None
+E       AssertionError: assert (4 == 1)
+E        +  where 4 = <built-in method count of list object at 0x107720f80>('1.png')
+E        +    where <built-in method count of list object at 0x107720f80> = ['1.png', '1.png', '1.png', '1.png', '2.png', '2.png', ...].count
+
+test_nutriscore_measure.py:583: AssertionError
+____________ test_r4_lost_post_reply_is_not_posted_again[antwoord2] ____________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_lost_post_reply_is_not2')
+antwoord = (502, None)
+
+    @pytest.mark.parametrize("antwoord", [(0, {"soort": "TimeoutError"}), (0, {"soort": "URLError/TimeoutError"}),
+                                          (502, None), (504, None)])
+    def test_r4_lost_post_reply_is_not_posted_again(tmp_path, antwoord):
+        truth, img, out = _setup(tmp_path)
+        calls = []
+    
+        def post(path, fields, image_path, key):
+            calls.append(os.path.basename(image_path))
+            return antwoord  # antwoord verloren of onduidelijk: de scan kan wel bestaan
+        got = m.run(truth, img, out, SECRET, post, Fake().get, poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+>       assert calls.count("1.png") == 1 and got["1"] is None
+E       AssertionError: assert (4 == 1)
+E        +  where 4 = <built-in method count of list object at 0x10778fc40>('1.png')
+E        +    where <built-in method count of list object at 0x10778fc40> = ['1.png', '1.png', '1.png', '1.png', '2.png', '2.png', ...].count
+
+test_nutriscore_measure.py:583: AssertionError
+____________ test_r4_lost_post_reply_is_not_posted_again[antwoord3] ____________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_lost_post_reply_is_not3')
+antwoord = (504, None)
+
+    @pytest.mark.parametrize("antwoord", [(0, {"soort": "TimeoutError"}), (0, {"soort": "URLError/TimeoutError"}),
+                                          (502, None), (504, None)])
+    def test_r4_lost_post_reply_is_not_posted_again(tmp_path, antwoord):
+        truth, img, out = _setup(tmp_path)
+        calls = []
+    
+        def post(path, fields, image_path, key):
+            calls.append(os.path.basename(image_path))
+            return antwoord  # antwoord verloren of onduidelijk: de scan kan wel bestaan
+        got = m.run(truth, img, out, SECRET, post, Fake().get, poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+>       assert calls.count("1.png") == 1 and got["1"] is None
+E       AssertionError: assert (4 == 1)
+E        +  where 4 = <built-in method count of list object at 0x107725880>('1.png')
+E        +    where <built-in method count of list object at 0x107725880> = ['1.png', '1.png', '1.png', '1.png', '2.png', '2.png', ...].count
+
+test_nutriscore_measure.py:583: AssertionError
+__________ test_r4_scan_id_is_kept_on_disk_while_the_scan_is_pending ___________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_scan_id_is_kept_on_dis0')
+
+    def test_r4_scan_id_is_kept_on_disk_while_the_scan_is_pending(tmp_path):
+        truth, img, out = _setup(tmp_path)
+        m.run(truth, img, out, SECRET, Fake().post, lambda p, k: (200, {"status": "running"}),
+              poll_s=0, max_wait_s=0, workers=1)
+        p = os.path.join(out, "_scans", "1.json")
+>       assert os.path.exists(p) and json.load(open(p))["scanId"] == "S1"
+E       AssertionError: assert (False)
+E        +  where False = <function exists at 0x1008c9fe0>('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_scan_id_is_kept_on_dis0/out/_scans/1.json')
+E        +    where <function exists at 0x1008c9fe0> = <module 'posixpath' (frozen)>.exists
+E        +      where <module 'posixpath' (frozen)> = os.path
+
+test_nutriscore_measure.py:605: AssertionError
+_______________ test_r4_saved_scan_id_is_polled_not_posted_again _______________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_saved_scan_id_is_polle0')
+
+    def test_r4_saved_scan_id_is_polled_not_posted_again(tmp_path):
+        truth, img, out = _setup(tmp_path)
+        os.makedirs(os.path.join(out, "_scans"))
+        json.dump({"scanId": "S1"}, open(os.path.join(out, "_scans", "1.json"), "w"))
+        f = Fake()
+        got = m.run(truth, img, out, SECRET, f.post, f.get, poll_s=0, max_wait_s=1, workers=1)
+>       assert "1" not in [e for e, _ in f.posts]
+E       AssertionError: assert '1' not in ['1', '2']
+
+test_nutriscore_measure.py:614: AssertionError
+_______ test_r5_scan_finished_after_the_deadline_is_collected_at_the_end _______
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r5_scan_finished_after_th0')
+
+    def test_r5_scan_finished_after_the_deadline_is_collected_at_the_end(tmp_path):
+        truth, img, out = _setup(tmp_path)
+        seen = {}
+    
+        def get(path, key):
+            sid = path.rsplit("/", 1)[1]
+            seen[sid] = seen.get(sid, 0) + 1
+            if sid == "S1" and seen[sid] == 1:
+                return 200, {"status": "running"}  # nog niet klaar bij de deadline
+            return 200, {"status": "done", "logoResults": {"detections": [{"t3777_code": "NUTRISCORE_A"}]}}
+        got = m.run(truth, img, out, SECRET, Fake().post, get, poll_s=0, max_wait_s=0, workers=1)
+>       assert got["1"] is not None
+E       assert None is not None
+
+test_nutriscore_measure.py:629: AssertionError
+_____________ test_r4_only_safe_status_zero_kinds_are_posted_again _____________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_only_safe_status_zero_0')
+
+    def test_r4_only_safe_status_zero_kinds_are_posted_again(tmp_path):
+        truth, img, out = _setup(tmp_path)
+        calls = []
+    
+        def post(path, fields, image_path, key):
+            calls.append(os.path.basename(image_path))
+            return 0, {"soort": "JSONDecodeError"}  # 2xx zonder bruikbare body: de scan kan er wel zijn
+        m.run(truth, img, out, SECRET, post, Fake().get, poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+>       assert calls.count("1.png") == 1
+E       AssertionError: assert 4 == 1
+E        +  where 4 = <built-in method count of list object at 0x10770d440>('1.png')
+E        +    where <built-in method count of list object at 0x10770d440> = ['1.png', '1.png', '1.png', '1.png', '2.png', '2.png', ...].count
+
+test_nutriscore_measure.py:645: AssertionError
+____________________ test_r4_unknown_scan_404_is_forgotten _____________________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_unknown_scan_404_is_fo0')
+
+    def test_r4_unknown_scan_404_is_forgotten(tmp_path):
+        truth, img, out = _setup(tmp_path)
+        os.makedirs(os.path.join(out, "_scans"))
+        json.dump({"scanId": "S1"}, open(os.path.join(out, "_scans", "1.json"), "w"))
+        got = m.run(truth, img, out, SECRET, Fake().post, lambda p, k: (404, None),
+                    poll_s=0, max_wait_s=1, workers=1)
+>       assert got["1"] is None and not os.path.exists(os.path.join(out, "_scans", "1.json"))
+E       AssertionError: assert (None is None and not True)
+E        +  where True = <function exists at 0x1008c9fe0>('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_unknown_scan_404_is_fo0/out/_scans/1.json')
+E        +    where <function exists at 0x1008c9fe0> = <module 'posixpath' (frozen)>.exists
+E        +      where <module 'posixpath' (frozen)> = os.path
+E        +    and   '/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_unknown_scan_404_is_fo0/out/_scans/1.json' = <function join at 0x1008cab90>('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_unknown_scan_404_is_fo0/out', '_scans', '1.json')
+E        +      where <function join at 0x1008cab90> = <module 'posixpath' (frozen)>.join
+E        +        where <module 'posixpath' (frozen)> = os.path
+
+test_nutriscore_measure.py:664: AssertionError
+___________ test_r4_server_error_keeps_the_scan_id_for_the_next_run ____________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_server_error_keeps_the0')
+
+    def test_r4_server_error_keeps_the_scan_id_for_the_next_run(tmp_path):
+        truth, img, out = _setup(tmp_path)
+    
+        def post(path, fields, image_path, key):
+            return 202, {"scanId": "S1"}
+        m.run(truth, img, out, SECRET, post, lambda path, key: (500, None), poll_s=0, max_wait_s=0, workers=1)
+>       assert json.load(open(os.path.join(out, "_scans", "1.json"))) == {"scanId": "S1"}
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_server_error_keeps_the0/out/_scans/1.json'
+
+test_nutriscore_measure.py:687: FileNotFoundError
+__________ test_r3_status_zero_on_the_poll_deadline_carries_its_kind ___________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r3_status_zero_on_the_pol0')
+
+    def test_r3_status_zero_on_the_poll_deadline_carries_its_kind(tmp_path):
+        truth, img, out = _setup(tmp_path)
+        m.run(truth, img, out, SECRET, lambda p, f, i, k: (202, {"scanId": "S" + os.path.basename(i)[:-4]}),
+              lambda p, k: (0, {"soort": "TimeoutError"}), poll_s=0, max_wait_s=0, workers=1)
+>       assert _errors(out)["1"] == {"fase": "wachten", "status": 0, "soort": "TimeoutError"}
+E       AssertionError: assert {'fase': 'wac..., 'status': 0} == {'fase': 'wac..., 'status': 0}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'soort': 'TimeoutError'}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (4 lines hidden), use '-vv' to show
+
+test_nutriscore_measure.py:727: AssertionError
+________________ test_r5_sweep_stops_after_a_status_zero_answer ________________
+
+tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r5_sweep_stops_after_a_st0')
+
+    def test_r5_sweep_stops_after_a_status_zero_answer(tmp_path):
+        truth, img, out = _setup(tmp_path)
+        os.makedirs(os.path.join(out, "_scans"))
+        for eid in ("1", "2"):
+            json.dump({"scanId": "S" + eid}, open(os.path.join(out, "_scans", eid + ".json"), "w"))
+        calls = []
+    
+        def get(path, key):
+            calls.append(path)
+            return 0, {"soort": "TimeoutError"}  # geen verbinding: het ophalen moet stoppen
+        m.run(truth, img, out, SECRET, lambda *a: (202, {"scanId": "X"}), get,
+              poll_s=0, max_wait_s=0, workers=1)
+        # 2 polls in de wachtlus (een per etiket) + 1 poll in het eindophalen; de tweede niet meer
+>       assert len(calls) == 3
+E       AssertionError: assert 2 == 3
+E        +  where 2 = len(['/api/v1/pipeline/logo-scans/X', '/api/v1/pipeline/logo-scans/X'])
+
+test_nutriscore_measure.py:743: AssertionError
+=========================== short test summary info ============================
+FAILED test_nutriscore_measure.py::test_r1_macos_starts_caffeinate_bound_to_this_process
+FAILED test_nutriscore_measure.py::test_r2_sleep_between_polls_keeps_polling_the_same_scan
+FAILED test_nutriscore_measure.py::test_r3_status_zero_from_a_reset_connection_carries_its_kind
+FAILED test_nutriscore_measure.py::test_r3_dns_failure_kind_is_urlerror_gaierror
+FAILED test_nutriscore_measure.py::test_r3_non_json_2xx_kind_is_jsondecodeerror
+FAILED test_nutriscore_measure.py::test_r3_status_zero_record_in_a_run_has_the_kind
+FAILED test_nutriscore_measure.py::test_r4_lost_post_reply_is_not_posted_again[antwoord0]
+FAILED test_nutriscore_measure.py::test_r4_lost_post_reply_is_not_posted_again[antwoord1]
+FAILED test_nutriscore_measure.py::test_r4_lost_post_reply_is_not_posted_again[antwoord2]
+FAILED test_nutriscore_measure.py::test_r4_lost_post_reply_is_not_posted_again[antwoord3]
+FAILED test_nutriscore_measure.py::test_r4_scan_id_is_kept_on_disk_while_the_scan_is_pending
+FAILED test_nutriscore_measure.py::test_r4_saved_scan_id_is_polled_not_posted_again
+FAILED test_nutriscore_measure.py::test_r5_scan_finished_after_the_deadline_is_collected_at_the_end
+FAILED test_nutriscore_measure.py::test_r4_only_safe_status_zero_kinds_are_posted_again
+FAILED test_nutriscore_measure.py::test_r4_unknown_scan_404_is_forgotten - As...
+FAILED test_nutriscore_measure.py::test_r4_server_error_keeps_the_scan_id_for_the_next_run
+FAILED test_nutriscore_measure.py::test_r3_status_zero_on_the_poll_deadline_carries_its_kind
+FAILED test_nutriscore_measure.py::test_r5_sweep_stops_after_a_status_zero_answer
+================= 18 failed, 5 passed, 39 deselected in 2.40s ==================

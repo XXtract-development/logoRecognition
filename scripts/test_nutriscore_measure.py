@@ -426,6 +426,7 @@ def test_report_warns_on_mixed_reference_version_and_states_the_caveats():
 
 
 def test_main_counts_reencoded_label_under_herschaald(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(m, "_start_wakker", lambda *a, **k: None)  # geen echte caffeinate in de test
     img = tmp_path / "beelden"
     img.mkdir()
     _noise_png(str(img / "big.png"), 300)
@@ -446,6 +447,8 @@ def test_main_counts_reencoded_label_under_herschaald(tmp_path, monkeypatch, cap
 
 
 def test_main_never_shows_the_key(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(m, "_start_wakker", lambda *a, **k: None)  # geen echte caffeinate in de test
+    _clock(monkeypatch)  # een 500 wordt tot de deadline gepolld: op de nepklok, niet in echte minuten
     truth, img, out = _setup(tmp_path)
     key = "SUPERSECRETVALUE"
     monkeypatch.setenv("LOGO_KEY", key)
@@ -470,3 +473,271 @@ def test_main_never_shows_the_key(tmp_path, monkeypatch, capsys):
     blob = cap.out + cap.err + "".join(
         open(os.path.join(dp, fn), errors="ignore").read() for dp, _, fns in os.walk(out) for fn in fns)
     assert "gevonden" in cap.out and key not in blob
+
+
+# ---- spec-meetclient-slaap (R1-R5): slaap, soort van status 0, geen tweede scan, ophalen -------
+import socket  # noqa: E402
+import urllib.error  # noqa: E402
+
+
+class _Resp:
+    def __init__(self, status, body):
+        self.status, self._body = status, body
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def _clock(monkeypatch, start=1000.0):
+    """Wandklok (time.time) en monotone klok. Een slaap zet alleen de wandklok vooruit; de monotone klok loopt
+    dan niet door (zo gedraagt macOS zich). Gewone wachttijd (time.sleep) telt in beide."""
+    now, mono = [start], [0.0]
+
+    def tick(s):
+        now[0] += s
+        mono[0] += s
+    monkeypatch.setattr(m.time, "time", lambda: now[0])
+    monkeypatch.setattr(m.time, "monotonic", lambda: mono[0])
+    monkeypatch.setattr(m.time, "sleep", tick)
+    return now
+
+
+def test_r1_macos_starts_caffeinate_bound_to_this_process(monkeypatch):
+    calls = []
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(m.shutil, "which", lambda name: "/usr/bin/caffeinate")
+    m._start_wakker(popen=lambda cmd: calls.append(cmd))
+    assert calls[0][:4] == ["caffeinate", "-i", "-s", "-w"] and calls[0][4] == str(os.getpid())
+    monkeypatch.setattr(sys, "platform", "linux")
+    assert m._start_wakker(popen=lambda cmd: calls.append(cmd)) is None and len(calls) == 1
+
+
+def test_r2_sleep_between_polls_keeps_polling_the_same_scan(tmp_path, monkeypatch, capsys):
+    now = _clock(monkeypatch)
+    truth, img, out = _setup(tmp_path)
+    seen = []
+
+    def post(path, fields, image_path, key):
+        return 202, {"scanId": "S" + os.path.basename(image_path)[:-4]}
+
+    def get(path, key):
+        sid = path.rsplit("/", 1)[1]
+        seen.append(sid)
+        if sid == "S1" and seen.count("S1") == 1:
+            now[0] += 3600  # de Mac sliep een uur tussen twee polls
+            return 200, {"status": "running"}
+        return 200, {"status": "done", "logoResults": {"detections": [{"t3777_code": "NUTRISCORE_A"}]}}
+
+    got = m.run(truth, img, out, SECRET, post, get, poll_s=3, max_wait_s=300, workers=1)
+    assert got["1"] is not None
+    assert seen.count("S1") == 2 and "S2" in seen        # zelfde scan, geen nieuwe POST
+    assert _errors(out) == {}                            # slaap is geen fout
+    assert "slaap" in capsys.readouterr().err
+
+
+def test_r3_status_zero_from_a_reset_connection_carries_its_kind(monkeypatch):
+    def boom(*a, **k):
+        raise ConnectionResetError("reset")
+    monkeypatch.setattr(m._OPENER, "open", boom)
+    st, body = m._http("GET", "/x", "k")
+    assert st == 0 and body["soort"] == "ConnectionResetError"
+
+
+def test_r3_dns_failure_kind_is_urlerror_gaierror(monkeypatch):
+    def boom(*a, **k):
+        raise urllib.error.URLError(socket.gaierror("nodename nor servname"))
+    monkeypatch.setattr(m._OPENER, "open", boom)
+    st, body = m._http("GET", "/x", "k")
+    assert st == 0 and body["soort"] == "URLError/gaierror"
+
+
+def test_r3_non_json_2xx_kind_is_jsondecodeerror(monkeypatch):
+    monkeypatch.setattr(m._OPENER, "open", lambda *a, **k: _Resp(200, b"<html>"))
+    st, body = m._http("GET", "/x", "k")
+    assert st == 0 and body["soort"] == "JSONDecodeError"
+
+
+def test_r3_status_zero_record_in_a_run_has_the_kind(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    m.run(truth, img, out, SECRET, lambda *a: (0, {"soort": "TimeoutError"}), Fake().get,
+          poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+    assert _errors(out)["1"] == {"fase": "versturen", "status": 0, "soort": "TimeoutError"}
+
+
+@pytest.mark.parametrize("antwoord", [(0, {"soort": "TimeoutError"}), (0, {"soort": "URLError/TimeoutError"}),
+                                      (502, None), (504, None)])
+def test_r4_lost_post_reply_is_not_posted_again(tmp_path, antwoord):
+    truth, img, out = _setup(tmp_path)
+    calls = []
+
+    def post(path, fields, image_path, key):
+        calls.append(os.path.basename(image_path))
+        return antwoord  # antwoord verloren of onduidelijk: de scan kan wel bestaan
+    got = m.run(truth, img, out, SECRET, post, Fake().get, poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+    assert calls.count("1.png") == 1 and got["1"] is None
+
+
+def test_r4_connection_refused_is_retried_because_nothing_was_sent(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    f = Fake()
+    calls = {"n": 0}
+
+    def post(path, fields, image_path, key):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return 0, {"soort": "URLError/ConnectionRefusedError"}
+        return f.post(path, fields, image_path, key)
+    got = m.run(truth, img, out, SECRET, post, f.get, poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+    assert got["1"] is not None and calls["n"] == 3  # 1 geweigerd, 1 opnieuw voor etiket 1, 1 voor etiket 2
+
+
+def test_r4_scan_id_is_kept_on_disk_while_the_scan_is_pending(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    m.run(truth, img, out, SECRET, Fake().post, lambda p, k: (200, {"status": "running"}),
+          poll_s=0, max_wait_s=0, workers=1)
+    p = os.path.join(out, "_scans", "1.json")
+    assert os.path.exists(p) and json.load(open(p))["scanId"] == "S1"
+
+
+def test_r4_saved_scan_id_is_polled_not_posted_again(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    os.makedirs(os.path.join(out, "_scans"))
+    json.dump({"scanId": "S1"}, open(os.path.join(out, "_scans", "1.json"), "w"))
+    f = Fake()
+    got = m.run(truth, img, out, SECRET, f.post, f.get, poll_s=0, max_wait_s=1, workers=1)
+    assert "1" not in [e for e, _ in f.posts]
+    assert got["1"] is not None
+
+
+def test_r5_scan_finished_after_the_deadline_is_collected_at_the_end(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    seen = {}
+
+    def get(path, key):
+        sid = path.rsplit("/", 1)[1]
+        seen[sid] = seen.get(sid, 0) + 1
+        if sid == "S1" and seen[sid] == 1:
+            return 200, {"status": "running"}  # nog niet klaar bij de deadline
+        return 200, {"status": "done", "logoResults": {"detections": [{"t3777_code": "NUTRISCORE_A"}]}}
+    got = m.run(truth, img, out, SECRET, Fake().post, get, poll_s=0, max_wait_s=0, workers=1)
+    assert got["1"] is not None
+    assert "Zonder antwoord: 0" in m.report(m.load_truth(truth), got)  # telt mee in de uitslag
+    assert os.path.exists(os.path.join(out, "1.json"))
+    assert not os.path.exists(os.path.join(out, "_scans", "1.json"))
+    blob = "".join(open(os.path.join(dp, fn)).read() for dp, _, fns in os.walk(out) for fn in fns)
+    assert SECRET.split(":", 1)[1] not in blob
+
+
+def test_r4_only_safe_status_zero_kinds_are_posted_again(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    calls = []
+
+    def post(path, fields, image_path, key):
+        calls.append(os.path.basename(image_path))
+        return 0, {"soort": "JSONDecodeError"}  # 2xx zonder bruikbare body: de scan kan er wel zijn
+    m.run(truth, img, out, SECRET, post, Fake().get, poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+    assert calls.count("1.png") == 1
+
+
+def test_r4_failed_scan_is_forgotten_so_the_next_run_sends_again(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    f = Fake(fail=["1"])
+    m.run(truth, img, out, SECRET, f.post, f.get, poll_s=0, max_wait_s=1, workers=1)
+    assert not os.path.exists(os.path.join(out, "_scans", "1.json"))
+    f2 = Fake()
+    m.run(truth, img, out, SECRET, f2.post, f2.get, poll_s=0, max_wait_s=1, workers=1)
+    assert "1" in [e for e, _ in f2.posts]
+
+
+def test_r4_unknown_scan_404_is_forgotten(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    os.makedirs(os.path.join(out, "_scans"))
+    json.dump({"scanId": "S1"}, open(os.path.join(out, "_scans", "1.json"), "w"))
+    got = m.run(truth, img, out, SECRET, Fake().post, lambda p, k: (404, None),
+                poll_s=0, max_wait_s=1, workers=1)
+    assert got["1"] is None and not os.path.exists(os.path.join(out, "_scans", "1.json"))
+
+
+@pytest.mark.parametrize("antwoord", [(0, {"soort": "URLError/gaierror"}), (0, {"soort": "ConnectionRefusedError"})])
+def test_r4_nothing_sent_is_posted_again_once(tmp_path, antwoord):
+    truth, img, out = _setup(tmp_path)
+    calls = []
+
+    def post(path, fields, image_path, key):
+        calls.append(os.path.basename(image_path))
+        if len(calls) == 1:
+            return antwoord  # de verbinding kwam nooit tot stand: niets verstuurd
+        return 202, {"scanId": "S1"}
+    got = m.run(truth, img, out, SECRET, post, Fake().get, poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+    assert calls.count("1.png") == 2 and got["1"] is not None
+
+
+def test_r4_server_error_keeps_the_scan_id_for_the_next_run(tmp_path):
+    truth, img, out = _setup(tmp_path)
+
+    def post(path, fields, image_path, key):
+        return 202, {"scanId": "S1"}
+    m.run(truth, img, out, SECRET, post, lambda path, key: (500, None), poll_s=0, max_wait_s=0, workers=1)
+    assert json.load(open(os.path.join(out, "_scans", "1.json"))) == {"scanId": "S1"}
+
+
+def test_refused_key_on_a_poll_stops_the_run(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    calls = []
+
+    def get(path, key):
+        calls.append(path)
+        return 401, None
+    with pytest.raises(SystemExit):
+        m.run(truth, img, out, SECRET, lambda p, f, i, k: (202, {"scanId": "S1"}), get,
+              poll_s=0, max_wait_s=1, workers=1)
+    assert len(calls) == 1
+
+
+def test_main_starts_wakker_once_before_the_run(tmp_path, monkeypatch):
+    truth, img, out = _setup(tmp_path)
+    calls = []
+    monkeypatch.setenv("LOGO_KEY", "kaal")
+    monkeypatch.setattr(m, "_start_wakker", lambda *a, **k: calls.append(1))
+    monkeypatch.setattr(m, "run", lambda *a, **k: {})
+    monkeypatch.setattr(sys, "argv", ["x", "--truth", truth, "--images", img, "--out", out])
+    m.main()
+    assert calls == [1]
+
+
+def test_r2_no_clock_jump_gives_no_sleep_message(tmp_path, monkeypatch, capsys):
+    _clock(monkeypatch)
+    truth, img, out = _setup(tmp_path)
+    m.run(truth, img, out, SECRET, lambda p, f, i, k: (202, {"scanId": "S" + os.path.basename(i)[:-4]}),
+          lambda p, k: (200, {"status": "done", "logoResults": {"detections": []}}),
+          poll_s=3, max_wait_s=300, workers=1)
+    assert "slaap" not in capsys.readouterr().err
+
+
+def test_r3_status_zero_on_the_poll_deadline_carries_its_kind(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    m.run(truth, img, out, SECRET, lambda p, f, i, k: (202, {"scanId": "S" + os.path.basename(i)[:-4]}),
+          lambda p, k: (0, {"soort": "TimeoutError"}), poll_s=0, max_wait_s=0, workers=1)
+    assert _errors(out)["1"] == {"fase": "wachten", "status": 0, "soort": "TimeoutError"}
+
+
+def test_r5_sweep_stops_after_a_status_zero_answer(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    os.makedirs(os.path.join(out, "_scans"))
+    for eid in ("1", "2"):
+        json.dump({"scanId": "S" + eid}, open(os.path.join(out, "_scans", eid + ".json"), "w"))
+    calls = []
+
+    def get(path, key):
+        calls.append(path)
+        return 0, {"soort": "TimeoutError"}  # geen verbinding: het ophalen moet stoppen
+    m.run(truth, img, out, SECRET, lambda *a: (202, {"scanId": "X"}), get,
+          poll_s=0, max_wait_s=0, workers=1)
+    # 2 polls in de wachtlus (een per etiket) + 1 poll in het eindophalen; de tweede niet meer
+    assert len(calls) == 3

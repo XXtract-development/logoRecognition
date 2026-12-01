@@ -1,0 +1,12 @@
+{
+  "runScope": "story",
+  "runKey": "story-fix-meetclient-slaap",
+  "targetId": "fix-meetclient-slaap",
+  "gatePolicy": {"p0_required": 100, "p1_target": 90, "p1_minimum": 80, "overall_minimum": 80, "source": "skill defaults"},
+  "coverage": {"p0": 100, "p1": 100, "overall": 100},
+  "requirements": {"R1": "FULL", "R2": "FULL", "R3": "FULL", "R4": "FULL", "R5": "FULL"},
+  "gateDecision": "PASS",
+  "rationale": "P0 coverage is 100% (required 100%), P1 coverage is 100% (target 90%), overall coverage is 100% (minimum 80%). Formal oracle (spec R1-R5). No live evidence; caveat C1 (macOS sleep behaviour) is not covered by any test.",
+  "caveats": ["C1: monotonic-clock behaviour during sleep and caffeinate effect unverified on a Mac", "C2: no live evidence on ACC", "C3: no end-to-end test against the real service"],
+  "stepsNotRun": ["v7 ticket ledgers and CLI validation (no ticket tree for a standalone spec)"]
+}
