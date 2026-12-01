@@ -81,3 +81,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-ci-acc-deploy-branch.md`
   summary: Bewaking die meldt wanneer ACC achterloopt op `acc-deploy` (revision-label van app/ml-service vergelijken met de kop van de tak).
   evidence: spec-review v3 bevinding 9: een uitgebleven webhook is stil (groene workflow, geen uitrol); nu alleen de handmatige controle uit de stapsamenvatting.
+
+- source_spec: `_bmad-output/plan-dependabot-vite.md`
+  summary: Type-check apps/web/tsconfig.node.json in CI after fixing the TS2769 in vitest.config.ts.
+  evidence: `npx tsc -p apps/web/tsconfig.node.json --noEmit --types node` reports vitest.config.ts(6,13) and (31,7); nothing type-checks vite.config.ts today.

@@ -75,6 +75,9 @@ jobs:
       - name: Run type checking
         run: pnpm type-check
 
+      - name: Build web
+        run: pnpm --filter @logo-recognition/web exec vite build
+
       - name: Run unit tests (Frontend)
         run: pnpm --filter @logo-recognition/web test:coverage
 

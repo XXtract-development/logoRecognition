@@ -25,3 +25,14 @@ Gaps: none. Endpoint, auth and error-path heuristics: not applicable (dependency
 ## Gate (PR-A): PASS
 
 P0 4/4 (100%), P1 3/3 (100%), overall 7/7.
+
+## PR-B: CAP-4 (vite 6.4.4), 2026-12-01
+
+| Criterion | Evidence | Status |
+|---|---|---|
+| apps/web vite resolves to 6.4.4 | `test_cap4_vite_direct` (red before build, green after) | FULL |
+| type-check, tests, `vite build` pass | tsc exit 0; 201 web tests; `vite build` "vite v6.4.4", same file set as 6.0.3; CI step "Build web" | FULL |
+| `assetFileNames` not dependent on `assetInfo.name` | `test_cap4_asset_names_not_required`; TS2345 gone | FULL |
+| ACC runs the vite 6.4.4 build | image build log of the merge commit + cache-free request (after deploy) | PENDING (post-merge) |
+
+Gate: PASS for merge (3/3 pre-merge criteria); the post-merge ACC check decides whether it stays.

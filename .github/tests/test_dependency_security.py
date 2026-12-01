@@ -52,7 +52,7 @@ class Pinned(unittest.TestCase):
 
     def test_cap4_asset_names_not_required(self):
         config = (ROOT / "apps/web/vite.config.ts").read_text()
-        self.assertNotRegex(config, r"assetInfo\.name\.")
+        self.assertIn("assetInfo.names?.[0] ?? assetInfo.name ?? ''", config)
 
 
 if __name__ == "__main__":
