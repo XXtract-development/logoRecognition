@@ -741,3 +741,144 @@ def test_r5_sweep_stops_after_a_status_zero_answer(tmp_path):
           poll_s=0, max_wait_s=0, workers=1)
     # 2 polls in de wachtlus (een per etiket) + 1 poll in het eindophalen; de tweede niet meer
     assert len(calls) == 3
+
+
+import errno  # noqa: E402
+
+
+@pytest.mark.parametrize("soort", ["URLError/ENETUNREACH", "URLError/EHOSTUNREACH"])
+def test_r4_network_unreachable_is_posted_again_once(tmp_path, soort):
+    truth, img, out = _setup(tmp_path)
+    calls = []
+
+    def post(path, fields, image_path, key):
+        calls.append(os.path.basename(image_path))
+        if len(calls) == 1:
+            return 0, {"soort": soort}  # na een slaap is het netwerk nog niet terug: niets is verstuurd
+        return 202, {"scanId": "S1"}
+    got = m.run(truth, img, out, SECRET, post, Fake().get, poll_s=0, max_wait_s=1, retry_s=0, workers=1)
+    assert calls.count("1.png") == 2 and got["1"] is not None
+
+
+def test_soort_names_an_unreachable_network_by_its_errno(monkeypatch):
+    def boom(*a, **k):
+        raise urllib.error.URLError(OSError(errno.ENETUNREACH, "Network is unreachable"))
+    monkeypatch.setattr(m._OPENER, "open", boom)
+    st, body = m._http("POST", "/x", "k")
+    assert st == 0 and body["soort"] == "URLError/ENETUNREACH"
+
+
+def test_stuck_running_scan_is_reported_as_vastgelopen(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    os.makedirs(os.path.join(out, "_scans"))
+    json.dump({"scanId": "S1", "pogingen": 2}, open(os.path.join(out, "_scans", "1.json"), "w"))
+    posts = []
+
+    def post(path, fields, image_path, key):
+        posts.append(os.path.basename(image_path))
+        return 202, {"scanId": "S9"}
+    m.run(truth, img, out, SECRET, post, lambda p, k: (200, {"status": "running"}),
+          poll_s=0, max_wait_s=0, workers=1)
+    assert _errors(out)["1"]["fase"] == "vastgelopen"  # niet stil: de run meldt dat hij vastzit
+    assert json.load(open(os.path.join(out, "_scans", "1.json")))["pogingen"] == 3
+    assert "1.png" not in posts  # de vastgelopen scan wordt niet opnieuw gestuurd
+
+
+def test_fresh_pending_scan_is_wachten_not_vastgelopen(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    m.run(truth, img, out, SECRET, lambda p, f, i, k: (202, {"scanId": "S" + os.path.basename(i)[:-4]}),
+          lambda p, k: (200, {"status": "running"}), poll_s=0, max_wait_s=0, workers=1)
+    assert _errors(out)["1"]["fase"] == "wachten"
+
+
+@pytest.mark.parametrize("st", [400, 302, 200])
+def test_unfixable_poll_answer_stops_polling_and_keeps_the_scan_id(tmp_path, monkeypatch, st):
+    _clock(monkeypatch)  # zonder nepklok zou dit de volle 300 s echt wachten
+    truth, img, out = _setup(tmp_path)
+    calls = []
+
+    def get(path, key):
+        calls.append(path)
+        return st, None
+    m.run(truth, img, out, SECRET, lambda p, f, i, k: (202, {"scanId": "S" + os.path.basename(i)[:-4]}),
+          get, poll_s=3, max_wait_s=300, workers=1)
+    assert calls.count(f"{m.SCANS}/S1") <= 2  # poll + eindophalen, niet 300 s lang
+    rec = _errors(out)["1"]
+    assert rec["fase"] == "wachten" and rec["status"] == st
+    assert os.path.exists(os.path.join(out, "_scans", "1.json"))  # de scan kan er nog zijn
+
+
+@pytest.mark.parametrize("status", [404, 410])
+def test_gone_scan_is_forgotten_for_404_and_410(tmp_path, status):
+    truth, img, out = _setup(tmp_path)
+    os.makedirs(os.path.join(out, "_scans"))
+    json.dump({"scanId": "S1"}, open(os.path.join(out, "_scans", "1.json"), "w"))
+    m.run(truth, img, out, SECRET, Fake().post, lambda p, k: (status, None),
+          poll_s=0, max_wait_s=1, workers=1)
+    assert not os.path.exists(os.path.join(out, "_scans", "1.json"))
+
+
+@pytest.mark.parametrize("jump, expected", [(121, True), (119, False)])
+def test_sleep_threshold_is_120_seconds(tmp_path, monkeypatch, capsys, jump, expected):
+    now = _clock(monkeypatch)
+    truth, img, out = _setup(tmp_path)
+    seen = []
+
+    def get(path, key):
+        seen.append(path)
+        if len(seen) == 1:
+            now[0] += jump  # wandklok springt, monotone klok niet
+            return 200, {"status": "running"}
+        return 200, {"status": "done", "logoResults": {"detections": []}}
+    m.run(truth, img, out, SECRET, lambda p, f, i, k: (202, {"scanId": "S" + os.path.basename(i)[:-4]}),
+          get, poll_s=3, max_wait_s=300, workers=1)
+    assert ("slaap" in capsys.readouterr().err) is expected
+
+
+def test_refused_key_on_post_polls_nothing_more(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    gets = []
+    with pytest.raises(SystemExit):
+        m.run(truth, img, out, SECRET, lambda *a: (401, None), lambda p, k: gets.append(p) or (200, {}),
+              poll_s=0, max_wait_s=1, workers=1)
+    assert gets == []
+
+
+def test_scan_id_is_kept_when_the_first_poll_crashes(tmp_path):
+    truth, img, out = _setup(tmp_path)
+
+    def get(path, key):
+        raise RuntimeError("onverwachte fout bij het pollen")
+    m.run(truth, img, out, SECRET, lambda p, f, i, k: (202, {"scanId": "S" + os.path.basename(i)[:-4]}),
+          get, poll_s=0, max_wait_s=1, workers=1)
+    assert json.load(open(os.path.join(out, "_scans", "1.json")))["scanId"] == "S1"
+
+
+def test_corrupt_scan_file_sends_nothing_and_is_recorded(tmp_path):
+    truth, img, out = _setup(tmp_path)
+    os.makedirs(os.path.join(out, "_scans"))
+    open(os.path.join(out, "_scans", "1.json"), "w").write("{geen json")
+    posts = []
+    m.run(truth, img, out, SECRET, lambda p, f, i, k: posts.append(i) or (202, {"scanId": "S9"}),
+          Fake().get, poll_s=0, max_wait_s=1, workers=1)
+    assert "1.png" not in posts  # onbekend of er al een scan is: niet opnieuw sturen
+    assert _errors(out)["1"]["fase"] == "intern"
+
+
+def test_failed_scan_id_save_is_recorded_with_the_scan_id(tmp_path, monkeypatch):
+    truth, img, out = _setup(tmp_path)
+
+    def boom(*a, **k):
+        raise OSError("schijf vol")
+    monkeypatch.setattr(m, "_save_scan", boom)
+    m.run(truth, img, out, SECRET, lambda p, f, i, k: (202, {"scanId": "S" + os.path.basename(i)[:-4]}),
+          Fake().get, poll_s=0, max_wait_s=1, workers=1)
+    rec = _errors(out)["1"]
+    assert rec["fase"] == "scanId-niet-bewaard" and rec["scanId"] == "S1"
+
+
+def test_missing_caffeinate_on_macos_says_so(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(m.shutil, "which", lambda name: None)
+    assert m._start_wakker(popen=lambda cmd: None) is None
+    assert "caffeinate" in capsys.readouterr().err

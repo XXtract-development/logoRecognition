@@ -7,6 +7,7 @@ getoond of bewaard.
   python3 scripts/nutriscore_measure.py --truth <toets/uitslag.json> --images <toets/beelden> --out <map buiten repo>
 """
 import argparse
+import errno
 import json
 import os
 import shutil
@@ -28,7 +29,9 @@ JPEG_QUALITIES = (95, 90, 85, 80, 75, 70, 65, 60)
 RETRY_STATUS = (0, 429, 502, 503, 504)  # tijdelijk (0 = netwerkhapering): herhalen / blijven pollen
 AUTH_STATUS = (401, 403)  # sleutel geweigerd: de hele run stopt
 POST_RETRY = (429, 503)  # de server wees de POST af: er is geen scan aangemaakt
-VOOR_VERZENDING = ("ConnectionRefusedError", "URLError/ConnectionRefusedError", "URLError/gaierror")
+VOOR_VERZENDING = ("ConnectionRefusedError", "URLError/ConnectionRefusedError", "URLError/gaierror",
+                   "URLError/ENETUNREACH", "URLError/EHOSTUNREACH")  # de verbinding kwam nooit tot stand
+VASTLOPEN_RUNS = 3  # een bewaarde scan die na zoveel hervattingen nog niet klaar is, wordt als vastgelopen gemeld
 SLAAP_S = 120  # een sprong in de wandklok van meer dan dit tussen twee polls = de Mac sliep
 VARIANTEN = [("Alle methoden", None),
              ("Alleen nutriscore-a2/nutriscore-head", {"nutriscore-a2", "nutriscore-head"}),
@@ -147,8 +150,9 @@ def _load_answer(path):
         return None
 
 
-def _fout(out, eid, fase, status=None, soort=None):
-    """Foutrecord per etiket: fase, statuscode of scanstatus, en bij status 0 de soort fout. Nooit de sleutel."""
+def _fout(out, eid, fase, status=None, soort=None, sid=None):
+    """Foutrecord per etiket: fase, statuscode of scanstatus, bij status 0 de soort fout, en het scanId als dat
+    niet bewaard kon worden. Nooit de sleutel."""
     d = os.path.join(out, "_fouten")
     os.makedirs(d, exist_ok=True)
     rec = {"fase": fase}
@@ -156,6 +160,8 @@ def _fout(out, eid, fase, status=None, soort=None):
         rec["status"] = status
     if soort is not None:
         rec["soort"] = soort
+    if sid is not None:
+        rec["scanId"] = sid
     _atomic(os.path.join(d, eid + ".json"), lambda fh: fh.write(json.dumps(rec)))
 
 
@@ -170,11 +176,23 @@ def _save_scan(out, eid, sid):
 
 
 def _load_scan(out, eid):
+    """Het bewaarde scanId, of None als er geen is. Een bestaand maar onleesbaar bestand geeft een fout:
+    dan wordt er niet opnieuw gestuurd, want de scan kan al bestaan."""
     try:
         with open(_scan_path(out, eid)) as fh:
             return json.load(fh)["scanId"]
-    except (OSError, ValueError, KeyError, TypeError):
+    except FileNotFoundError:
         return None
+
+
+def _bump_pogingen(out, eid):
+    """Telt hoe vaak een bewaard scanId is hervat zonder klaar te komen. Geeft het nieuwe aantal."""
+    p = _scan_path(out, eid)
+    with open(p) as fh:
+        d = json.load(fh)
+    d["pogingen"] = int(d.get("pogingen", 0)) + 1
+    _atomic(p, lambda fh: fh.write(json.dumps(d)))
+    return d["pogingen"]
 
 
 def _clear_scan(out, eid):
@@ -257,8 +275,10 @@ def _post_retry(post, image, key, retry_s, stop):
 def _verwerk(out, eid, st, r):
     """Eén poll-antwoord verwerken. Geeft (toestand, uitslag): 'klaar' met een bruikbare uitslag; 'weg' bij een
     terminale scan (mislukt, vervangen, onbruikbaar, of door de server niet meer gekend: 404, 410): het scanId wordt
-    vergeten, zodat een volgende run opnieuw stuurt; 'wacht' als de scan nog loopt of de poll mag herhalen (ook 5xx):
-    het scanId blijft staan, want de scan kan er nog zijn en een nieuwe POST zou een tweede scan geven."""
+    vergeten, zodat een volgende run opnieuw stuurt; 'stop' bij een antwoord dat herhalen niet oplost (3xx, 4xx
+    behalve 408/429, 2xx zonder object): gemeld, het scanId blijft staan; 'wacht' als de scan nog loopt of de poll
+    mag herhalen (ook 5xx): het scanId blijft staan, want de scan kan er nog zijn en een nieuwe POST zou een tweede
+    scan geven."""
     if st == 200 and isinstance(r, dict) and r.get("status") == "done":
         lr = _usable(r.get("logoResults"))
         if lr is not None:
@@ -278,6 +298,9 @@ def _verwerk(out, eid, st, r):
         _fout(out, eid, "wachten", st)
         _clear_scan(out, eid)
         return "weg", None
+    if (st == 200 and not isinstance(r, dict)) or (300 <= st < 500 and st not in (408, 429)):
+        _fout(out, eid, "wachten", st)  # herhalen lost dit niet op: meteen melden, het scanId blijft staan
+        return "stop", None
     return "wacht", None
 
 
@@ -317,13 +340,20 @@ def run(truth_path, images, out, key, post, get, poll_s=3, max_wait_s=300, worke
             _fout(out, eid, "verkleinen")
             return eid, None
         sid = _load_scan(out, eid)
+        pogingen = 0
         if sid is None:  # nog geen scan voor dit etiket: versturen, en het scanId direct bewaren
             st, body = _post_retry(post, send, key, retry_s, stop)
             if st != 202 or not isinstance(body, dict) or "scanId" not in body:
                 _fout(out, eid, "versturen", st, _soort_van(st, body))
                 return eid, None
             sid = body["scanId"]
-            _save_scan(out, eid, sid)
+            try:
+                _save_scan(out, eid, sid)
+            except Exception:  # de scan bestaat nu; het scanId in het record voorkomt een verloren scan
+                _fout(out, eid, "scanId-niet-bewaard", sid=sid)
+                return eid, None
+        else:  # hervat: tellen, zodat een scan die nooit klaar komt zichtbaar wordt
+            pogingen = _bump_pogingen(out, eid)
         deadline = time.monotonic() + max_wait_s  # monotoon: een slaap telt niet mee in de wachttijd
         wall, mono = time.time(), time.monotonic()
         while True:
@@ -337,7 +367,8 @@ def run(truth_path, images, out, key, post, get, poll_s=3, max_wait_s=300, worke
             if toestand != "wacht":
                 return eid, lr
             if time.monotonic() >= deadline:
-                _fout(out, eid, "wachten", st, _soort_van(st, r))
+                fase = "vastgelopen" if pogingen >= VASTLOPEN_RUNS else "wachten"
+                _fout(out, eid, fase, st, _soort_van(st, r))
                 return eid, None
             time.sleep(poll_s)
 
@@ -353,30 +384,33 @@ def run(truth_path, images, out, key, post, get, poll_s=3, max_wait_s=300, worke
                 pass
             return eid, None
 
+    # Een geweigerde sleutel (SystemExit in een worker) komt via ex.map hier uit en stopt de run: de eindcontrole
+    # hieronder wordt dan niet bereikt, en er gaat na een 401 geen GET meer uit.
     with ThreadPoolExecutor(workers) as ex:
         res = dict(ex.map(one, ids))
-    if not stop.is_set():  # R5: een scan die na de deadline klaar kwam, alsnog ophalen
-        for eid in ids:
-            if res.get(eid) is None:
+    for eid in ids:  # R5: een scan die na de deadline klaar kwam, alsnog ophalen
+        if res.get(eid) is None:
+            try:
+                lr, st = _verzamel(out, eid, get, key, stop)
+            except Exception as exc:
                 try:
-                    lr, st = _verzamel(out, eid, get, key, stop)
-                except Exception as exc:
-                    try:
-                        _fout(out, eid, "intern", type(exc).__name__)
-                    except Exception:
-                        pass
-                    lr, st = None, None
-                if lr is not None:
-                    res[eid] = lr
-                if st == 0:  # geen verbinding: de rest zou elk de volle time-out duren
-                    break
+                    _fout(out, eid, "intern", type(exc).__name__)
+                except Exception:
+                    pass
+                lr, st = None, None
+            if lr is not None:
+                res[eid] = lr
+            if st == 0:  # geen verbinding: de rest zou elk de volle time-out duren
+                break
     return res
 
 
 def _soort(exc):
-    """Soort fout, zonder inhoud: bij een URLError de oorzaak (bv. URLError/gaierror)."""
+    """Soort fout, zonder inhoud: bij een URLError de oorzaak (bv. URLError/gaierror, URLError/ENETUNREACH)."""
     reden = getattr(exc, "reason", None)
     if isinstance(exc, urllib.error.URLError) and isinstance(reden, BaseException):
+        if type(reden) is OSError and reden.errno in errno.errorcode:  # exact OSError, niet gaierror
+            return f"URLError/{errno.errorcode[reden.errno]}"
         return f"URLError/{type(reden).__name__}"
     return type(exc).__name__
 
@@ -459,7 +493,10 @@ def report(truth, results, herschaald=frozenset()):
 def _start_wakker(popen=subprocess.Popen):
     """macOS: caffeinate houdt de Mac wakker zolang dit proces leeft (-w). Het houdt het systeem wakker
     (-s alleen op netstroom); een dichte klep op batterij valt er niet onder. Elders niets."""
-    if sys.platform != "darwin" or not shutil.which("caffeinate"):
+    if sys.platform != "darwin":
+        return None
+    if not shutil.which("caffeinate"):
+        print("caffeinate niet gevonden: de Mac kan tijdens de run in slaap vallen", file=sys.stderr)
         return None
     return popen(["caffeinate", "-i", "-s", "-w", str(os.getpid())])
 
@@ -473,9 +510,13 @@ def main():
     key = get_key()
     if not key:
         sys.exit("Geen sleutel (Keychain LOGO_PIPELINE_KEYS_EXTRA/acc of LOGO_KEY).")
-    _start_wakker()  # macOS: de Mac blijft wakker tijdens de run
-    truth = load_truth(a.truth, report_drops=True)
-    results = run(a.truth, a.images, a.out, key, http_post, http_get)
+    wakker = _start_wakker()  # macOS: de Mac blijft wakker tijdens de run
+    try:
+        truth = load_truth(a.truth, report_drops=True)
+        results = run(a.truth, a.images, a.out, key, http_post, http_get)
+    finally:
+        if wakker is not None:
+            wakker.terminate()
     herschaald = {i for i in truth
                   if os.path.exists(os.path.join(a.images, i + ".png"))
                   and os.path.getsize(os.path.join(a.images, i + ".png")) > MAX_BYTES}
