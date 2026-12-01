@@ -1,0 +1,978 @@
+# CAP-4b red recheck 2026-11-30: n8n 48b1568 tests vs workflows from 48b1568^ (temporary detached worktree, removed)
+# command: node --test tests/logoherkenning-contract.test.js tests/controle-flow.test.js
+TAP version 13
+# Subtest: AC-1 the committed controle flow is byte for byte the generator output
+ok 1 - AC-1 the committed controle flow is byte for byte the generator output
+  ---
+  duration_ms: 60.961625
+  type: 'test'
+  ...
+# Subtest: AC-1 generating twice gives the same bytes
+ok 2 - AC-1 generating twice gives the same bytes
+  ---
+  duration_ms: 68.9525
+  type: 'test'
+  ...
+# Subtest: AC-1 a prompt change in the extractor shows up in the generated controle flow
+ok 3 - AC-1 a prompt change in the extractor shows up in the generated controle flow
+  ---
+  duration_ms: 10.99875
+  type: 'test'
+  ...
+# Subtest: AC-1 the generator refuses to build when the writer node is missing
+ok 4 - AC-1 the generator refuses to build when the writer node is missing
+  ---
+  duration_ms: 6.918333
+  type: 'test'
+  ...
+# Subtest: AC-1 the generator refuses to build when the body source node is missing
+ok 5 - AC-1 the generator refuses to build when the body source node is missing
+  ---
+  duration_ms: 15.700792
+  type: 'test'
+  ...
+# Subtest: AC-1 the generator refuses to build when a kept node still reads the removed writer output
+ok 6 - AC-1 the generator refuses to build when a kept node still reads the removed writer output
+  ---
+  duration_ms: 17.883334
+  type: 'test'
+  ...
+# Subtest: AC-1 the reads check also catches the other spellings of a reference to the removed writer
+ok 7 - AC-1 the reads check also catches the other spellings of a reference to the removed writer
+  ---
+  duration_ms: 50.131208
+  type: 'test'
+  ...
+# Subtest: AC-1 the generator refuses to build when a second node feeds the writer
+ok 8 - AC-1 the generator refuses to build when a second node feeds the writer
+  ---
+  duration_ms: 3.990166
+  type: 'test'
+  ...
+# Subtest: AC-1 the generator refuses to build when a non-main connection feeds the writer
+ok 9 - AC-1 the generator refuses to build when a non-main connection feeds the writer
+  ---
+  duration_ms: 3.113667
+  type: 'test'
+  ...
+# Subtest: AC-1 the generator refuses to build when a connection points to a node the extractor does not have
+ok 10 - AC-1 the generator refuses to build when a connection points to a node the extractor does not have
+  ---
+  duration_ms: 5.7415
+  type: 'test'
+  ...
+# Subtest: AC-2 the answer is exactly the body the extractor posts to storeAiData, copied verbatim
+ok 11 - AC-2 the answer is exactly the body the extractor posts to storeAiData, copied verbatim
+  ---
+  duration_ms: 23.112208
+  type: 'test'
+  ...
+# Subtest: AC-2 the answer body carries the logo result, the product key, the full text, the OCR tokens and images
+ok 12 - AC-2 the answer body carries the logo result, the product key, the full text, the OCR tokens and images
+  ---
+  duration_ms: 3.918917
+  type: 'test'
+  ...
+# Subtest: AC-2 every extractor node that feeds the body, logo steps included, is in the controle flow unchanged
+ok 13 - AC-2 every extractor node that feeds the body, logo steps included, is in the controle flow unchanged
+  ---
+  duration_ms: 17.69925
+  type: 'test'
+  ...
+# Subtest: AC-2 every extractor connection between kept nodes is kept, and the feeder answers directly
+ok 14 - AC-2 every extractor connection between kept nodes is kept, and the feeder answers directly
+  ---
+  duration_ms: 17.703458
+  type: 'test'
+  ...
+# Subtest: AC-3 there is no storeAiData call, no HTTP Request writer and no write to the aiService host
+ok 15 - AC-3 there is no storeAiData call, no HTTP Request writer and no write to the aiService host
+  ---
+  duration_ms: 20.52925
+  type: 'test'
+  ...
+# Subtest: AC-3 there is no RabbitMQ node and no Publish AI Completed
+ok 16 - AC-3 there is no RabbitMQ node and no Publish AI Completed
+  ---
+  duration_ms: 11.56625
+  type: 'test'
+  ...
+# Subtest: AC-3 every HTTP request is a GET, except the claim classification and the OpenRouter call
+ok 17 - AC-3 every HTTP request is a GET, except the claim classification and the OpenRouter call
+  ---
+  duration_ms: 9.360458
+  type: 'test'
+  ...
+# Subtest: AC-3 code nodes make no requests of their own
+ok 18 - AC-3 code nodes make no requests of their own
+  ---
+  duration_ms: 6.601084
+  type: 'test'
+  ...
+# Subtest: AC-3 every subflow the controle flow calls is one of the read subflows or the logo scan
+ok 19 - AC-3 every subflow the controle flow calls is one of the read subflows or the logo scan
+  ---
+  duration_ms: 4.635584
+  type: 'test'
+  ...
+# Subtest: AC-3 the read subflows only read, and the logo subflow only posts to the logo scan
+ok 20 - AC-3 the read subflows only read, and the logo subflow only posts to the logo scan
+  ---
+  duration_ms: 7.416583
+  type: 'test'
+  ...
+# Subtest: AC-4 a request without image or OCR answers the extractor error body and is wired as in the extractor
+ok 21 - AC-4 a request without image or OCR answers the extractor error body and is wired as in the extractor
+  ---
+  duration_ms: 16.026542
+  type: 'test'
+  ...
+# Subtest: AC-4 runtime: without the image or the OCR results the If sends the request to the error answer, which writes nothing
+ok 22 - AC-4 runtime: without the image or the OCR results the If sends the request to the error answer, which writes nothing
+  ---
+  duration_ms: 6.293125
+  type: 'test'
+  ...
+# Subtest: AC-5 the success answer is the last step of its run: nothing runs after it
+ok 23 - AC-5 the success answer is the last step of its run: nothing runs after it
+  ---
+  duration_ms: 2.358875
+  type: 'test'
+  ...
+# Subtest: AC-6 the webhook needs the header key, answers from the response node and has the extractor path placeholder
+ok 24 - AC-6 the webhook needs the header key, answers from the response node and has the extractor path placeholder
+  ---
+  duration_ms: 8.369833
+  type: 'test'
+  ...
+# Subtest: AC-7 the extractor and the eval flow are byte for byte unchanged
+not ok 25 - AC-7 the extractor and the eval flow are byte for byte unchanged
+  ---
+  duration_ms: 4.179875
+  type: 'test'
+  location: '/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/controle-flow.test.js:322:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    extractor changed
+    + actual - expected
+    
+    + 'c6a132ccda7560fe15f45008c20939b100216fccd7fa70aa504ae0f33709e5f1'
+    - 'f0c8758f259bfc9cfb31275c71f86f225212c46c1aa0497c53ea827a2d607b41'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'f0c8758f259bfc9cfb31275c71f86f225212c46c1aa0497c53ea827a2d607b41'
+  actual: 'c6a132ccda7560fe15f45008c20939b100216fccd7fa70aa504ae0f33709e5f1'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/controle-flow.test.js:324:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC-8 the controle flow has an ACC webhook path in environments.json and the file keeps the placeholder
+ok 26 - AC-8 the controle flow has an ACC webhook path in environments.json and the file keeps the placeholder
+  ---
+  duration_ms: 7.092792
+  type: 'test'
+  ...
+# Subtest: CAP-4 jsCode of Logo-herkenning toevoegen is identical in the ACC extractor, the production extractor and the controle flow, and reads twijfel
+ok 27 - CAP-4 jsCode of Logo-herkenning toevoegen is identical in the ACC extractor, the production extractor and the controle flow, and reads twijfel
+  ---
+  duration_ms: 12.012166
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "found" precies {logoRecognition, items} gelijk aan de fixture
+ok 28 - CAP-1/2: de deelflow geeft voor "found" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 7.422708
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "found" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 29 - CAP-9: Logo-herkenning toevoegen bouwt voor "found" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 9.958708
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "none" precies {logoRecognition, items} gelijk aan de fixture
+ok 30 - CAP-1/2: de deelflow geeft voor "none" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 2.1755
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "none" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 31 - CAP-9: Logo-herkenning toevoegen bouwt voor "none" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 14.080917
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "tooLarge" precies {logoRecognition, items} gelijk aan de fixture
+ok 32 - CAP-1/2: de deelflow geeft voor "tooLarge" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 1.10625
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "tooLarge" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 33 - CAP-9: Logo-herkenning toevoegen bouwt voor "tooLarge" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 8.526375
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "timeout" precies {logoRecognition, items} gelijk aan de fixture
+ok 34 - CAP-1/2: de deelflow geeft voor "timeout" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 9.91425
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "timeout" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 35 - CAP-9: Logo-herkenning toevoegen bouwt voor "timeout" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 8.063833
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "partial" precies {logoRecognition, items} gelijk aan de fixture
+ok 36 - CAP-1/2: de deelflow geeft voor "partial" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 2.03425
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "partial" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 37 - CAP-9: Logo-herkenning toevoegen bouwt voor "partial" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 24.825959
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "partialNoReason" precies {logoRecognition, items} gelijk aan de fixture
+ok 38 - CAP-1/2: de deelflow geeft voor "partialNoReason" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 0.420625
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "partialNoReason" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 39 - CAP-9: Logo-herkenning toevoegen bouwt voor "partialNoReason" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 8.60675
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "conflict" precies {logoRecognition, items} gelijk aan de fixture
+ok 40 - CAP-1/2: de deelflow geeft voor "conflict" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 1.546834
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "conflict" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 41 - CAP-9: Logo-herkenning toevoegen bouwt voor "conflict" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 10.43
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "conflictPartial" precies {logoRecognition, items} gelijk aan de fixture
+ok 42 - CAP-1/2: de deelflow geeft voor "conflictPartial" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 1.047834
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "conflictPartial" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 43 - CAP-9: Logo-herkenning toevoegen bouwt voor "conflictPartial" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 9.648333
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "sameValue" precies {logoRecognition, items} gelijk aan de fixture
+ok 44 - CAP-1/2: de deelflow geeft voor "sameValue" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 0.479167
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "sameValue" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 45 - CAP-9: Logo-herkenning toevoegen bouwt voor "sameValue" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 8.171375
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "ghsFiltered" precies {logoRecognition, items} gelijk aan de fixture
+ok 46 - CAP-1/2: de deelflow geeft voor "ghsFiltered" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 0.46275
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "ghsFiltered" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 47 - CAP-9: Logo-herkenning toevoegen bouwt voor "ghsFiltered" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 5.612041
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "badItems" precies {logoRecognition, items} gelijk aan de fixture
+ok 48 - CAP-1/2: de deelflow geeft voor "badItems" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 1.360625
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "badItems" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 49 - CAP-9: Logo-herkenning toevoegen bouwt voor "badItems" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 10.885375
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "unknownVersions" precies {logoRecognition, items} gelijk aan de fixture
+ok 50 - CAP-1/2: de deelflow geeft voor "unknownVersions" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 0.387
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "unknownVersions" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 51 - CAP-9: Logo-herkenning toevoegen bouwt voor "unknownVersions" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 4.273708
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "keurmerk" precies {logoRecognition, items} gelijk aan de fixture
+ok 52 - CAP-1/2: de deelflow geeft voor "keurmerk" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 0.696042
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "keurmerk" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 53 - CAP-9: Logo-herkenning toevoegen bouwt voor "keurmerk" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 4.594167
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "mixed" precies {logoRecognition, items} gelijk aan de fixture
+ok 54 - CAP-1/2: de deelflow geeft voor "mixed" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 0.630584
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "mixed" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 55 - CAP-9: Logo-herkenning toevoegen bouwt voor "mixed" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 6.335625
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "twijfelDubbel" precies {logoRecognition, items} gelijk aan de fixture
+ok 56 - CAP-1/2: de deelflow geeft voor "twijfelDubbel" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 0.307167
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "twijfelDubbel" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 57 - CAP-9: Logo-herkenning toevoegen bouwt voor "twijfelDubbel" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 4.880083
+  type: 'test'
+  ...
+# Subtest: CAP-1/2: de deelflow geeft voor "zonderBewijs" precies {logoRecognition, items} gelijk aan de fixture
+ok 58 - CAP-1/2: de deelflow geeft voor "zonderBewijs" precies {logoRecognition, items} gelijk aan de fixture
+  ---
+  duration_ms: 0.634625
+  type: 'test'
+  ...
+# Subtest: CAP-9: Logo-herkenning toevoegen bouwt voor "zonderBewijs" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+ok 59 - CAP-9: Logo-herkenning toevoegen bouwt voor "zonderBewijs" velden, veldgroep, signalen en stapblok gelijk aan de fixture
+  ---
+  duration_ms: 5.44925
+  type: 'test'
+  ...
+# Subtest: CAP-4: Nutri-Score-velden en -schaduwregels in de gemengde run zijn gelijk aan de run met alleen Nutri-Score
+ok 60 - CAP-4: Nutri-Score-velden en -schaduwregels in de gemengde run zijn gelijk aan de run met alleen Nutri-Score
+  ---
+  duration_ms: 14.03975
+  type: 'test'
+  ...
+# Subtest: CAP-4: keurmerk-schaduwregels hebben zeven eigenschappen plus twijfel; Nutri-Score-regels hebben geen twijfel
+ok 61 - CAP-4: keurmerk-schaduwregels hebben zeven eigenschappen plus twijfel; Nutri-Score-regels hebben geen twijfel
+  ---
+  duration_ms: 6.027417
+  type: 'test'
+  ...
+# Subtest: CAP-4: twijfel is false alleen als elk item met die waarde een redenenlijst zonder twijfelachtig heeft
+ok 62 - CAP-4: twijfel is false alleen als elk item met die waarde een redenenlijst zonder twijfelachtig heeft
+  ---
+  duration_ms: 4.02975
+  type: 'test'
+  ...
+# Subtest: CAP-4: een redenenlijst met een niet-tekst-waarde geeft geen bewijs, dus twijfel true (fail-closed)
+ok 63 - CAP-4: een redenenlijst met een niet-tekst-waarde geeft geen bewijs, dus twijfel true (fail-closed)
+  ---
+  duration_ms: 5.3115
+  type: 'test'
+  ...
+# Subtest: SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item carries "twijfelachtig" alone
+ok 64 - SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item carries "twijfelachtig" alone
+  ---
+  duration_ms: 2.972334
+  type: 'test'
+  ...
+# Subtest: SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item carries "classificatie_onvolledig" alone
+not ok 65 - SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item carries "classificatie_onvolledig" alone
+  ---
+  duration_ms: 6.706125
+  type: 'test'
+  location: '/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:253:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:254:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item carries "tegenstrijdig" alone
+not ok 66 - SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item carries "tegenstrijdig" alone
+  ---
+  duration_ms: 4.872417
+  type: 'test'
+  location: '/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:253:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:254:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item carries "onder_drempel" alone
+not ok 67 - SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item carries "onder_drempel" alone
+  ---
+  duration_ms: 4.783917
+  type: 'test'
+  location: '/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:253:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:254:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SPEC-triman-groene-punt CAP-4b: versie_wijkt_af alone on every item gives twijfel false
+ok 68 - SPEC-triman-groene-punt CAP-4b: versie_wijkt_af alone on every item gives twijfel false
+  ---
+  duration_ms: 4.082458
+  type: 'test'
+  ...
+# Subtest: SPEC-triman-groene-punt CAP-4b: reason "route_k4aa_niet_gevalideerd" alone does not make twijfel true
+ok 69 - SPEC-triman-groene-punt CAP-4b: reason "route_k4aa_niet_gevalideerd" alone does not make twijfel true
+  ---
+  duration_ms: 6.027167
+  type: 'test'
+  ...
+# Subtest: SPEC-triman-groene-punt CAP-4b: reason "tabelstand_voorstel" alone does not make twijfel true
+ok 70 - SPEC-triman-groene-punt CAP-4b: reason "tabelstand_voorstel" alone does not make twijfel true
+  ---
+  duration_ms: 4.831333
+  type: 'test'
+  ...
+# Subtest: SPEC-triman-groene-punt CAP-4b: reason "ghs_plafond" alone does not make twijfel true
+ok 71 - SPEC-triman-groene-punt CAP-4b: reason "ghs_plafond" alone does not make twijfel true
+  ---
+  duration_ms: 19.623709
+  type: 'test'
+  ...
+# Subtest: SPEC-triman-groene-punt CAP-4b: reason "onbekende_reden" alone does not make twijfel true
+ok 72 - SPEC-triman-groene-punt CAP-4b: reason "onbekende_reden" alone does not make twijfel true
+  ---
+  duration_ms: 7.3715
+  type: 'test'
+  ...
+# Subtest: SPEC-triman-groene-punt CAP-4b: an empty redenen list is a valid list without doubt reasons, so twijfel false
+ok 73 - SPEC-triman-groene-punt CAP-4b: an empty redenen list is a valid list without doubt reasons, so twijfel false
+  ---
+  duration_ms: 21.948583
+  type: 'test'
+  ...
+# Subtest: SPEC-triman-groene-punt CAP-4b: a missing or invalid bewijs gives twijfel true: no bewijs, null, text list, non-text or null entry
+not ok 74 - SPEC-triman-groene-punt CAP-4b: a missing or invalid bewijs gives twijfel true: no bewijs, null, text list, non-text or null entry
+  ---
+  duration_ms: 24.108167
+  type: 'test'
+  location: '/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:272:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"redenen":["versie_wijkt_af",42]}
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:280:37)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SPEC-triman-groene-punt CAP-4b: keurmerk items under a failed or timeout block give no keurmerk rows
+ok 75 - SPEC-triman-groene-punt CAP-4b: keurmerk items under a failed or timeout block give no keurmerk rows
+  ---
+  duration_ms: 7.943
+  type: 'test'
+  ...
+# Subtest: SPEC-triman-groene-punt CAP-4b: one item with onder_drempel makes twijfel true even when another item with the same value is clean
+not ok 76 - SPEC-triman-groene-punt CAP-4b: one item with onder_drempel makes twijfel true even when another item with the same value is clean
+  ---
+  duration_ms: 4.556666
+  type: 'test'
+  location: '/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:292:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:293:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: CAP-1/9: uit (skipped) komt uit Logo-herkenning toevoegen: volledig stapblok, lege veldgroep, geen sleutels, geen signaal
+ok 77 - CAP-1/9: uit (skipped) komt uit Logo-herkenning toevoegen: volledig stapblok, lege veldgroep, geen sleutels, geen signaal
+  ---
+  duration_ms: 4.448083
+  type: 'test'
+  ...
+# Subtest: CAP-1: het stapblok heeft altijd exact dezelfde sleutels in dezelfde volgorde, in elke situatie
+ok 78 - CAP-1: het stapblok heeft altijd exact dezelfde sleutels in dezelfde volgorde, in elke situatie
+  ---
+  duration_ms: 75.394083
+  type: 'test'
+  ...
+# Subtest: CAP-2: een gescand antwoord zonder items-array is failed/scan_failed (geen eigen omzettabel)
+ok 79 - CAP-2: een gescand antwoord zonder items-array is failed/scan_failed (geen eigen omzettabel)
+  ---
+  duration_ms: 0.481084
+  type: 'test'
+  ...
+# Subtest: CAP-9: een model-waarde op een eigen sleutel wordt overschreven, ook weggehaald bij mislukt; bestaande groepen blijven
+ok 80 - CAP-9: een model-waarde op een eigen sleutel wordt overschreven, ook weggehaald bij mislukt; bestaande groepen blijven
+  ---
+  duration_ms: 10.383541
+  type: 'test'
+  ...
+# Subtest: CAP-9: language is "" en elke _shadow-entry heeft precies de zeven eigenschappen
+ok 81 - CAP-9: language is "" en elke _shadow-entry heeft precies de zeven eigenschappen
+  ---
+  duration_ms: 4.821292
+  type: 'test'
+  ...
+# Subtest: CAP-9: fieldGroupUsage volgt de Webhook-body (gpc_category_code als terugval); een onleesbare Webhook geeft null
+ok 82 - CAP-9: fieldGroupUsage volgt de Webhook-body (gpc_category_code als terugval); een onleesbare Webhook geeft null
+  ---
+  duration_ms: 7.680708
+  type: 'test'
+  ...
+# Subtest: CAP-10: een bestaand contractProfile blijft behouden en krijgt fg-symbols; _meta.profile wordt nooit geschreven
+ok 83 - CAP-10: een bestaand contractProfile blijft behouden en krijgt fg-symbols; _meta.profile wordt nooit geschreven
+  ---
+  duration_ms: 2.991708
+  type: 'test'
+  ...
+# Subtest: CAP-10: zonder contractProfile is een bestaand _meta.profile de basis; profiel staat er ook bij failed en skipped
+ok 84 - CAP-10: zonder contractProfile is een bestaand _meta.profile de basis; profiel staat er ook bij failed en skipped
+  ---
+  duration_ms: 7.18175
+  type: 'test'
+  ...
+# Subtest: CAP-9: de bouwer verdraagt elk type invoer (_shadow, signals, fieldGroupUsage, profiel zijn geen object/array)
+ok 85 - CAP-9: de bouwer verdraagt elk type invoer (_shadow, signals, fieldGroupUsage, profiel zijn geen object/array)
+  ---
+  duration_ms: 4.395875
+  type: 'test'
+  ...
+# Subtest: CAP-9: gooit de bouwer toch, dan geeft de terugval het product plus een volledig failed-blok, lege veldgroep, profiel en signaal
+ok 86 - CAP-9: gooit de bouwer toch, dan geeft de terugval het product plus een volledig failed-blok, lege veldgroep, profiel en signaal
+  ---
+  duration_ms: 2.418958
+  type: 'test'
+  ...
+# Subtest: CAP-2: de aanvraag stuurt file, productId en gpcCategoryCode en geen rescan; productId en gpc komen uit de deelflow-invoer
+ok 87 - CAP-2: de aanvraag stuurt file, productId en gpcCategoryCode en geen rescan; productId en gpc komen uit de deelflow-invoer
+  ---
+  duration_ms: 0.27575
+  type: 'test'
+  ...
+# Subtest: CAP-3: de Execute Workflow-knoop geeft ook bij 0 items en bij een fout door
+ok 88 - CAP-3: de Execute Workflow-knoop geeft ook bij 0 items en bij een fout door
+  ---
+  duration_ms: 3.636541
+  type: 'test'
+  ...
+# Subtest: CAP-3: de HTTP-knopen van de deelflow geven 4xx/5xx als antwoord en vallen bij een fout niet om
+ok 89 - CAP-3: de HTTP-knopen van de deelflow geven 4xx/5xx als antwoord en vallen bij een fout niet om
+  ---
+  duration_ms: 0.475792
+  type: 'test'
+  ...
+# Subtest: CAP-3: Logo-herkenning toevoegen valt bij leeg, fout of vreemd resultaat terug op een failed-stapblok met het product verder ongewijzigd
+ok 90 - CAP-3: Logo-herkenning toevoegen valt bij leeg, fout of vreemd resultaat terug op een failed-stapblok met het product verder ongewijzigd
+  ---
+  duration_ms: 31.764792
+  type: 'test'
+  ...
+# Subtest: CAP-3: een geldige overdracht uit de deelflow wordt ongewijzigd het stapblok
+ok 91 - CAP-3: een geldige overdracht uit de deelflow wordt ongewijzigd het stapblok
+  ---
+  duration_ms: 4.249042
+  type: 'test'
+  ...
+# Subtest: CAP-3: kan het product niet gelezen worden, dan faalt de run in plaats van een leeg product op te slaan
+ok 92 - CAP-3: kan het product niet gelezen worden, dan faalt de run in plaats van een leeg product op te slaan
+  ---
+  duration_ms: 2.849
+  type: 'test'
+  ...
+# Subtest: CAP-3: Logo-herkenning voorbereiden gooit nooit en geeft bij een fout failed, niet skipped
+ok 93 - CAP-3: Logo-herkenning voorbereiden gooit nooit en geeft bij een fout failed, niet skipped
+  ---
+  duration_ms: 4.863042
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: geen beeld geeft failed/no_image
+ok 94 - CAP-3 statustabel: geen beeld geeft failed/no_image
+  ---
+  duration_ms: 0.600041
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: geen geldig base64-beeld geeft failed/no_image
+ok 95 - CAP-3 statustabel: geen geldig base64-beeld geeft failed/no_image
+  ---
+  duration_ms: 0.864542
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: 400 geeft failed/invalid_image
+ok 96 - CAP-3 statustabel: 400 geeft failed/invalid_image
+  ---
+  duration_ms: 0.209459
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: 413 geeft failed/image_too_large
+ok 97 - CAP-3 statustabel: 413 geeft failed/image_too_large
+  ---
+  duration_ms: 0.186667
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: 429 geeft failed/rate_limited
+ok 98 - CAP-3 statustabel: 429 geeft failed/rate_limited
+  ---
+  duration_ms: 0.941917
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: 401 geeft failed/request_failed
+ok 99 - CAP-3 statustabel: 401 geeft failed/request_failed
+  ---
+  duration_ms: 0.584917
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: 403 geeft failed/request_failed
+ok 100 - CAP-3 statustabel: 403 geeft failed/request_failed
+  ---
+  duration_ms: 0.68825
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: 500 geeft failed/request_failed
+ok 101 - CAP-3 statustabel: 500 geeft failed/request_failed
+  ---
+  duration_ms: 2.574542
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: netwerkfout geeft failed/request_failed
+ok 102 - CAP-3 statustabel: netwerkfout geeft failed/request_failed
+  ---
+  duration_ms: 0.567833
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: 202 zonder scanId geeft failed/request_failed
+ok 103 - CAP-3 statustabel: 202 zonder scanId geeft failed/request_failed
+  ---
+  duration_ms: 0.226916
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: 503 twee keer geeft failed/busy
+ok 104 - CAP-3 statustabel: 503 twee keer geeft failed/busy
+  ---
+  duration_ms: 1.269625
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: GET 404 geeft failed/scan_not_found
+ok 105 - CAP-3 statustabel: GET 404 geeft failed/scan_not_found
+  ---
+  duration_ms: 0.424708
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: GET 429 geeft failed/request_failed
+ok 106 - CAP-3 statustabel: GET 429 geeft failed/request_failed
+  ---
+  duration_ms: 0.174333
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: GET 500 geeft failed/request_failed
+ok 107 - CAP-3 statustabel: GET 500 geeft failed/request_failed
+  ---
+  duration_ms: 0.346333
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: GET netwerkfout geeft failed/request_failed
+ok 108 - CAP-3 statustabel: GET netwerkfout geeft failed/request_failed
+  ---
+  duration_ms: 0.4905
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: superseded geeft failed/scan_superseded
+ok 109 - CAP-3 statustabel: superseded geeft failed/scan_superseded
+  ---
+  duration_ms: 0.570292
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: scan failed met invalid_image geeft failed/invalid_image
+ok 110 - CAP-3 statustabel: scan failed met invalid_image geeft failed/invalid_image
+  ---
+  duration_ms: 0.579166
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: scan failed zonder reden geeft failed/scan_failed
+ok 111 - CAP-3 statustabel: scan failed zonder reden geeft failed/scan_failed
+  ---
+  duration_ms: 0.842
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: done zonder logoResults geeft failed/scan_failed
+ok 112 - CAP-3 statustabel: done zonder logoResults geeft failed/scan_failed
+  ---
+  duration_ms: 0.217708
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: done met logoResults failed geeft failed/scan_failed
+ok 113 - CAP-3 statustabel: done met logoResults failed geeft failed/scan_failed
+  ---
+  duration_ms: 0.173833
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: done met logoResults skipped geeft skipped/no_logos_expected
+ok 114 - CAP-3 statustabel: done met logoResults skipped geeft skipped/no_logos_expected
+  ---
+  duration_ms: 0.145625
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: done met logoResults skipped zonder reden geeft skipped/scan_skipped
+ok 115 - CAP-3 statustabel: done met logoResults skipped zonder reden geeft skipped/scan_skipped
+  ---
+  duration_ms: 0.214834
+  type: 'test'
+  ...
+# Subtest: CAP-3 statustabel: onbekende status geeft failed/request_failed
+ok 116 - CAP-3 statustabel: onbekende status geeft failed/request_failed
+  ---
+  duration_ms: 0.357167
+  type: 'test'
+  ...
+# Subtest: CAP-3: 503 wordt één keer herhaald na Retry-After (hooguit 10 s) en daarna is het geslaagd of busy
+ok 117 - CAP-3: 503 wordt één keer herhaald na Retry-After (hooguit 10 s) en daarna is het geslaagd of busy
+  ---
+  duration_ms: 1.7705
+  type: 'test'
+  ...
+# Subtest: CAP-4 (item 82): de laatste (30e) poging met status running geeft timeout, de 29e wacht nog
+ok 118 - CAP-4 (item 82): de laatste (30e) poging met status running geeft timeout, de 29e wacht nog
+  ---
+  duration_ms: 0.240333
+  type: 'test'
+  ...
+# Subtest: CAP-4 (item 82): een scan die na 24 keer running klaar is (poging 25) geeft ok, geen timeout
+ok 119 - CAP-4 (item 82): een scan die na 24 keer running klaar is (poging 25) geeft ok, geen timeout
+  ---
+  duration_ms: 0.635167
+  type: 'test'
+  ...
+# Subtest: CAP-4 (item 82): done op de 30e poging is nog ok
+ok 120 - CAP-4 (item 82): done op de 30e poging is nog ok
+  ---
+  duration_ms: 1.433959
+  type: 'test'
+  ...
+# Subtest: CAP-4 (item 82): een scan die na het budget niet klaar is geeft timeout na precies 30 pogingen, scanId blijft
+ok 121 - CAP-4 (item 82): een scan die na het budget niet klaar is geeft timeout na precies 30 pogingen, scanId blijft
+  ---
+  duration_ms: 1.444625
+  type: 'test'
+  ...
+# Subtest: CAP-4 (item 82): één constante MAX_POLLS = 30, geen letterlijke 12, executionTimeout 300, wachttijd 5 s
+ok 122 - CAP-4 (item 82): één constante MAX_POLLS = 30, geen letterlijke 12, executionTimeout 300, wachttijd 5 s
+  ---
+  duration_ms: 0.567625
+  type: 'test'
+  ...
+# Subtest: CAP-4 (item 82): het vaste deel van de wachttijd (zonder de status-GETs) past in de executionTimeout van de deelflow (uit de JSON gerekend)
+ok 123 - CAP-4 (item 82): het vaste deel van de wachttijd (zonder de status-GETs) past in de executionTimeout van de deelflow (uit de JSON gerekend)
+  ---
+  duration_ms: 0.241458
+  type: 'test'
+  ...
+# Subtest: CAP-4: wachten en lus: 5 s wachten, dan GET, lus naar Wacht 5 s
+ok 124 - CAP-4: wachten en lus: 5 s wachten, dan GET, lus naar Wacht 5 s
+  ---
+  duration_ms: 0.406375
+  type: 'test'
+  ...
+# Subtest: CAP-5: de deelflow krijgt image_file uit Beeld naar Agent (20.1), niet uit Webhook
+ok 125 - CAP-5: de deelflow krijgt image_file uit Beeld naar Agent (20.1), niet uit Webhook
+  ---
+  duration_ms: 3.7535
+  type: 'test'
+  ...
+# Subtest: CAP-5: Beeld voorbereiden zet het inline base64-beeld om naar binary file en meet de maat
+ok 126 - CAP-5: Beeld voorbereiden zet het inline base64-beeld om naar binary file en meet de maat
+  ---
+  duration_ms: 0.456208
+  type: 'test'
+  ...
+# Subtest: CAP-5: bij een onbekend beeldformaat is imageSize null en de scan gaat toch door
+ok 127 - CAP-5: bij een onbekend beeldformaat is imageSize null en de scan gaat toch door
+  ---
+  duration_ms: 0.208458
+  type: 'test'
+  ...
+# Subtest: bedrading: nakijken, voorbereiden, poort, aanvragen, toevoegen, opslaan (workflows/acc/ocr-product-data-extractor-upgrade.json)
+ok 128 - bedrading: nakijken, voorbereiden, poort, aanvragen, toevoegen, opslaan (workflows/acc/ocr-product-data-extractor-upgrade.json)
+  ---
+  duration_ms: 6.338666
+  type: 'test'
+  ...
+# Subtest: HTTP Request leest zijn body uit Logo-herkenning toevoegen en Webhook met first(0) (workflows/acc/ocr-product-data-extractor-upgrade.json)
+ok 129 - HTTP Request leest zijn body uit Logo-herkenning toevoegen en Webhook met first(0) (workflows/acc/ocr-product-data-extractor-upgrade.json)
+  ---
+  duration_ms: 5.181
+  type: 'test'
+  ...
+# Subtest: bedrading: nakijken, voorbereiden, poort, aanvragen, toevoegen, opslaan (workflows/ocr-product-data-extractor-upgrade.json)
+ok 130 - bedrading: nakijken, voorbereiden, poort, aanvragen, toevoegen, opslaan (workflows/ocr-product-data-extractor-upgrade.json)
+  ---
+  duration_ms: 3.175917
+  type: 'test'
+  ...
+# Subtest: HTTP Request leest zijn body uit Logo-herkenning toevoegen en Webhook met first(0) (workflows/ocr-product-data-extractor-upgrade.json)
+ok 131 - HTTP Request leest zijn body uit Logo-herkenning toevoegen en Webhook met first(0) (workflows/ocr-product-data-extractor-upgrade.json)
+  ---
+  duration_ms: 4.832125
+  type: 'test'
+  ...
+# Subtest: CAP-6: environments.json heeft de schakelaar, het adres en de ACC-id van de deelflow en wrapper
+ok 132 - CAP-6: environments.json heeft de schakelaar, het adres en de ACC-id van de deelflow en wrapper
+  ---
+  duration_ms: 0.674792
+  type: 'test'
+  ...
+# Subtest: CAP-6: de schakelaar staat als placeholder in het bestand en alleen exact "true" is aan
+ok 133 - CAP-6: de schakelaar staat als placeholder in het bestand en alleen exact "true" is aan
+  ---
+  duration_ms: 27.860084
+  type: 'test'
+  ...
+# Subtest: CAP-6: deploy vult true voor acc en false voor prod; normalize zet het terug (geen drift)
+ok 134 - CAP-6: deploy vult true voor acc en false voor prod; normalize zet het terug (geen drift)
+  ---
+  duration_ms: 76.077709
+  type: 'test'
+  ...
+# Subtest: CAP-6: het logo-adres van de deelflow staat als placeholder en wordt per omgeving ingevuld
+ok 135 - CAP-6: het logo-adres van de deelflow staat als placeholder en wordt per omgeving ingevuld
+  ---
+  duration_ms: 0.740375
+  type: 'test'
+  ...
+# Subtest: geen sleutelwaarde in de nieuwe bestanden: de credential wordt alleen bij naam genoemd
+ok 136 - geen sleutelwaarde in de nieuwe bestanden: de credential wordt alleen bij naam genoemd
+  ---
+  duration_ms: 14.816333
+  type: 'test'
+  ...
+# Subtest: CAP-7: de eval-flow heeft geen logo-stap (workflows/acc/ocr-ai-pipeline-eval.json)
+ok 137 - CAP-7: de eval-flow heeft geen logo-stap (workflows/acc/ocr-ai-pipeline-eval.json)
+  ---
+  duration_ms: 4.688291
+  type: 'test'
+  ...
+# Subtest: CAP-7: de eval-flow heeft geen logo-stap (workflows/ocr-ai-pipeline-eval.json)
+ok 138 - CAP-7: de eval-flow heeft geen logo-stap (workflows/ocr-ai-pipeline-eval.json)
+  ---
+  duration_ms: 2.51575
+  type: 'test'
+  ...
+# Subtest: CAP-7: build-eval-workflow hangt de respons aan de voorganger van Logo-herkenning voorbereiden
+ok 139 - CAP-7: build-eval-workflow hangt de respons aan de voorganger van Logo-herkenning voorbereiden
+  ---
+  duration_ms: 30.6325
+  type: 'test'
+  ...
+# Subtest: CAP-7: de productie-extractor draagt de placeholder op de plek van het subflow-id; er is geen productie-subflow
+ok 140 - CAP-7: de productie-extractor draagt de placeholder op de plek van het subflow-id; er is geen productie-subflow
+  ---
+  duration_ms: 7.110291
+  type: 'test'
+  ...
+# Subtest: CAP-7: de generator weigert een subflow zonder productie-id zonder prodPending
+ok 141 - CAP-7: de generator weigert een subflow zonder productie-id zonder prodPending
+  ---
+  duration_ms: 28.248458
+  type: 'test'
+  ...
+# Subtest: CAP-7: deploy vult de placeholder als de omgeving een id heeft, weigert bij schakelaar aan zonder id en laat hem staan als de schakelaar uit is
+ok 142 - CAP-7: deploy vult de placeholder als de omgeving een id heeft, weigert bij schakelaar aan zonder id en laat hem staan als de schakelaar uit is
+  ---
+  duration_ms: 55.234458
+  type: 'test'
+  ...
+# Subtest: CAP-7: normalize laat de placeholder staan
+ok 143 - CAP-7: normalize laat de placeholder staan
+  ---
+  duration_ms: 22.167542
+  type: 'test'
+  ...
+# Subtest: CAP-8: de wrapper bestaat alleen op ACC, roept de deelflow aan en laat de bestaande testflow ongemoeid
+ok 144 - CAP-8: de wrapper bestaat alleen op ACC, roept de deelflow aan en laat de bestaande testflow ongemoeid
+  ---
+  duration_ms: 0.465375
+  type: 'test'
+  ...
+1..144
+# tests 144
+# suites 0
+# pass 138
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1030.95825
