@@ -39,3 +39,11 @@ FAILED (failures=5)
 - Not unit-testable (evidence by command / ACC check): web type-check, tests, `vite build`; ACC bundle name changes on a cache-free request.
 
 Command: `python3 -m unittest discover -s .github/tests -p test_dependency_security.py` -> 2 failing, 5 passing.
+
+## PR-C: CAP-5 (sharp 0.35.5), red phase 2026-12-01
+
+- [ ] `test_cap5_sharp_patched`: every sharp in the lockfile is >= 0.35.5.
+- [ ] `test_cap5_docker_runtime_gate`: the runtime stage of the root Dockerfile fails the build unless sharp >= 0.35.5 and encodes a PNG.
+- Not unit-testable (evidence by command / ACC check): api type-check and tests; changelog check; 0.33.5 vs 0.35.5 comparison; ACC app container healthy.
+
+Command: `python3 -m unittest discover -s .github/tests -p test_dependency_security.py` -> 2 failing, 7 passing.
