@@ -6,7 +6,7 @@ Handles MinIO/S3 operations for model files and training images.
 import io
 import os
 from datetime import timedelta
-from typing import List, Optional
+from typing import List, Optional, cast
 
 from minio import Minio
 from minio.error import S3Error
@@ -53,8 +53,8 @@ class StorageService:
         """Ensure required buckets exist."""
         for bucket in [self.MODELS_BUCKET, self.TRAINING_BUCKET]:
             try:
-                if not self.client.bucket_exists(bucket):
-                    self.client.make_bucket(bucket)
+                if not cast(Minio, self.client).bucket_exists(bucket):
+                    cast(Minio, self.client).make_bucket(bucket)
                     logger.info(f"Created bucket: {bucket}")
             except S3Error as e:
                 logger.warning(f"Bucket check failed for {bucket}: {e}")
@@ -81,7 +81,7 @@ class StorageService:
         data_stream = io.BytesIO(model_data)
 
         try:
-            self.client.put_object(
+            cast(Minio, self.client).put_object(
                 self.MODELS_BUCKET,
                 filename,
                 data_stream,
@@ -102,7 +102,7 @@ class StorageService:
         filename = f"{model_id}.{model_type}"
 
         try:
-            response = self.client.get_object(self.MODELS_BUCKET, filename)
+            response = cast(Minio, self.client).get_object(self.MODELS_BUCKET, filename)
             data = response.read()
             response.close()
             response.release_conn()
@@ -119,7 +119,7 @@ class StorageService:
         filename = f"{model_id}.{model_type}"
 
         try:
-            self.client.remove_object(self.MODELS_BUCKET, filename)
+            cast(Minio, self.client).remove_object(self.MODELS_BUCKET, filename)
             logger.info(f"Model deleted: {filename}")
         except S3Error as e:
             logger.error(f"Failed to delete model: {e}")
@@ -131,7 +131,7 @@ class StorageService:
             self.connect()
 
         try:
-            objects = self.client.list_objects(self.MODELS_BUCKET)
+            objects = cast(Minio, self.client).list_objects(self.MODELS_BUCKET)
             return [obj.object_name for obj in objects]
         except S3Error as e:
             logger.error(f"Failed to list models: {e}")
@@ -145,7 +145,7 @@ class StorageService:
         filename = f"{model_id}.{model_type}"
 
         try:
-            self.client.stat_object(self.MODELS_BUCKET, filename)
+            cast(Minio, self.client).stat_object(self.MODELS_BUCKET, filename)
             return True
         except S3Error:
             return False
@@ -163,7 +163,7 @@ class StorageService:
         filename = f"{model_id}.{model_type}"
 
         try:
-            return self.client.presigned_get_object(
+            return cast(Minio, self.client).presigned_get_object(
                 self.MODELS_BUCKET,
                 filename,
                 expires=timedelta(seconds=expires),
@@ -182,7 +182,9 @@ class StorageService:
             self.connect()
 
         try:
-            response = self.client.get_object(self.TRAINING_BUCKET, image_path)
+            response = cast(Minio, self.client).get_object(
+                self.TRAINING_BUCKET, image_path
+            )
             data = response.read()
             response.close()
             response.release_conn()
@@ -208,7 +210,7 @@ class StorageService:
 
         data_stream = io.BytesIO(data)
         try:
-            self.client.put_object(
+            cast(Minio, self.client).put_object(
                 self.TRAINING_BUCKET,
                 object_name,
                 data_stream,
@@ -226,7 +228,7 @@ class StorageService:
             self.connect()
 
         try:
-            objects = self.client.list_objects(
+            objects = cast(Minio, self.client).list_objects(
                 self.TRAINING_BUCKET,
                 prefix=prefix,
                 recursive=True,
@@ -247,7 +249,7 @@ class StorageService:
                 self.connect()
 
             # Try to list buckets
-            buckets = self.client.list_buckets()
+            buckets = cast(Minio, self.client).list_buckets()
             return {
                 "status": "healthy",
                 "connected": True,

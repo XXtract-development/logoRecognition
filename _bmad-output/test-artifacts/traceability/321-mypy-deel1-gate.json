@@ -1,0 +1,1 @@
+{"spec": "plan-321-mypy-deel1", "date": "2026-12-02", "commit": "e7320206+werkboom", "gate": "PASS", "p0": {"total": 3, "covered": 3}, "p1": {"total": 2, "covered": 2}, "acs_without_test": [], "tests": {"ml_full": {"passed": 966, "failed": 0, "skipped": 14}, "ci_contracts": {"passed": 46, "failed": 0}}, "mypy": {"before": 76, "after": 42, "files_checked": 49}}

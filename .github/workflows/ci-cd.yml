@@ -240,7 +240,7 @@ jobs:
       - name: Run type checking
         run: |
           cd apps/ml-service
-          mypy app/ --ignore-missing-imports || true
+          mypy app/ --ignore-missing-imports --explicit-package-bases || true
 
       - name: Run offline production preparation contracts
         run: |
