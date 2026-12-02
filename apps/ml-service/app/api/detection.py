@@ -6,7 +6,7 @@ import base64
 import hashlib
 import io
 import time
-from typing import List, Optional
+from typing import Any, List, Optional, cast
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from PIL import Image
@@ -134,11 +134,11 @@ async def detect_logos(request: DetectionRequest) -> DetectionResponse:
 
         return DetectionResponse(
             request_id=f"det_{image_hash[:8]}_{int(time.time())}",
-            detections=detections,
+            detections=cast(Any, detections),
             processing_time_ms=processing_time,
             image_hash=image_hash,
             model_version=model_manager.model_version,
-            review_proposals=proposals,
+            review_proposals=cast(Any, proposals),
         )
 
     except Exception as e:
@@ -204,11 +204,11 @@ async def detect_logos_upload(
 
         return DetectionResponse(
             request_id=f"det_{image_hash[:8]}_{int(time.time())}",
-            detections=detections,
+            detections=cast(Any, detections),
             processing_time_ms=processing_time,
             image_hash=image_hash,
             model_version=model_manager.model_version,
-            review_proposals=proposals,
+            review_proposals=cast(Any, proposals),
         )
 
     except Exception as e:

@@ -52,6 +52,7 @@ import os
 import re
 import time
 from collections import defaultdict
+from typing import Any, cast
 
 import cv2
 import numpy as np
@@ -191,7 +192,7 @@ async def run_batch() -> dict:
     # (top-N by volume) plus the classes still below the k=3 conditie-C
     # threshold (sub-k, they benefit most from harvesting), while excluding the
     # flood-prone tail (RECYCLABLE/TRIMAN by default).
-    async with db_service.pool.acquire() as conn:
+    async with cast(Any, db_service.pool).acquire() as conn:
         rows = await conn.fetch(
             "SELECT t3777_code, COUNT(*) AS n FROM reference_logos "
             "WHERE active=true AND t3777_code IS NOT NULL GROUP BY t3777_code"
@@ -270,7 +271,7 @@ async def run_batch() -> dict:
     # upload crops + INSERT open review items (append; batches are disjoint GTIN sets)
     inserted = 0
     if not DRY_RUN:
-        async with db_service.pool.acquire() as conn:
+        async with cast(Any, db_service.pool).acquire() as conn:
             for code, items in queue.items():
                 for r in items:
                     ok, buf = cv2.imencode(".png", r["crop"])

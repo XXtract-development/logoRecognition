@@ -36,7 +36,7 @@ Endpoints:
 import asyncio
 import base64
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, cast
 
 import numpy as np
 from fastapi import APIRouter, HTTPException
@@ -100,7 +100,7 @@ async def compute_phash(request: PhashRequest) -> PhashResponse:
             )
     else:
         try:
-            data = base64.b64decode(request.image_b64)
+            data = base64.b64decode(cast(str, request.image_b64))
         except Exception as exc:
             raise HTTPException(status_code=400, detail=f"Invalid image_b64: {exc}")
 
@@ -232,7 +232,7 @@ async def outlier_audit(request: OutlierAuditRequest):
                     distance=float(r["distance"]),
                     percentile=float(r["percentile"]),
                 )
-                for r in audit["results"]  # type: ignore[union-attr]
+                for r in audit["results"]
             ],
         )
 
@@ -265,7 +265,7 @@ async def outlier_audit(request: OutlierAuditRequest):
         t3777_code=request.t3777_code,
         centroid_size=int(audit["centroid_size"]),
         threshold=float(audit["threshold"]),
-        results=[OutlierResult(**r) for r in audit["results"]],  # type: ignore[arg-type]
+        results=[OutlierResult(**r) for r in audit["results"]],
     )
 
 

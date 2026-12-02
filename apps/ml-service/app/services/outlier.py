@@ -22,7 +22,7 @@ kennen geen DB en zijn los te unit-testen (pytest). De DB-lezing zit in de
 router-laag, niet hier.
 """
 
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 
@@ -77,7 +77,7 @@ def audit_candidates(
     candidates: List[Dict[str, object]],
     reference_vectors: List[np.ndarray],
     percentile: Optional[float] = None,
-) -> Dict[str, object]:
+) -> Dict[str, Any]:
     """Beoordeel kandidaten tegen het klasse-centroid van hun klasse.
 
     Args:
@@ -143,7 +143,7 @@ def audit_candidates(
 
 def audit_reference_library(
     references: List[Dict[str, object]],
-) -> Dict[str, object]:
+) -> Dict[str, Any]:
     """Bibliotheek-brede audit-modus (Story 14.3, AD-9): meet elke ACTIEVE
     referentie van één klasse tegen het klasse-centroid van diezelfde set.
 

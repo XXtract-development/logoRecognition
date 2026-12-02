@@ -26,7 +26,7 @@ router = APIRouter()
 class SymbolProfile(BaseModel):
     codes: List[str] = Field(default_factory=list)
     codelists: List[str] = Field(default_factory=list)
-    visionThreshold: float = Field(0.75, ge=0.0, le=1.0)
+    visionThreshold: float = Field(default=0.75, ge=0.0, le=1.0)
 
 
 class SymbolRequest(BaseModel):

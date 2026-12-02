@@ -76,7 +76,7 @@ def propose_regions(image_bgr: np.ndarray):
     raw = []
 
     # 1. MSER — stable extremal regions (logos/text/marks)
-    mser = cv2.MSER_create()
+    mser = cv2.MSER_create()  # type: ignore[attr-defined]  # cv2 stub omits MSER_create
     mser.setMinArea(int(MIN_AREA_FRAC * img_area))
     mser.setMaxArea(int(MAX_AREA_FRAC * img_area))
     regions, _ = mser.detectRegions(gray)
