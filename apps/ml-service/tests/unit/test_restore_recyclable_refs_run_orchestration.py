@@ -33,9 +33,21 @@ def _rows(n):
 @pytest.fixture
 def env(monkeypatch):
     """Patch model_manager/db_service/storage_service + helpers; geeft handles terug."""
-    import app.ml.model_manager as mm
-    import app.services.database as dbm
-    import app.services.storage as st
+    import importlib
+    import sys
+
+    # run() doet `from <module> import ...`: patch het object dat in sys.modules
+    # staat (andere tests kunnen daar een stub plaatsen).
+    for name in (
+        "app.ml.model_manager",
+        "app.services.database",
+        "app.services.storage",
+    ):
+        if name not in sys.modules:
+            importlib.import_module(name)
+    mm = sys.modules["app.ml.model_manager"]
+    dbm = sys.modules["app.services.database"]
+    st = sys.modules["app.services.storage"]
 
     conn = _Conn()
     model = MagicMock(is_loaded=True, load_models=AsyncMock())
@@ -47,9 +59,9 @@ def env(monkeypatch):
     db = MagicMock(
         get_connection=_get_connection, reindex_reference_embeddings=AsyncMock()
     )
-    monkeypatch.setattr(mm, "model_manager", model)
-    monkeypatch.setattr(dbm, "db_service", db)
-    monkeypatch.setattr(st, "storage_service", MagicMock())
+    monkeypatch.setattr(mm, "model_manager", model, raising=False)
+    monkeypatch.setattr(dbm, "db_service", db, raising=False)
+    monkeypatch.setattr(st, "storage_service", MagicMock(), raising=False)
 
     h = MagicMock(model=model, db=db, rows=[], embeds={}, write={})
 
