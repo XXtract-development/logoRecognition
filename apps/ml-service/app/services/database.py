@@ -38,6 +38,24 @@ def _parse_pgvector(value: Any) -> np.ndarray:
         return np.array([], dtype=np.float32)
 
 
+def _validate_query_embedding(embedding) -> np.ndarray:
+    """Valideer een queryvector vóór de pgvector-aanroep (vorm + eindige waarden).
+
+    Geeft een duidelijke ValueError i.p.v. een obscure databasefout of een stille
+    rare uitkomst bij een verkeerde dimensie of NaN/inf (SPEC-deferred-cleanup-2).
+    """
+    try:
+        vec = np.asarray(embedding, dtype=np.float32)
+    except (TypeError, ValueError, RuntimeError) as exc:
+        raise ValueError(f"queryvector is niet numeriek: {exc}") from exc
+    expected = (settings.EMBEDDING_DIM,)
+    if vec.shape != expected:
+        raise ValueError(f"queryvector heeft vorm {vec.shape}, verwacht {expected}")
+    if not np.isfinite(vec).all():
+        raise ValueError("queryvector bevat niet-eindige waarden (NaN/inf)")
+    return vec
+
+
 class DatabaseService:
     """PostgreSQL database service for ML operations."""
 
@@ -357,6 +375,7 @@ class DatabaseService:
         threshold: float = 0.8,
     ) -> List[Dict[str, Any]]:
         """Find similar logos using vector similarity search."""
+        embedding = _validate_query_embedding(embedding)
         async with self.get_connection() as conn:
             embedding_list = embedding.tolist()
             rows = await conn.fetch(
@@ -619,6 +638,7 @@ class DatabaseService:
         ``similarity`` = 1 - cosine_distance, clamped into [0, 1]. Only active
         reference variants are searched; results are filtered by ``threshold``.
         """
+        embedding = _validate_query_embedding(embedding)
         async with self.get_connection() as conn:
             embedding_list = embedding.tolist()
             # Story 19.14: raise ivfflat.probes so the nearest-neighbour search
@@ -692,6 +712,7 @@ class DatabaseService:
         """
         if not t3777_codes:
             return []
+        embedding = _validate_query_embedding(embedding)
         async with self.get_connection() as conn:
             embedding_list = embedding.tolist()
             probes = int(settings.REFERENCE_SEARCH_PROBES)

@@ -9,7 +9,7 @@
 - Schema-drift: de ivfflat-index `idx_reference_embeddings_embedding` staat niet in de Prisma-migraties (alleen ad-hoc op ACC + `infrastructure/docker/postgres/init.sql` op het dev-schema `logos.`). Een schone Prisma-provisioning heeft geen ivfflat-index → seqscan (correct, maar de `lists`-tuning is niet reproduceerbaar). Opvolg: index via migratie definiëren met `lists≈√N` óf bewust op seqscan leunen bij deze schaal.
 - `find_similar_logos` (`apps/ml-service/app/services/database.py:351`, tabel `logo_embeddings`) deelt exact hetzelfde `ORDER BY <=> LIMIT`-patroon zonder de probes-fix. `logo_embeddings` heeft nu géén ivfflat-index (detector niet geraakt), maar zodra die ooit wordt toegevoegd keert dezelfde onder-fetch terug — ongepatcht en ongetest.
 - Performance: `probes = lists` schakelt het sublineaire ivfflat-voordeel uit (brute-force door de index). Prima bij ~215 referenties; bij duizenden scant elke classify/harvest-call de hele index. Overweeg telemetrie/bovengrens bij groei.
-- Geen lege/verkeerd-gedimensioneerde-embedding-guard op de queryvector in `find_similar_references` (pre-existing; ook in `find_similar_logos`).
+- Geen lege/verkeerd-gedimensioneerde-embedding-guard op de queryvector in `find_similar_references` (pre-existing; ook in `find_similar_logos`). **Opgelost** (spec-deferred-cleanup-2 CAP-1, 2-12-2026): alle drie de zoekfuncties (ook `find_similar_references_by_codes`) geven een `ValueError` vóór de databaseaanroep. **Open:** een nulvector wordt nog niet geweigerd (pgvector geeft mogelijk NaN; INFERENCE, ongemeten).
 
 ## Deferred from: code review of 19-12-menselijke-accept-directe-referentie (2026-07-11)
 
@@ -24,7 +24,7 @@
 
 - **Near-dup dedup RECYCLABLE-refs**: 22 van de 26 herstelde refs komen uit één GTIN (near-duplicaten). Bewuste keuze om alle 26 te herstellen (POC-staat, precisie spot-gecheckt). Overweeg dedup tot een representatieve subset als de outlier-audit (14.3) de cluster flagt of als vals-positieven toenemen.
 - **Herbruikbaar gold-set-meetscript** (top-1 + valse-match-telling voor RECYCLABLE): 19.13 mat AC3/AC4 via ad-hoc classify-probes; een gecommit, herbruikbaar meetscript + gold-set-crop-lijst ontbreekt (nuttig voor toekomstige regressiemeting).
-- **`run()`-orchestratie unittest**: de dry-run/apply/counts/REINDEX-orkestratie van `restore_recyclable_refs.run()` is live op ACC gevalideerd maar niet in een unittest (vergt db_service-mock). `_load_and_embed`/`_write_ref` zijn wél gedekt.
+- **`run()`-orchestratie unittest**: de dry-run/apply/counts/REINDEX-orkestratie van `restore_recyclable_refs.run()` is live op ACC gevalideerd maar niet in een unittest (vergt db_service-mock). `_load_and_embed`/`_write_ref` zijn wél gedekt. **Opgelost** (spec-deferred-cleanup-2 CAP-2, 2-12-2026): `tests/unit/test_restore_recyclable_refs_run_orchestration.py`.
 - **Model-identiteitscheck**: het script valideert de embedding-shape maar niet dat het huidige model dezelfde ruimte is als waarmee de actieve refs zijn gemaakt (model bleek NIET-stale in de diagnose, cosine 1,0). Overweeg een expliciete guard bij toekomstige model-wissels.
 - **`print` → `logger`** en een **dry-run crop-laadbaarheid-preflight** in `restore_recyclable_refs.py` (operationele netheid; laag).
 
