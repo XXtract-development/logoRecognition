@@ -87,7 +87,7 @@ async def test_find_similar_references_sets_probes_within_transaction():
     _patch_connection(svc, conn)
 
     out = await svc.find_similar_references(
-        np.zeros(settings.EMBEDDING_DIM, dtype=np.float32), limit=5, threshold=0.0
+        np.ones(settings.EMBEDDING_DIM, dtype=np.float32), limit=5, threshold=0.0
     )
 
     # Kern van 19.14: de probes-GUC MOET binnen een transactie gezet worden
@@ -121,7 +121,7 @@ async def test_probes_value_comes_from_config(monkeypatch):
     _patch_connection(svc, conn)
 
     await svc.find_similar_references(
-        np.zeros(settings.EMBEDDING_DIM, dtype=np.float32), limit=5, threshold=0.0
+        np.ones(settings.EMBEDDING_DIM, dtype=np.float32), limit=5, threshold=0.0
     )
 
     # De waarde wordt als bind-parameter meegegeven (injectie-veilig), niet in de

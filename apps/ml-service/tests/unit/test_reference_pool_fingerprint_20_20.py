@@ -79,7 +79,7 @@ async def _match_sql() -> str:
     svc = DatabaseService()
     _patch_connection(svc, conn)
     await svc.find_similar_references_by_codes(
-        np.zeros(settings.EMBEDDING_DIM, dtype=np.float32),
+        np.ones(settings.EMBEDDING_DIM, dtype=np.float32),
         t3777_codes=["FSC"],
         limit=1,
         threshold=0.6,

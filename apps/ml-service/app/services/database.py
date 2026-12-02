@@ -4,6 +4,7 @@ Handles PostgreSQL connection and queries for training jobs, models, and embeddi
 """
 
 import json
+import math
 from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional
 
@@ -53,6 +54,11 @@ def _validate_query_embedding(embedding) -> np.ndarray:
         raise ValueError(f"queryvector heeft vorm {vec.shape}, verwacht {expected}")
     if not np.isfinite(vec).all():
         raise ValueError("queryvector bevat niet-eindige waarden (NaN/inf)")
+    # Nul of bijna nul: pgvector sommeert a*a in float32; onder ~1e-23 per element
+    # underflowt dat naar 0 -> NaN (nul) of inf -> similarity 1.0. Echte
+    # effb0-vectoren hebben norm >> 1e-12, dus dit weigert geen geldige zoekopdracht.
+    if np.linalg.norm(vec.astype(np.float64)) < 1e-12:
+        raise ValueError("queryvector is een nulvector (cosine ongedefinieerd)")
     return vec
 
 
@@ -677,6 +683,8 @@ class DatabaseService:
             out: List[Dict[str, Any]] = []
             for row in rows:
                 sim = float(row.get("similarity", 0.0) or 0.0)
+                if not math.isfinite(sim):  # NaN mag de klem niet naar 1.0 duwen
+                    continue
                 sim = max(0.0, min(1.0, sim))  # cosine distance can exceed [0,2]
                 if sim >= threshold:
                     out.append(
@@ -740,6 +748,8 @@ class DatabaseService:
             out: List[Dict[str, Any]] = []
             for row in rows:
                 sim = float(row.get("similarity", 0.0) or 0.0)
+                if not math.isfinite(sim):  # NaN mag de klem niet naar 1.0 duwen
+                    continue
                 sim = max(0.0, min(1.0, sim))
                 if sim >= threshold:
                     out.append(
