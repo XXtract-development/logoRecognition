@@ -23,7 +23,7 @@ Success: tests groen op ongewijzigde `run()`; een bewuste mutatie (bv. REINDEX a
 
 - Alleen `apps/ml-service`; geen migraties, triggers, seeders of databasewijzigingen.
 - Tests draaien zonder echte database (`TEST_DATABASE_URL` ongezet; bewezen met de skip van de integratietest).
-- Bewust niet in CAP-1: weigeren van een nulvector (pgvector geeft dan mogelijk NaN, dat de klem naar 1,0 trekt; INFERENCE, ongemeten). Genoteerd als open punt in `deferred-work.md`.
+- ~~Bewust niet in CAP-1: weigeren van een nulvector~~ — alsnog opgelost in `_bmad-output/plan-pr64-review-findings.md` (nul/bijna-nul geweigerd, NaN-similarity = geen match).
 - Een `_write_ref`-fout in `run()` is buiten scope (geen gedefinieerd gedrag).
 - CAP-2 wijzigt `restore_recyclable_refs.py` niet (alleen testbestand).
 

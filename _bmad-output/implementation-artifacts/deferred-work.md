@@ -9,7 +9,7 @@
 - Schema-drift: de ivfflat-index `idx_reference_embeddings_embedding` staat niet in de Prisma-migraties (alleen ad-hoc op ACC + `infrastructure/docker/postgres/init.sql` op het dev-schema `logos.`). Een schone Prisma-provisioning heeft geen ivfflat-index → seqscan (correct, maar de `lists`-tuning is niet reproduceerbaar). Opvolg: index via migratie definiëren met `lists≈√N` óf bewust op seqscan leunen bij deze schaal.
 - `find_similar_logos` (`apps/ml-service/app/services/database.py:351`, tabel `logo_embeddings`) deelt exact hetzelfde `ORDER BY <=> LIMIT`-patroon zonder de probes-fix. `logo_embeddings` heeft nu géén ivfflat-index (detector niet geraakt), maar zodra die ooit wordt toegevoegd keert dezelfde onder-fetch terug — ongepatcht en ongetest.
 - Performance: `probes = lists` schakelt het sublineaire ivfflat-voordeel uit (brute-force door de index). Prima bij ~215 referenties; bij duizenden scant elke classify/harvest-call de hele index. Overweeg telemetrie/bovengrens bij groei.
-- Geen lege/verkeerd-gedimensioneerde-embedding-guard op de queryvector in `find_similar_references` (pre-existing; ook in `find_similar_logos`). **Opgelost** (spec-deferred-cleanup-2 CAP-1, 2-12-2026): alle drie de zoekfuncties (ook `find_similar_references_by_codes`) geven een `ValueError` vóór de databaseaanroep. **Open:** een nulvector wordt nog niet geweigerd (pgvector geeft mogelijk NaN; INFERENCE, ongemeten).
+- Geen lege/verkeerd-gedimensioneerde-embedding-guard op de queryvector in `find_similar_references` (pre-existing; ook in `find_similar_logos`). **Opgelost** (spec-deferred-cleanup-2 CAP-1, 2-12-2026): alle drie de zoekfuncties (ook `find_similar_references_by_codes`) geven een `ValueError` vóór de databaseaanroep. **Nulvector opgelost** (plan-pr64-review-findings, 2-12-2026): nul/bijna-nul-query wordt geweigerd (`ValueError` "nulvector") en een NaN-similarity-rij telt als geen match.
 
 ## Deferred from: code review of 19-12-menselijke-accept-directe-referentie (2026-07-11)
 
@@ -85,3 +85,11 @@
 - source_spec: `_bmad-output/plan-dependabot-vite.md`
   summary: Type-check apps/web/tsconfig.node.json in CI after fixing the TS2769 in vitest.config.ts.
   evidence: `npx tsc -p apps/web/tsconfig.node.json --noEmit --types node` reports vitest.config.ts(6,13) and (31,7); nothing type-checks vite.config.ts today.
+
+- source_plan: `_bmad-output/plan-pr64-review-findings.md`
+  summary: `restore_recyclable_refs._load_and_embed` controleert alleen vorm en eindigheid; een nul/bijna-nul embedding wordt als actieve referentie ingevoegd die nooit meer matcht.
+  evidence: Opus-review (2-12-2026), `scripts/restore_recyclable_refs.py:102`; met de NaN-skip valt zo'n ref stil weg bij elke query. Bewijs: query op ACC na een herstelrun met een nul-embedding.
+
+- source_plan: `_bmad-output/plan-pr64-review-findings.md`
+  summary: Harvest-lussen (`queue_harvest*.py`) en `classification.py:172` vangen de `ValueError` van `find_similar_references*` niet per crop; één degeneratieve crop breekt de hele run.
+  evidence: Opus-review (2-12-2026); echte `generate_embedding`-uitvoer is zelden exact nul (INFERENCE), dus laag; bevestig met een run waarin één crop een nul-embedding geeft.

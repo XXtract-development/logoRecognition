@@ -15,10 +15,20 @@ from app.core.config import settings
 
 
 class _Conn:
+    in_txn = False
+    entered = 0
+
     def transaction(self):
+        outer = self
+
         @asynccontextmanager
         async def _t():
-            yield
+            outer.in_txn = True
+            outer.entered += 1
+            try:
+                yield
+            finally:
+                outer.in_txn = False
 
         return _t()
 
@@ -61,17 +71,22 @@ def env(monkeypatch):
     )
     monkeypatch.setattr(mm, "model_manager", model, raising=False)
     monkeypatch.setattr(dbm, "db_service", db, raising=False)
-    monkeypatch.setattr(st, "storage_service", MagicMock(), raising=False)
+    storage = MagicMock()
+    monkeypatch.setattr(st, "storage_service", storage, raising=False)
 
-    h = MagicMock(model=model, db=db, rows=[], embeds={}, write={})
+    h = MagicMock(model=model, db=db, conn=conn, rows=[], embeds={}, write={})
 
     async def dead(_conn):
         return h.rows
 
     async def load(_m, _s, row):
+        assert not conn.in_txn, "transactie per ref, niet om de hele lus"
+        assert _m is model, "model_manager moet doorgegeven worden"
+        assert _s is storage, "storage_service moet doorgegeven worden"
         return h.embeds.get(row["id"], np.ones(settings.EMBEDDING_DIM, np.float32))
 
     async def write(_c, ref_id, _emb):
+        assert conn.in_txn, "_write_ref moet binnen conn.transaction() draaien"
         return h.write.get(ref_id, "restored")
 
     h.load = AsyncMock(side_effect=load)
@@ -147,3 +162,11 @@ async def test_loads_models_when_not_loaded(env):
 async def test_does_not_reload_models_when_loaded(env):
     await mod.run(False)
     env.model.load_models.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_each_write_runs_in_its_own_transaction(env):
+    env.rows = _rows(3)
+    assert await mod.run(True) == 0
+    assert env.writer.await_count == 3  # nep-write asserteert in_txn per aanroep
+    assert env.conn.entered == 3
