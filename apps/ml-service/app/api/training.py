@@ -20,12 +20,12 @@ router = APIRouter()
 class TrainingConfig(BaseModel):
     """Training configuration."""
 
-    batch_size: int = Field(16, ge=1, le=128)
-    epochs: int = Field(100, ge=1, le=1000)
-    learning_rate: float = Field(0.001, gt=0, lt=1)
-    augmentation_factor: int = Field(50, ge=1, le=100)
-    validation_split: float = Field(0.2, ge=0.1, le=0.5)
-    early_stopping_patience: int = Field(10, ge=1, le=50)
+    batch_size: int = Field(default=16, ge=1, le=128)
+    epochs: int = Field(default=100, ge=1, le=1000)
+    learning_rate: float = Field(default=0.001, gt=0, lt=1)
+    augmentation_factor: int = Field(default=50, ge=1, le=100)
+    validation_split: float = Field(default=0.2, ge=0.1, le=0.5)
+    early_stopping_patience: int = Field(default=10, ge=1, le=50)
 
 
 class TrainingRequest(BaseModel):

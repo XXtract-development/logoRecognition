@@ -82,7 +82,7 @@ def _min_ratio(min_ratio: Optional[float]) -> float:
 
 
 def _components(mask: np.ndarray, min_area: float) -> List[Dict[str, Any]]:
-    n, _lab, stats, cent = cv2.connectedComponentsWithStats(mask, 8)
+    n, _lab, stats, cent = cv2.connectedComponentsWithStats(mask, connectivity=8)
     out: List[Dict[str, Any]] = []
     for i in range(1, n):
         x, y, w, h, a = stats[i]
@@ -104,13 +104,13 @@ def _components(mask: np.ndarray, min_area: float) -> List[Dict[str, Any]]:
 def _mask(hsv: np.ndarray, ranges, s_min: int, v_min: int, close: bool) -> np.ndarray:
     m = np.zeros(hsv.shape[:2], np.uint8)
     for h_lo, h_hi in ranges:
-        m |= cv2.inRange(
+        m |= cv2.inRange(  # type: ignore[arg-type]  # cv2 stub returns generic ndarray
             hsv,
             np.array([h_lo, s_min, v_min], np.uint8),
             np.array([h_hi, 255, 255], np.uint8),
         )
     if close:
-        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))  # type: ignore[assignment]  # cv2 stub returns generic ndarray
     return m
 
 
@@ -273,7 +273,7 @@ def _read_oriented(img_bgr: np.ndarray, full_page: bool, min_ratio: float):
     segs = best[1]
     heights = {k: v["h"] for k, v in segs.items()}
     med = float(np.median(sorted(heights.values())))
-    letter = max(heights, key=heights.get)
+    letter = max(heights, key=lambda k: heights[k])
     ratio = heights[letter] / max(1.0, med)
     rest = sorted(v for k, v in heights.items() if k != letter)
     if ratio < min_ratio:

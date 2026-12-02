@@ -45,7 +45,7 @@ Configuration (env vars):
 """
 
 import os
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, cast
 
 import numpy as np
 
@@ -422,7 +422,7 @@ async def classify_crop(
                         raise RuntimeError("Invalid trained Nutri-Score model score")
                     if (
                         a2_letter == ns_letter
-                        and actual_score >= ns_threshold
+                        and actual_score >= cast(float, ns_threshold)
                         and actual_score >= min_conf()
                     ):
                         return {
@@ -462,7 +462,9 @@ async def classify_crop(
 
     # --- Primary: embedding route -------------------------------------------
     embedding_threshold = (
-        confidence_threshold if explicit else CLASSIFY_THRESHOLD_EMBEDDING
+        confidence_threshold
+        if confidence_threshold is not None
+        else CLASSIFY_THRESHOLD_EMBEDDING
     )
     try:
         embedding_result = (
@@ -576,7 +578,9 @@ async def classify_crop(
 
     # --- Secondary: classifier route (only when an active model exists) ------
     classifier_threshold = (
-        confidence_threshold if explicit else CLASSIFY_THRESHOLD_CLASSIFIER
+        confidence_threshold
+        if confidence_threshold is not None
+        else CLASSIFY_THRESHOLD_CLASSIFIER
     )
     try:
         classifier_result = (

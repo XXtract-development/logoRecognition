@@ -60,6 +60,7 @@ import os
 import re
 import time
 from collections import defaultdict
+from typing import Any, cast
 
 import cv2
 import numpy as np
@@ -261,7 +262,7 @@ async def run_batch() -> dict:
 
     inserted = 0
     if not DRY_RUN:
-        async with db_service.pool.acquire() as conn:
+        async with cast(Any, db_service.pool).acquire() as conn:
             for provisional, items in queue.items():
                 for r in items:
                     ok, buf = cv2.imencode(".png", r["crop"])

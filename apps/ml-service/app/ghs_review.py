@@ -27,7 +27,8 @@ BYTE_LIMIT = 4 * 1024 * 1024
 PIXEL_LIMIT = 24_000_000
 DEADLINE_SECONDS = 90
 _active_requests = 0  # Admission is atomic between awaits in a worker's event loop.
-_validation_jobs = set()  # Shielded until underlying decode threads actually finish.
+# Shielded until underlying decode threads actually finish.
+_validation_jobs: set[asyncio.Task] = set()
 
 
 class ReviewError(Exception):

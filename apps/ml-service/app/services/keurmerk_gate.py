@@ -27,7 +27,7 @@ Configuration (env):
 
 import json
 import os
-from typing import Optional
+from typing import Literal, Optional, Tuple, Union
 
 import numpy as np
 
@@ -39,10 +39,10 @@ GATE_KEY: str = os.environ.get("KEURMERK_GATE_KEY", "keurmerk-gate/gate-v2.json"
 
 # Cached weights: (coef ndarray, intercept float, l2_normalize bool) or False if a
 # load was attempted and failed (so we do not retry on every crop).
-_GATE: Optional[object] = None
+_GATE: Union[Tuple[np.ndarray, float, bool], Literal[False], None] = None
 
 
-def _load_gate() -> Optional[object]:
+def _load_gate() -> Optional[Tuple[np.ndarray, float, bool]]:
     global _GATE
     if _GATE is not None:
         return _GATE if _GATE is not False else None
@@ -81,7 +81,7 @@ def keurmerk_probability(embedding: np.ndarray) -> Optional[float]:
     gate = _load_gate()
     if gate is None:
         return None
-    coef, intercept, l2 = gate  # type: ignore[misc]
+    coef, intercept, l2 = gate
     e = np.asarray(embedding, dtype=np.float32).ravel()
     if e.shape[0] != coef.shape[0]:
         return None  # dimension mismatch → fail-open

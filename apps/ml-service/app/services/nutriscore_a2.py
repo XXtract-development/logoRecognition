@@ -35,7 +35,7 @@ import io
 import json
 import os
 import threading
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple, cast
 
 import numpy as np
 
@@ -46,7 +46,7 @@ _MODEL_KEY_DEFAULT = "models/nutriscore-a2/v1/a2_mobilenetv3s.pt"
 _META_KEY_DEFAULT = "models/nutriscore-a2/v1/a2_meta.json"
 
 _lock = threading.Lock()
-_model = None
+_model: Any = None
 _classes: Optional[list] = None
 # review M3: mislukte loads kort cachen — anders doet élke poort-passer in een
 # omgeving zonder artefact opnieuw een MinIO-roundtrip + warning.
@@ -151,11 +151,12 @@ def predict_letter(
     with torch.no_grad():
         prob = torch.softmax(_model(tensor), 1)[0].numpy()
     idx = int(prob.argmax())
-    pred, conf = _classes[idx], float(prob[idx])
+    classes = cast(list, _classes)
+    pred, conf = classes[idx], float(prob[idx])
     info = {
         "pred": pred,
         "conf": round(conf, 3),
-        "probs": {c: round(float(p), 3) for c, p in zip(_classes, prob)},
+        "probs": {c: round(float(p), 3) for c, p in zip(classes, prob)},
     }
     if pred not in {"A", "B", "C", "D", "E"}:
         return None, conf, info

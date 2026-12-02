@@ -81,6 +81,7 @@ import re
 import sys
 import time
 from collections import defaultdict
+from typing import Any, Optional, cast
 
 import cv2
 import numpy as np
@@ -357,7 +358,7 @@ def cgroup_memory() -> tuple:
     return use, lim
 
 
-def memory_pressure(fraction: float = None) -> bool:
+def memory_pressure(fraction: Optional[float] = None) -> bool:
     """True zodra het cgroup-gebruik boven de drempel komt (AC4)."""
     frac = MEM_STOP_FRACTION if fraction is None else fraction
     if frac <= 0:
@@ -1183,7 +1184,7 @@ async def run_batch() -> dict:
             # AC3: alleen de BESTE regio per paar; de declaratie garandeert de CODE,
             # niet de locatie — geen enkele regio >= floor betekent: overslaan.
             best = None  # (similarity, crop, bbox, embedding)
-            for b in boxes:
+            for b in cast(Any, boxes):
                 c = _crop_bgr(img, b)
                 if c is None:
                     continue
