@@ -28,7 +28,7 @@ import re
 import tempfile
 import time
 from contextvars import ContextVar
-from typing import Any, Dict, List, Literal, Optional, Tuple
+from typing import Any, Dict, List, Literal, Optional, Set, Tuple, cast
 
 import numpy as np
 from fastapi import APIRouter, HTTPException, Request
@@ -43,8 +43,10 @@ router = APIRouter()
 
 
 # Opt-in strict callers retain admission until their actual processing task ends.
-_STRICT_TASKS = set()
-_STRICT_CONTROL = ContextVar("strict_artwork_runtime", default=None)
+_STRICT_TASKS: Set[asyncio.Task] = set()
+_STRICT_CONTROL: ContextVar[Optional["StrictRuntimeControl"]] = ContextVar(
+    "strict_artwork_runtime", default=None
+)
 
 
 class StrictRuntimeControl:
@@ -221,7 +223,7 @@ async def _classification_runtime_ready():
         or model_manager.embedding_model.__class__.__name__ == "MockEmbeddingModel"
     ):
         raise RuntimeError("Embedding model is not ready")
-    control = _STRICT_CONTROL.get()
+    control = cast(StrictRuntimeControl, _STRICT_CONTROL.get())
 
     async def query_ready():
         async with db_service.get_connection() as conn:
@@ -287,7 +289,8 @@ async def _load_reference_templates(strict_runtime=False) -> List[Dict[str, Any]
     control = _STRICT_CONTROL.get()
     refs = (
         await asyncio.wait_for(
-            db_service.get_active_reference_logos(), control.remaining()
+            db_service.get_active_reference_logos(),
+            cast(StrictRuntimeControl, control).remaining(),
         )
         if strict_runtime
         else await db_service.get_active_reference_logos()
@@ -755,7 +758,7 @@ def _decode_image(b64: str, with_alpha: bool = False) -> np.ndarray:
 @router.post("/artwork/localize", response_model=LocalizeResponse)
 @strict_runtime_endpoint
 async def localize_artwork(
-    request: LocalizeRequest, http_request: Request = None
+    request: LocalizeRequest, http_request: Request = None  # type: ignore[assignment]
 ) -> LocalizeResponse:
     """
     Localize certification marks on an artwork image (Story 8.3 + 8.3R).
@@ -849,7 +852,7 @@ async def localize_artwork(
                 visual_proposals,
             )
 
-            control = _STRICT_CONTROL.get()
+            control = cast(StrictRuntimeControl, _STRICT_CONTROL.get())
             # One reserve for the rest of the scan (classification): the visual
             # phase stops at remaining - reserve; refinement runs while
             # remaining >= reserve.
@@ -860,7 +863,7 @@ async def localize_artwork(
             raw = len(proposed)
             proposed = proposed[:MAX_REGIONS]
             dropped = raw - len(proposed)
-            refined = []
+            refined: List[Dict[str, Any]] = []
             unrefined = 0
             if proposed:
                 from app.services.artwork_template_refinement import refine_proposals
@@ -878,7 +881,7 @@ async def localize_artwork(
                         refine_proposals, img, proposal["bbox"], templates
                     )
                     refined.extend({"bbox": box} for box in spatial_boxes)
-            boxes = {}
+            boxes: Dict[Tuple[Any, ...], Any] = {}
             for detection in ghs_detections + proposed + refined:
                 box = detection["bbox"]
                 key = tuple(box[k] for k in ("x", "y", "width", "height"))
@@ -913,7 +916,7 @@ async def localize_artwork(
 
     # Templates: caller-supplied (decode b64) OR loaded ML-side from the active
     # reference library with a TTL cache when omitted (Story 8-3O, decision 2).
-    templates: List[Dict[str, Any]] = []
+    templates = []
     if request.templates is not None:
         for tmpl in request.templates:
             try:
@@ -1156,7 +1159,7 @@ def _is_blank_crop(crop: Any) -> bool:
 @router.post("/artwork/classify", response_model=ClassifyResponse)
 @strict_runtime_endpoint
 async def classify_artwork(
-    request: ClassifyRequest, http_request: Request = None
+    request: ClassifyRequest, http_request: Request = None  # type: ignore[assignment]
 ) -> ClassifyResponse:
     """
     Classify each localised region of an artwork to a T3777 keurmerk (FR47).
@@ -1256,7 +1259,7 @@ async def classify_artwork(
             blank = False
         if blank:
             blank_crops += 1
-            outcome = {
+            outcome: Dict[str, Any] = {
                 "t3777_code": CLASSIFY_UNKNOWN_CODE,
                 "confidence": 0.0,
                 "method": "embedding",
@@ -1272,7 +1275,9 @@ async def classify_artwork(
                             confidence_threshold=request.confidence_threshold,
                             strict_runtime=True,
                         ),
-                        timeout=_STRICT_CONTROL.get().remaining(),
+                        timeout=cast(
+                            StrictRuntimeControl, _STRICT_CONTROL.get()
+                        ).remaining(),
                     )
                 else:
                     outcome = await classify_crop(
@@ -1314,7 +1319,9 @@ async def classify_artwork(
 
                 ok, buf = _cv2.imencode(".png", crop_to_save)
                 if ok:
-                    key = _crop_object_key(request.gtin, source_label, region["bbox"])
+                    key = _crop_object_key(
+                        cast(str, request.gtin), source_label, region["bbox"]
+                    )
                     storage_service.put_training_image(
                         key, buf.tobytes(), content_type="image/png"
                     )
@@ -1465,7 +1472,7 @@ class K4aaScanRequest(BaseModel):
 @router.post("/artwork/scan-k4aa")
 @strict_runtime_endpoint
 async def scan_k4aa(
-    request: K4aaScanRequest, http_request: Request = None
+    request: K4aaScanRequest, http_request: Request = None  # type: ignore[assignment]
 ) -> Dict[str, Any]:
     """Gemini 3.8 Flash (zero-retention providers only) + SigLIP 2 top-3 gate.
 
@@ -1485,7 +1492,9 @@ async def scan_k4aa(
         )
 
     try:
-        return await k4aa.scan(data, _STRICT_CONTROL.get().remaining)
+        return await k4aa.scan(
+            data, cast(StrictRuntimeControl, _STRICT_CONTROL.get()).remaining
+        )
     except k4aa.K4aaError as exc:
         if exc.klasse == "image_invalid":
             raise HTTPException(status_code=422, detail="Invalid image") from None
@@ -1503,12 +1512,12 @@ async def scan_k4aa(
 
 
 class K4aaSyncRequest(BaseModel):
-    limit: int = Field(1000, ge=1, le=1000)
+    limit: int = Field(default=1000, ge=1, le=1000)
 
 
 @router.post("/artwork/k4aa/reference-embeddings/sync")
 async def sync_k4aa_reference_embeddings(
-    request: K4aaSyncRequest = None,
+    request: K4aaSyncRequest = None,  # type: ignore[assignment]
 ) -> Dict[str, Any]:
     """Add missing or moved SigLIP 2 reference embeddings; never deletes.
 
