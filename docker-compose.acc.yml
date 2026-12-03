@@ -38,8 +38,7 @@ services:
           memory: 64M
 
   minio:
-    image: localhost/logo-recognition/minio:RELEASE.2025-09-07T16-13-09Z
-    pull_policy: never
+    image: ghcr.io/xxtract-development/logo-recognition-minio@sha256:a16cad481969d7ddb6fcd2f1c58284af3d1266190b9bedc3ef0801aeb05a93a9
     command: server /data --console-address ":9001"
     network_mode: host
     environment:
