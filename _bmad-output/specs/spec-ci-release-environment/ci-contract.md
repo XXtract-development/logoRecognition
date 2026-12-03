@@ -10,4 +10,4 @@ Alleen docker-compose.acc.yml MinIOimagepin en pull_policy:never wijzigen. Comma
 
 VERIFIED parentreadonly: applicationParserparsingversion5 behoudt alle servicekeys bij merge(container_name,restart,labels); latere mutaties geenpull_policy, deployup geen--pull/customcommand/buildserver. Dit is geïnstalleerdebron/configbewijs, geen claim dat toekomstige livegeneratedcompose al is uitgevoerd. Parentverifieert echte uitrolpasna merge.
 
-> Update 2026-12-03: the pinned digest disappeared from the ACC host and from the registries. ACC now uses the local tag `localhost/logo-recognition/minio:RELEASE.2025-09-07T16-13-09Z` (same image ID `sha256:69b2ec208575`), see `_bmad-output/plan-321-acc-minio-local-image.md`.
+> Update 2026-12-03: ACC pulls the same image (image ID `sha256:69b2ec208575`) from the private package `ghcr.io/xxtract-development/logo-recognition-minio`, pinned by manifest digest `sha256:a16cad481969d7ddb6fcd2f1c58284af3d1266190b9bedc3ef0801aeb05a93a9`. `pull_policy: never` is gone: a host without the image downloads it with its registry login (read access to the package needed). This replaces the pin and the cold-host rule above, and CAP-3 in SPEC.md.

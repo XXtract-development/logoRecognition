@@ -115,14 +115,16 @@ class ReleaseEnvironmentTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn('mb ', calls)
 
-    def test_acc_storage_reuses_only_verified_cached_image(self):
+    def test_acc_storage_pulls_private_registry_image_by_digest(self):
         compose = (ROOT / 'docker-compose.acc.yml').read_text()
         service = re.search(r'^  minio:\n(.*?)(?=^  \S|\Z)', compose, re.M | re.S).group(1)
-        self.assertIn('localhost/logo-recognition/minio:RELEASE.2025-09-07T16-13-09Z', service)
-        self.assertIn('pull_policy: never', service)
+        image = re.search(r'^    image: (\S+)$', service, re.M).group(1)
+        self.assertEqual(image, 'ghcr.io/xxtract-development/logo-recognition-minio@sha256:'
+                         'a16cad481969d7ddb6fcd2f1c58284af3d1266190b9bedc3ef0801aeb05a93a9')
+        self.assertNotIn('pull_policy', service)
         baseline = (ROOT / '.github/tests/fixtures/acc-minio-service.yml').read_text()
         expected = baseline.replace('    image: minio/minio:latest\n', '')
-        actual = service.replace('    image: localhost/logo-recognition/minio:RELEASE.2025-09-07T16-13-09Z\n', '').replace('    pull_policy: never\n', '')
+        actual = service.replace(f'    image: {image}\n', '')
         self.assertEqual(actual.rstrip('\n'), expected.rstrip('\n'), 'All other MinIO service fields must remain identical')
 
     def test_pytest_failure_reaches_job_exit(self):
