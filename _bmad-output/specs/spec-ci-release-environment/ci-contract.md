@@ -9,3 +9,5 @@ VERIFIED (parent read-only evidence): Coolifydockercomposepad stopt bestaande co
 Alleen docker-compose.acc.yml MinIOimagepin en pull_policy:never wijzigen. Command/env/volume/datapad onveranderd; geen runtimeupgrade/download/start/stop door repairagent. Parent houdt remoteownership en bevestigt vóór merge installedCoolifyparser preservation proof/cachedigest. Coldhost zonder digest faalt veilig en vereist aparte explicieteprovisioning. Dit bestand absorbeert benodigde releasefacts zonder dependency op rootuntrackedreports.
 
 VERIFIED parentreadonly: applicationParserparsingversion5 behoudt alle servicekeys bij merge(container_name,restart,labels); latere mutaties geenpull_policy, deployup geen--pull/customcommand/buildserver. Dit is geïnstalleerdebron/configbewijs, geen claim dat toekomstige livegeneratedcompose al is uitgevoerd. Parentverifieert echte uitrolpasna merge.
+
+> Update 2026-12-03: the pinned digest disappeared from the ACC host and from the registries. ACC now uses the local tag `localhost/logo-recognition/minio:RELEASE.2025-09-07T16-13-09Z` (same image ID `sha256:69b2ec208575`), see `_bmad-output/plan-321-acc-minio-local-image.md`.

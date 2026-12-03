@@ -118,11 +118,11 @@ class ReleaseEnvironmentTests(unittest.TestCase):
     def test_acc_storage_reuses_only_verified_cached_image(self):
         compose = (ROOT / 'docker-compose.acc.yml').read_text()
         service = re.search(r'^  minio:\n(.*?)(?=^  \S|\Z)', compose, re.M | re.S).group(1)
-        self.assertIn('minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e', service)
+        self.assertIn('localhost/logo-recognition/minio:RELEASE.2025-09-07T16-13-09Z', service)
         self.assertIn('pull_policy: never', service)
         baseline = (ROOT / '.github/tests/fixtures/acc-minio-service.yml').read_text()
         expected = baseline.replace('    image: minio/minio:latest\n', '')
-        actual = service.replace('    image: minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e\n', '').replace('    pull_policy: never\n', '')
+        actual = service.replace('    image: localhost/logo-recognition/minio:RELEASE.2025-09-07T16-13-09Z\n', '').replace('    pull_policy: never\n', '')
         self.assertEqual(actual.rstrip('\n'), expected.rstrip('\n'), 'All other MinIO service fields must remain identical')
 
     def test_pytest_failure_reaches_job_exit(self):
