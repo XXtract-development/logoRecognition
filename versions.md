@@ -2,6 +2,9 @@
 
 ## 5 december 2026
 
+**Live verbinding verbeterd**
+- De live verbinding met de server gebruikt weer de snelste weg; voor gebruikers verandert er verder niets.
+
 **Onderliggende software bijgewerkt**
 - De onderdelen waarop de applicatie draait zijn bijgewerkt naar nieuwere versies; voor gebruikers verandert er niets.
 
