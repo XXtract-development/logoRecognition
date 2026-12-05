@@ -7,7 +7,7 @@
  * figures per 9.4 AC6).
  *
  * Only the boundaries are mocked: mlClient (ML REST), prisma (DB), and
- * socketIOManager (Socket.IO). The processor logic itself runs for real.
+ * socketIOManager (live-update hook). The processor logic itself runs for real.
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -32,7 +32,7 @@ vi.mock('../../services/ml-client', () => ({
   },
 }));
 
-// --- Mock the Socket.IO boundary ---------------------------------------------
+// --- Mock the live-update hook boundary ---------------------------------------------
 const broadcastAll = vi.fn();
 vi.mock('../../services/socket-io-manager', () => ({
   socketIOManager: { broadcastAll: (...a: unknown[]) => broadcastAll(...a) },

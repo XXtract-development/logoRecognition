@@ -474,7 +474,7 @@ vi.mock('../services/ml-client', () => ({
   },
 }));
 
-// Mock Socket.IO manager (Epic 9 — broadcastAll used by trigger.ts, quality-gate.ts)
+// Mock socket-io-manager (no-op send methods; Epic 9 — broadcastAll used by trigger.ts, quality-gate.ts)
 vi.mock('../services/socket-io-manager', () => {
   const mockManager = {
     broadcastAll: vi.fn(),
@@ -482,11 +482,6 @@ vi.mock('../services/socket-io-manager', () => {
     sendTrainingUpdate: vi.fn(),
     notifyFeedbackReceived: vi.fn(),
     notifyRetrainingTriggered: vi.fn(),
-    notifyTrainingCompleted: vi.fn(),
-    notifyTrainingFailed: vi.fn(),
-    sendRecognitionUpdate: vi.fn(),
-    isInitialized: vi.fn(() => true),
-    getClientCount: vi.fn(() => 0),
   };
   return {
     socketIOManager: mockManager,

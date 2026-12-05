@@ -11,7 +11,6 @@ import WebSocket from 'ws';
 
 // The global test setup mocks these; here the real wiring is the subject.
 vi.unmock('../../services/websocket-manager');
-vi.unmock('../../services/socket-io-manager');
 vi.unmock('../../middleware/auth');
 
 // Only the user store and token check are faked; routes, cookies and serialisation are real.
@@ -468,6 +467,17 @@ function converse(url: string, frames: string[], count: number): Promise<string[
   });
 }
 
+const upgradeError = (target: string) =>
+  new Promise<string>((resolve) => {
+    const socket = new WebSocket(`ws://127.0.0.1:${port}${target}`);
+    socket.on('error', (error) => resolve(error.message));
+    socket.on('close', () => resolve('closed'));
+    socket.on('open', () => {
+      socket.terminate();
+      resolve('open');
+    });
+  });
+
 describe('WebSocket /api/v1/ws', () => {
   it('answers subscribe, unknown and unreadable messages', async () => {
     const received = await converse(
@@ -501,28 +511,22 @@ describe('WebSocket /api/v1/ws', () => {
     const [, pong] = await converse('/api/v1/ws', [JSON.stringify({ type: 'ping' })], 2);
     expect(JSON.parse(pong)).toMatchObject({ type: 'system', event: 'pong' });
   });
+
+  it('answers a websocket upgrade on an unknown path with Fastify', async () => {
+    expect(await upgradeError('/not-a-socket')).toBe('Unexpected server response: 200');
+  });
 });
 
 describe('removed live updates path', () => {
-  const upgradeError = (target: string) =>
-    new Promise<string>((resolve) => {
-      const socket = new WebSocket(`ws://127.0.0.1:${port}${target}`);
-      socket.on('error', (error) => resolve(error.message));
-      socket.on('open', () => {
-        socket.terminate();
-        resolve('open');
-      });
-    });
-
-  it('gives no polling session', async () => {
+  it('gives no polling session, and answers it like an unknown path', async () => {
     const reply = await request('GET', '/socket.io/?EIO=4&transport=polling');
     expect(reply.body.startsWith('0{')).toBe(false);
     expect(reply.body).not.toContain('"sid"');
+    expect(reply.status).toBe((await request('GET', '/not-a-socket')).status);
   });
 
   it('treats a websocket upgrade there like any unknown path and keeps serving', async () => {
     const unknown = await upgradeError('/not-a-socket');
-    expect(unknown).toBe('Unexpected server response: 200');
     expect(await upgradeError('/socket.io/?EIO=4&transport=websocket')).toBe(unknown);
     expect((await request('GET', '/api')).status).toBe(200);
   });

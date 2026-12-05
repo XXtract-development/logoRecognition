@@ -67,7 +67,6 @@ async function retryPipelineJob(jobId: string): Promise<void> {
 // ============================================
 
 const PipelineJobsPanel = memo<PipelineJobsPanelProps>(({ jobIds = [] }) => {
-
   // Fetch job statuses
   const { data: jobs = [], isLoading } = useQuery<PipelineJob[]>({
     queryKey: ['pipeline-jobs', jobIds],

@@ -129,7 +129,6 @@ export async function trainingRoutes(fastify: FastifyInstance) {
           jobId: job.job_id,
         });
 
-        // Live update hook
         socketIOManager.notifyTrainingStarted(job.job_id, batch_id, config);
 
         return reply.status(202).send(job);
@@ -401,7 +400,6 @@ export async function trainingRoutes(fastify: FastifyInstance) {
       try {
         await mlClient.cancelTraining(jobId);
 
-        // Live update hook
         socketIOManager.sendTrainingUpdate({
           jobId,
           status: 'cancelled',

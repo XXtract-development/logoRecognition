@@ -530,7 +530,7 @@ model ArtworkImport {
 // ============================================
 
 /// Persistent retraining trigger notification (Epic 9, Story 9.2)
-/// Ensures offline data managers never miss a trigger (Socket.IO is volatile).
+/// Ensures offline data managers never miss a trigger; the persisted row is the lasting record.
 /// Also serves as the dedup source of truth alongside Redis.
 model RetrainingNotification {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid

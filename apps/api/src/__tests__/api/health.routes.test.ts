@@ -16,15 +16,6 @@ if (!mockedMlClient.healthCheck) {
   (mockedMlClient as any).healthCheck = vi.fn();
 }
 
-// Mock socket-io-manager
-vi.mock('../../services/socket-io-manager', () => ({
-  socketIOManager: {
-    isInitialized: vi.fn(() => true),
-    getClientCount: vi.fn(() => 3),
-    notifyTrainingStarted: vi.fn(),
-    sendTrainingUpdate: vi.fn(),
-  },
-}));
 
 describe('Health Routes', () => {
   let app: FastifyInstance;
@@ -166,7 +157,6 @@ describe('Health Routes', () => {
       expect(body.services['ml-service'].status).toBe('up');
       expect(body.services['ml-service'].latency_ms).toBeDefined();
       expect(body.services['ml-service'].details.models_loaded).toBe(2);
-      expect(body.services).not.toHaveProperty('socket-io');
     });
 
     it('should return unhealthy when ML service is down', async () => {

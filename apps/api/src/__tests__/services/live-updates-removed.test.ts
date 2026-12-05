@@ -19,6 +19,7 @@ describe('send methods', () => {
     expect(socketIOManager.notifyFeedbackReceived('l', true)).toBeUndefined();
     expect(socketIOManager.notifyRetrainingTriggered('b', 'reason')).toBeUndefined();
     expect(socketIOManager.broadcastAll('event', { a: 1 })).toBeUndefined();
+    expect(vi.isMockFunction(socketIOManager.broadcastAll)).toBe(false);
   });
 
   it('have no server to start', async () => {

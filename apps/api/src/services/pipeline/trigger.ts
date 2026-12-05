@@ -2,7 +2,7 @@
  * Retraining Trigger Service (Epic 9, Story 9.2)
  *
  * Evaluates retraining conditions with configurable thresholds (AC1).
- * Sends concrete live-update notifications with reason text (AC2).
+ * Stores concrete reason text with each notification (AC2); no live update is sent.
  * Persists notifications to RetrainingNotification table so offline managers
  * do not miss triggers (AC3).
  * Redis-based dedup prevents duplicate notifications within the dedup window (AC4).
@@ -132,9 +132,9 @@ export async function evaluateRetrainingTrigger(
 }
 
 /**
- * Persist a trigger notification and emit a live-update event.
+ * Persist a trigger notification. The emit that follows is a no-op.
  *
- * AC2: concrete reason text sent in the event payload.
+ * AC2: concrete reason text stored with the persisted notification.
  * AC3: persisted to RetrainingNotification before emit.
  * AC4: Redis-based dedup — second call within the window is a no-op.
  */
@@ -197,7 +197,7 @@ export async function notifyRetrainingRecommended(
     return;
   }
 
-  // Emit live-update event (AC2: concrete reason text)
+  // Emit hook (no-op): the persisted row is the notification (AC2: concrete reason text)
   ctx.emit('retraining_recommended', {
     triggerId,
     reasons: trigger.reasons,
