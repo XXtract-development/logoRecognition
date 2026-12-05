@@ -1,7 +1,9 @@
 """Public repository: comments and test titles name no database or environment host."""
 import ast
+import hashlib
 import io
 import ipaddress
+import json
 import re
 import subprocess
 import tokenize
@@ -107,10 +109,13 @@ EXCEPTIONS = {
     "docker-compose.prod.yml": "mount path is a value Compose needs",
     ".github/tests/fixtures/acc-minio-service.yml": "mirrors the ACC compose service",
     "scripts/deployment/production/": "production tooling checks exact production values",
-    "apps/ml-service/app/assets/ghs/specialist/model.json": "released artifact: its checksum is the model's identity",
-    "apps/ml-service/app/assets/ghs/specialist/manifest.json": "released artifact metadata: its checksum is recorded in evaluation and release evidence",
 }
 SKIPPED = {"pnpm-lock.yaml"}
+# A home directory under apps/ names a person, apart from the usual container and shared folders.
+PERSONAL_HOME = re.compile(r"(?<![\w.-])/(?:Users|home)/(?!(?:node|runner|Shared)(?![\w.-]))[A-Za-z][\w.-]*")
+# One row of the old file list: a converted artwork folder followed by a dated file name.
+LIST_ROW = re.compile(r'"[0-9a-f]{40,}_converted","[0-9]{14}-')
+SPECIALIST = ROOT / "apps/ml-service/app/assets/ghs/specialist"
 
 
 def public_addresses(text):
@@ -172,6 +177,51 @@ class InternalNames(unittest.TestCase):
         found = sorted({f"{name}: {kind}: {match}" for name, text in tracked_files()
                         for kind, match in internal_names(text)})
         self.assertEqual(found, [], f"{len(found)} hits")
+
+
+class PersonalPaths(unittest.TestCase):
+    def test_personal_home_is_seen_and_container_folders_pass(self):
+        for text in ("/Users/" + "somebody/code/x", '"/home/' + 'somebody/x"'):
+            with self.subTest(text):
+                self.assertTrue(PERSONAL_HOME.search(text))
+        for text in ("/home/node/app", "/home/runner/work", "/Users/Shared/x", "/api/users/me", "src/home/page"):
+            with self.subTest(text):
+                self.assertIsNone(PERSONAL_HOME.search(text))
+
+    def test_ac1_no_file_under_apps_names_a_personal_home(self):
+        found = [name for name, text in tracked_files()
+                 if name.startswith("apps/") and PERSONAL_HOME.search(text)]
+        self.assertEqual(found, [])
+
+
+class SpecialistArtifact(unittest.TestCase):
+    def test_ac1_host_is_neutral(self):
+        for name in ("model.json", "manifest.json"):
+            with self.subTest(name):
+                text = (SPECIALIST / name).read_text()
+                self.assertEqual(internal_names(text), [])
+                self.assertIn("media.unset.invalid", text)
+
+    def test_ac2_manifest_checksum_matches_model(self):
+        manifest = json.loads((SPECIALIST / "manifest.json").read_text())
+        self.assertEqual(manifest["sha256"], hashlib.sha256((SPECIALIST / "model.json").read_bytes()).hexdigest())
+
+    def test_ac4_model_notes_name_the_shipped_checksum(self):
+        manifest = json.loads((SPECIALIST / "manifest.json").read_text())
+        notes = (ROOT / "apps/ml-service/scripts/ghs-specialist.md").read_text()
+        self.assertIn(manifest["sha256"], notes)
+        self.assertIn(manifest["version"], notes)
+
+
+class OldFileList(unittest.TestCase):
+    def test_ac3_no_tracked_file_holds_the_list(self):
+        found = [name for name, text in tracked_files() if LIST_ROW.search(text)]
+        self.assertEqual(found, [])
+
+    def test_ac3_overviews_no_longer_name_it(self):
+        for name in ("scripts/README.md", "docs/RESTRUCTURE_MIGRATION.md"):
+            with self.subTest(name):
+                self.assertNotIn("`list.txt`", (ROOT / name).read_text())
 
 
 class NeutralDefaults(unittest.TestCase):
