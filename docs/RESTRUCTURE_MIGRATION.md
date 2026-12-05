@@ -144,7 +144,6 @@ Verplaatste bestanden:
 Gearchiveerde bestanden:
 - ✅ `complete_sprint2.py` - Sprint 2 (deprecated)
 - ✅ `coverage.xml` - Oude coverage data (253KB)
-- ✅ `list.txt` - Oude bestandslijst (1.3MB)
 - ✅ `test-zoom-fix.html` - Oude zoom fix
 - ✅ `test.txt` - Test bestand
 - ✅ `testfile.txt` - Test bestand
