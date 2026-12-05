@@ -1,5 +1,10 @@
 # Versiegeschiedenis
 
+## 5 december 2026
+
+**Onderliggende software bijgewerkt**
+- De onderdelen waarop de applicatie draait zijn bijgewerkt naar nieuwere versies; voor gebruikers verandert er niets.
+
 ## 1 december 2026
 
 **Beveiliging: onderdelen bijgewerkt**

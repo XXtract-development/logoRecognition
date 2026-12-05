@@ -398,7 +398,7 @@ describe('12.26 — enqueueVerifyDeclared jobId', () => {
     const bullmq = await import('bullmq');
     const queueSpy = vi
       .spyOn(bullmq, 'Queue')
-      .mockImplementation(() => ({ add: addSpy, close: closeSpy }) as never);
+      .mockImplementation(function () { return ({ add: addSpy, close: closeSpy }) as never; });
     const redis = await import('../../services/pipeline/queue');
     vi.spyOn(redis, 'getRedisConnection').mockReturnValue({} as never);
     // writeRunState gebruikt de redis-verbinding; stub de set-call

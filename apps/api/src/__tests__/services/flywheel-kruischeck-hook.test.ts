@@ -65,10 +65,12 @@ describe('Story 13.2 — nominateFromKruischeck', () => {
   it('enqueue-t op het request-pad i.p.v. inline te nomineren (NFR-3/NFR-7)', async () => {
     const bullmq = await import('bullmq');
     const addSpy = vi.fn().mockResolvedValue({ id: 'job-1' });
-    (bullmq.Queue as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => ({
-      add: addSpy,
-      close: vi.fn().mockResolvedValue(undefined),
-    }));
+    (bullmq.Queue as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
+      return {
+        add: addSpy,
+        close: vi.fn().mockResolvedValue(undefined),
+      };
+    });
     const { nominateFromKruischeck } = await import('../../services/flywheel/kruischeck-hook');
     const out = await nominateFromKruischeck({ ...input, enqueue: true });
     expect(out).toBeNull();

@@ -27,7 +27,7 @@ export default defineConfig({
         '**/constants.ts',
         'dist/',
       ],
-      all: true,
+      include: ['src/**/*.{ts,tsx}'],
       lines: 100,
       functions: 100,
       branches: 100,

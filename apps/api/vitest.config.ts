@@ -26,8 +26,5 @@ export default defineConfig({
         },
       },
     },
-    alias: {
-      '@prisma/client': './src/__tests__/__mocks__/prisma.ts',
-    },
   },
 });

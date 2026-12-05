@@ -318,7 +318,10 @@ vi.mock('@prisma/client', () => {
   };
 
   return {
-    PrismaClient: vi.fn(() => mockPrismaClient),
+    // A regular function, not an arrow: vitest 4 spies cannot be called with `new` otherwise.
+    PrismaClient: vi.fn(function PrismaClientMock() {
+      return mockPrismaClient;
+    }),
     Prisma,
     UserRole: {
       USER: 'USER',
@@ -396,10 +399,12 @@ vi.mock('../services/mediaserver-client', () => {
   });
 
   return {
-    MediaServerClient: vi.fn(() => ({
-      discoverArtwork: mockDiscover,
-      downloadFile: mockDownload,
-    })),
+    MediaServerClient: vi.fn(function () {
+      return {
+        discoverArtwork: mockDiscover,
+        downloadFile: mockDownload,
+      };
+    }),
     MediaServerError: class MediaServerError extends Error {
       statusCode?: number;
       gtin?: string;
@@ -606,58 +611,68 @@ vi.mock('bullmq', () => {
     getState: vi.fn().mockResolvedValue('failed'),
   };
 
-  const Queue = vi.fn().mockImplementation(() => ({
-    defaultJobOptions: {
-      attempts: 3,
-      backoff: { type: 'exponential', delay: 5000 },
-      removeOnComplete: false,
-      removeOnFail: false,
-    },
-    add: vi.fn().mockResolvedValue(mockJob),
-    // Story 13.4: modern Job Schedulers API (BullMQ 5.63) — not the deprecated
-    // repeat: { pattern }. Registers repeatable jobs idempotently.
-    upsertJobScheduler: vi.fn().mockResolvedValue(mockJob),
-    getJob: vi.fn().mockImplementation((id: string) => {
-      if (id === 'job-failed-1') return Promise.resolve({ ...mockJob, id });
-      return Promise.resolve(null);
-    }),
-    close: vi.fn().mockResolvedValue(undefined),
-    addBulk: vi.fn(),
-    getJobs: vi.fn().mockResolvedValue([]),
-    obliterate: vi.fn(),
-  }));
+  const Queue = vi.fn().mockImplementation(function () {
+    return {
+      defaultJobOptions: {
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 5000 },
+        removeOnComplete: false,
+        removeOnFail: false,
+      },
+      add: vi.fn().mockResolvedValue(mockJob),
+      // Story 13.4: modern Job Schedulers API (BullMQ 5.63) — not the deprecated
+      // repeat: { pattern }. Registers repeatable jobs idempotently.
+      upsertJobScheduler: vi.fn().mockResolvedValue(mockJob),
+      getJob: vi.fn().mockImplementation((id: string) => {
+        if (id === 'job-failed-1') return Promise.resolve({ ...mockJob, id });
+        return Promise.resolve(null);
+      }),
+      close: vi.fn().mockResolvedValue(undefined),
+      addBulk: vi.fn(),
+      getJobs: vi.fn().mockResolvedValue([]),
+      obliterate: vi.fn(),
+    };
+  });
 
-  const QueueEvents = vi.fn().mockImplementation(() => ({
-    on: vi.fn(),
-    close: vi.fn(),
-  }));
+  const QueueEvents = vi.fn().mockImplementation(function () {
+    return {
+      on: vi.fn(),
+      close: vi.fn(),
+    };
+  });
 
-  const Worker = vi.fn().mockImplementation(() => ({
-    on: vi.fn(),
-    close: vi.fn(),
-    run: vi.fn(),
-  }));
+  const Worker = vi.fn().mockImplementation(function () {
+    return {
+      on: vi.fn(),
+      close: vi.fn(),
+      run: vi.fn(),
+    };
+  });
 
-  const FlowProducer = vi.fn().mockImplementation(() => ({
-    add: vi.fn().mockResolvedValue({ job: { id: 'flow-1' } }),
-    close: vi.fn(),
-  }));
+  const FlowProducer = vi.fn().mockImplementation(function () {
+    return {
+      add: vi.fn().mockResolvedValue({ job: { id: 'flow-1' } }),
+      close: vi.fn(),
+    };
+  });
 
   return { Queue, QueueEvents, Worker, FlowProducer };
 });
 
 // Mock ioredis (Epic 9) — prevents Redis connection attempts during unit tests
 vi.mock('ioredis', () => {
-  const Redis = vi.fn().mockImplementation(() => ({
-    get: vi.fn().mockResolvedValue(null),
-    set: vi.fn().mockResolvedValue('OK'),
-    setex: vi.fn().mockResolvedValue('OK'),
-    del: vi.fn().mockResolvedValue(1),
-    exists: vi.fn().mockResolvedValue(0),
-    incr: vi.fn().mockResolvedValue(1),
-    on: vi.fn(),
-    quit: vi.fn().mockResolvedValue('OK'),
-    disconnect: vi.fn(),
-  }));
+  const Redis = vi.fn().mockImplementation(function () {
+    return {
+      get: vi.fn().mockResolvedValue(null),
+      set: vi.fn().mockResolvedValue('OK'),
+      setex: vi.fn().mockResolvedValue('OK'),
+      del: vi.fn().mockResolvedValue(1),
+      exists: vi.fn().mockResolvedValue(0),
+      incr: vi.fn().mockResolvedValue(1),
+      on: vi.fn(),
+      quit: vi.fn().mockResolvedValue('OK'),
+      disconnect: vi.fn(),
+    };
+  });
   return { default: Redis };
 });

@@ -126,8 +126,8 @@ export async function authRoutes(fastify: FastifyInstance) {
    * Clear authentication cookies
    */
   fastify.post('/auth/logout', async (request, reply: FastifyReply) => {
-    reply.clearCookie('access_token', { path: '/' });
-    reply.clearCookie('refresh_token', { path: '/' });
+    reply.clearCookie('access_token', { path: '/', sameSite: undefined }); // no SameSite when clearing
+    reply.clearCookie('refresh_token', { path: '/', sameSite: undefined }); // no SameSite when clearing
 
     logger.info('User logged out', { ip: request.ip });
 
@@ -151,7 +151,7 @@ export async function authRoutes(fastify: FastifyInstance) {
     const payload = verifyToken(token);
 
     if (!payload) {
-      reply.clearCookie('access_token', { path: '/' });
+      reply.clearCookie('access_token', { path: '/', sameSite: undefined }); // no SameSite when clearing
       return reply.status(401).send({
         success: false,
         error: 'Invalid or expired token',
@@ -161,8 +161,8 @@ export async function authRoutes(fastify: FastifyInstance) {
     const user = await getUserById(payload.userId);
 
     if (!user || !user.isActive) {
-      reply.clearCookie('access_token', { path: '/' });
-      reply.clearCookie('refresh_token', { path: '/' });
+      reply.clearCookie('access_token', { path: '/', sameSite: undefined }); // no SameSite when clearing
+      reply.clearCookie('refresh_token', { path: '/', sameSite: undefined }); // no SameSite when clearing
       return reply.status(401).send({
         success: false,
         error: 'User not found or inactive',
