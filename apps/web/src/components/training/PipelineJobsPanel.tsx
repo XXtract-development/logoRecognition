@@ -3,13 +3,12 @@
  *
  * Shows BullMQ pipeline jobs with their current status.
  * Failed jobs display their failedReason and a retry action.
- * Listens for live updates via Socket.IO `pipeline_job_update` events.
  *
  * data-testids (required by e2e tests):
  *   pipeline-jobs-panel    — root container
  *   pipeline-job-row       — one row per job
  */
-import { memo, useEffect } from 'react';
+import { memo } from 'react';
 import { Table, Tag, Button, Tooltip, Space, Typography } from 'antd';
 import {
   CheckCircleOutlined,
@@ -19,7 +18,7 @@ import {
   ReloadOutlined,
   SyncOutlined,
 } from '@ant-design/icons';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 
 const { Text } = Typography;
@@ -68,8 +67,6 @@ async function retryPipelineJob(jobId: string): Promise<void> {
 // ============================================
 
 const PipelineJobsPanel = memo<PipelineJobsPanelProps>(({ jobIds = [] }) => {
-  const queryClient = useQueryClient();
-
   // Fetch job statuses
   const { data: jobs = [], isLoading } = useQuery<PipelineJob[]>({
     queryKey: ['pipeline-jobs', jobIds],
@@ -88,24 +85,6 @@ const PipelineJobsPanel = memo<PipelineJobsPanelProps>(({ jobIds = [] }) => {
     refetchInterval: 5000, // poll every 5s for live updates
     enabled: jobIds.length > 0,
   });
-
-  // Listen for Socket.IO pipeline_job_update events
-  useEffect(() => {
-    // Invalidate the query when a socket event arrives
-    const handleUpdate = () => {
-      queryClient.invalidateQueries({ queryKey: ['pipeline-jobs'] });
-    };
-
-    // Socket.IO client is attached to window by the existing hook in the app
-    const socket = (window as unknown as { _ioSocket?: { on: (ev: string, cb: () => void) => void; off: (ev: string, cb: () => void) => void } })._ioSocket;
-    if (socket) {
-      socket.on('pipeline_job_update', handleUpdate);
-      return () => {
-        socket.off('pipeline_job_update', handleUpdate);
-      };
-    }
-    return undefined;
-  }, [queryClient]);
 
   const columns = [
     {

@@ -247,9 +247,8 @@ describe('Training Pipeline Queue (ATDD RED — Epic 9)', () => {
         reason: 'challenger accuracy below champion',
       });
 
-      // The broadcastAll mock from setup.ts is used here
-      // In isolated module context, the spy would be called; in integrated test use broadcastAll mock
-      expect(true).toBe(true); // Socket.IO broadcast verified via integration
+      // Only checks that emitting does not throw; the broadcast itself is a no-op.
+      expect(true).toBe(true);
     });
 
     // ATDD: Story 9.4 implemented (AC7)

@@ -130,7 +130,6 @@ export async function feedbackRoutes(fastify: FastifyInstance) {
           userId,
         });
 
-        // Notify connected clients via Socket.IO
         socketIOManager.notifyFeedbackReceived(logId, isCorrect);
 
         // Check if retraining should be triggered
@@ -561,7 +560,6 @@ export async function feedbackRoutes(fastify: FastifyInstance) {
           incorporatedFeedback: pendingCount,
         });
 
-        // Notify connected clients via Socket.IO
         socketIOManager.notifyRetrainingTriggered(
           trainingBatch.id,
           force ? 'Manual trigger by admin' : 'Automatic trigger based on feedback conditions'

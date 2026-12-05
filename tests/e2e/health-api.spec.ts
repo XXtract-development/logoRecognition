@@ -219,17 +219,14 @@ test.describe('Health API — GET /health/detailed', () => {
     // If ML is down, we just log it — not a test failure
   });
 
-  test('reports socket-io service status', async ({ request }) => {
+  test('reports no socket-io service', async ({ request }) => {
     const apiUp = await isApiReachable(request);
     test.skip(!apiUp, 'API not reachable — skipping');
 
     const res = await request.get(`${apiBase()}/health/detailed`);
     const body = await res.json();
 
-    expect(body.services).toHaveProperty('socket-io');
-    const socketIo = body.services['socket-io'];
-    expect(socketIo).toHaveProperty('status');
-    expect(['up', 'down', 'unknown']).toContain(socketIo.status);
+    expect(body.services).not.toHaveProperty('socket-io');
   });
 
   test('reports postgresql status when DATABASE_URL is configured', async ({ request }) => {

@@ -3,9 +3,9 @@
  *
  * Dekt: "laatste succesvolle run" vastleggen/lezen (Redis) · watchdog-drempel
  * 26h (binnen/boven) · nooit-gedraaid → geen melding · dedup binnen het venster
- * · notificatie via het RetrainingNotification-patroon (persistente rij + Socket.IO).
+ * · notificatie via het RetrainingNotification-patroon (persistente rij + live-update-hook, zonder verzending).
  *
- * De Redis-connectie en Socket.IO worden op module-grens gemockt; prisma globaal.
+ * De Redis-connectie en de live-update-hook worden op module-grens gemockt; prisma globaal.
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -21,7 +21,7 @@ vi.mock('../../services/pipeline/queue', () => ({
   getRedisConnection: () => ({ get: redisGet, set: redisSet, setex: redisSetex, del: redisDel }),
 }));
 
-// --- Mock Socket.IO ----------------------------------------------------------
+// --- Mock de live-update-hook ----------------------------------------------------------
 const broadcastAll = vi.fn();
 vi.mock('../../services/socket-io-manager', () => ({
   socketIOManager: { broadcastAll: (...a: unknown[]) => broadcastAll(...a) },
@@ -72,7 +72,7 @@ describe('runWatchdogCheck (AC9)', () => {
     expect(broadcastAll).not.toHaveBeenCalled();
   });
 
-  it('meldt stilstand als de laatste run ouder is dan 26h (persistente rij + Socket.IO)', async () => {
+  it('meldt stilstand als de laatste run ouder is dan 26h (persistente rij + live-update-hook)', async () => {
     const now = new Date('2026-07-04T12:00:00.000Z');
     await markPromotionRunSuccess(new Date('2026-07-03T01:00:00.000Z')); // ~35h oud
     const res = await runWatchdogCheck(now);

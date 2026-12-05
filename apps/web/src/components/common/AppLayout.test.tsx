@@ -29,7 +29,7 @@ vi.mock('@/stores/themeStore', () => ({
 }));
 
 vi.mock('@/contexts/BackendStatusContext', () => ({
-  useBackendStatus: () => ({ isApiHealthy: true, isWebSocketHealthy: true }),
+  useBackendStatus: () => ({ isApiHealthy: true }),
 }));
 
 vi.mock('@/hooks/useCurrentUser', () => ({
@@ -83,6 +83,13 @@ describe('AppLayout — Vliegwiel-nav (Story 15.1)', () => {
     render(<AppLayout />);
     expect(screen.getByTestId('nav-flywheel')).toBeInTheDocument();
     expect(screen.queryByTestId('flywheel-quarantine-badge')).not.toBeInTheDocument();
+  });
+
+  it('toont Online zodra de API gezond is', () => {
+    mockUseQuarantineBadgeCount.mockReturnValue({ data: 0 });
+    render(<AppLayout />);
+    expect(screen.getAllByText('connection.online').length).toBeGreaterThan(0);
+    expect(screen.queryByText('connection.limited')).not.toBeInTheDocument();
   });
 
   it('navigeert naar /flywheel bij klik op het nav-item', async () => {

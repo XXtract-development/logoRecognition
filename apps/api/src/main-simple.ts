@@ -1,7 +1,5 @@
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
-import { Server } from 'socket.io';
-import http from 'http';
 import { ignoreBodylessDeleteContentType } from './middleware/bodylessDelete';
 
 const app = Fastify({
@@ -778,89 +776,6 @@ async function startServer() {
     await app.listen({ port, host });
     console.log(`✅ API Server running at http://${host}:${port}`);
     console.log(`✅ Health check: http://${host}:${port}/health`);
-
-    // Get the underlying HTTP server from Fastify
-    const httpServer = app.server as http.Server;
-
-    // Initialize Socket.io with CORS configuration
-    const io = new Server(httpServer, {
-      cors: {
-        origin: '*',
-        methods: ['GET', 'POST'],
-      },
-      transports: ['polling', 'websocket'],
-    });
-
-    // Socket.io connection handling
-    io.on('connection', (socket) => {
-      console.log(`[Socket.io] Client connected: ${socket.id}`);
-
-      // Send welcome message
-      socket.emit('system', {
-        type: 'system',
-        event: 'connected',
-        data: { clientId: socket.id, message: 'Connected to real-time updates' },
-        timestamp: new Date().toISOString(),
-      });
-
-      // Handle recognition requests
-      socket.on('recognition:start', (data) => {
-        console.log(`[Socket.io] Recognition request from ${socket.id}:`, data);
-
-        // Simulate recognition process (replace with actual ML service call)
-        socket.emit('recognition', {
-          type: 'recognition',
-          event: 'recognition_started',
-          data: { requestId: data.requestId || socket.id, status: 'processing' },
-          timestamp: new Date().toISOString(),
-        });
-
-        // Simulate completion after 2 seconds
-        setTimeout(() => {
-          socket.emit('recognition', {
-            type: 'recognition',
-            event: 'recognition_completed',
-            data: {
-              requestId: data.requestId || socket.id,
-              status: 'completed',
-              results: [],
-              processingTimeMs: 2000,
-            },
-            timestamp: new Date().toISOString(),
-          });
-        }, 2000);
-      });
-
-      // Handle subscriptions
-      socket.on('subscribe', (topic: string) => {
-        socket.join(topic);
-        console.log(`[Socket.io] Client ${socket.id} subscribed to ${topic}`);
-        socket.emit('system', {
-          type: 'system',
-          event: 'subscribed',
-          data: { topic },
-          timestamp: new Date().toISOString(),
-        });
-      });
-
-      socket.on('unsubscribe', (topic: string) => {
-        socket.leave(topic);
-        console.log(`[Socket.io] Client ${socket.id} unsubscribed from ${topic}`);
-      });
-
-      // Handle ping/pong for connection health
-      socket.on('ping', () => {
-        socket.emit('pong', { timestamp: new Date().toISOString() });
-      });
-
-      // Handle disconnect
-      socket.on('disconnect', (reason) => {
-        console.log(`[Socket.io] Client disconnected: ${socket.id}, reason: ${reason}`);
-      });
-    });
-
-    console.log(`✅ Socket.io server running`);
-    console.log(`✅ WebSocket endpoint: ws://${host}:${port}/socket.io/`);
 
   } catch (err) {
     console.error('Failed to start server:', err);

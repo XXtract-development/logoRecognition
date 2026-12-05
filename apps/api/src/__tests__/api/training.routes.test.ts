@@ -44,8 +44,6 @@ vi.mock('../../services/socket-io-manager', () => ({
   socketIOManager: {
     notifyTrainingStarted: vi.fn(),
     sendTrainingUpdate: vi.fn(),
-    isInitialized: vi.fn(() => true),
-    getClientCount: vi.fn(() => 0),
   },
 }));
 

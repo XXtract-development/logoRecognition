@@ -1,6 +1,6 @@
 /**
  * Health Check Service
- * Verifies backend API connectivity before establishing WebSocket connections
+ * Verifies backend API connectivity
  */
 
 import { APP_CONFIG } from '@/constants';
@@ -8,7 +8,6 @@ import { APP_CONFIG } from '@/constants';
 export interface HealthCheckResult {
   healthy: boolean;
   api: boolean;
-  websocket: boolean;
   latency?: number;
   error?: string;
   timestamp: string;
@@ -80,84 +79,16 @@ export async function checkApiHealth(timeout = DEFAULT_TIMEOUT): Promise<{ healt
 }
 
 /**
- * Check if WebSocket/Socket.io endpoint is likely available
- * Tests the socket.io endpoint specifically since backend may not have socket.io enabled
- */
-export async function checkWebSocketHealth(timeout = DEFAULT_TIMEOUT): Promise<{ healthy: boolean; error?: string }> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeout);
-
-  try {
-    // Convert ws:// to http:// for the health check
-    const wsUrl = APP_CONFIG.wsBaseUrl;
-    const httpUrl = wsUrl.replace(/^ws(s)?:\/\//, 'http$1://');
-
-    // Try socket.io specific endpoint - if it returns anything, socket.io is running
-    const response = await fetch(`${httpUrl}/socket.io/?EIO=4&transport=polling`, {
-      method: 'GET',
-      signal: controller.signal,
-    });
-
-    clearTimeout(timeoutId);
-
-    // Socket.io returns 200 with specific content when available
-    // Verify it's actually socket.io by checking response format
-    if (response.ok) {
-      const text = await response.text();
-      // Socket.io response starts with a digit (packet type) followed by data
-      // e.g., "0{...}" for open packet or numbers for other packets
-      if (text && /^\d/.test(text)) {
-        return { healthy: true };
-      }
-      // Got 200 but not socket.io format - probably a catch-all route
-      return { healthy: false, error: 'Socket.io not available (invalid response)' };
-    }
-
-    // socket.io not available on this backend
-    return { healthy: false, error: 'Socket.io not available' };
-  } catch (error) {
-    clearTimeout(timeoutId);
-
-    if (error instanceof Error) {
-      if (error.name === 'AbortError') {
-        return { healthy: false, error: 'WebSocket health check timed out' };
-      }
-      // Connection refused means backend is not running
-      if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
-        return { healthy: false, error: 'Backend not reachable' };
-      }
-      return { healthy: false, error: error.message };
-    }
-
-    return { healthy: false, error: 'Unknown error' };
-  }
-}
-
-/**
  * Perform a full health check of all backend services
  */
 export async function performHealthCheck(timeout = DEFAULT_TIMEOUT): Promise<HealthCheckResult> {
-  const [apiResult, wsResult] = await Promise.all([
-    checkApiHealth(timeout),
-    checkWebSocketHealth(timeout),
-  ]);
-
-  const healthy = apiResult.healthy && wsResult.healthy;
-  const errors: string[] = [];
-
-  if (!apiResult.healthy && apiResult.error) {
-    errors.push(`API: ${apiResult.error}`);
-  }
-  if (!wsResult.healthy && wsResult.error) {
-    errors.push(`WebSocket: ${wsResult.error}`);
-  }
+  const apiResult = await checkApiHealth(timeout);
 
   return {
-    healthy,
+    healthy: apiResult.healthy,
     api: apiResult.healthy,
-    websocket: wsResult.healthy,
     latency: apiResult.latency,
-    error: errors.length > 0 ? errors.join('; ') : undefined,
+    error: !apiResult.healthy && apiResult.error ? `API: ${apiResult.error}` : undefined,
     timestamp: new Date().toISOString(),
   };
 }

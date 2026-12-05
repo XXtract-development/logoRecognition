@@ -117,7 +117,7 @@ export const AppLayout: React.FC = () => {
   const location = useLocation();
   const { t, i18n } = useTranslation();
   const { isDarkMode, toggleTheme } = useThemeStore();
-  const { isApiHealthy, isWebSocketHealthy } = useBackendStatus();
+  const { isApiHealthy } = useBackendStatus();
   const { user, loading: userLoading } = useCurrentUser();
   // Story 15.1: aantal openstaande quarantainebatches voor de nav-badge. Via de
   // LICHTE count-hook (niet het volle /overview): AppLayout mount op élke pagina,
@@ -164,9 +164,6 @@ export const AppLayout: React.FC = () => {
   const getConnectionStatus = () => {
     if (!isApiHealthy) {
       return { status: 'error' as const, text: t('connection.offline', 'Offline') };
-    }
-    if (!isWebSocketHealthy) {
-      return { status: 'warning' as const, text: t('connection.limited', 'Limited') };
     }
     return { status: 'success' as const, text: t('connection.online', 'Online') };
   };

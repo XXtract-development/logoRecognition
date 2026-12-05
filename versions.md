@@ -2,6 +2,9 @@
 
 ## 5 december 2026
 
+**Ongebruikt onderdeel verwijderd**
+- Een ongebruikt onderdeel voor live updates is verwijderd. Op het herkenningsscherm verdwijnt de blauwe infobalk; bij het kiezen van een afbeelding blijft de melding staan dat realtime herkenning niet beschikbaar is.
+
 **Live verbinding verbeterd**
 - De live verbinding met de server gebruikt weer de snelste weg; voor gebruikers verandert er verder niets.
 

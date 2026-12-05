@@ -26,7 +26,6 @@ async function collectConsoleErrors(page: Page): Promise<string[]> {
       if (!text.includes('Download the React DevTools') &&
           !text.includes('Failed to load resource') &&
           !text.includes('net::ERR_') &&
-          !text.includes('WebSocket') &&
           !text.includes('favicon')) {
         errors.push(text);
       }

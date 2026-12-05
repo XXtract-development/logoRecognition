@@ -126,10 +126,10 @@ export function evaluateGate(options: EvaluateGateOptions): GateVerdict {
 // ============================================
 
 /**
- * Emit Socket.IO gate_failed event with comparison figures (AC6).
+ * Emit the gate_failed notification with comparison figures (AC6). The notification hook is a no-op.
  * Called after evaluateGate returns { passed: false }.
  */
 export function emitGateFailure(payload: GateFailureEvent): void {
-  logger.warn('Quality gate failed — emitting gate_failed event', payload);
+  logger.warn('Quality gate failed', payload);
   socketIOManager.broadcastAll('gate_failed', payload);
 }
