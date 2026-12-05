@@ -92,9 +92,10 @@ INTERNAL = {
         r"(?<![\w.-])(?:[a-z0-9-]+\.)+(?:acc|stage)\.(?!example\.com\b)[a-z0-9-]+\.(?:com|nl|net|org|io|dev|eu)\b",
         re.I),
     "platform app identifier": re.compile(r"(?<![a-z0-9])[a-z][cgkosw048]{23}(?![a-z0-9])"),
+    # One casing per name (lower, Capitalised or UPPER): any mix would also match random base64.
     "database server name": re.compile(
-        r"\b(?!(?:maria|mongo|influx|couch|rocks|level|dynamo|arango|cockroach|example)db)[A-Z]?[a-z]+db\d{2}\b",
-        re.I),
+        r"\b(?!(?i:maria|mongo|influx|couch|rocks|level|dynamo|arango|cockroach|example)(?i:db))"
+        r"(?:[A-Z]?[a-z]+(?:db|DB)|[A-Z]+DB)\d{2}\b"),
     "storage mount path": re.compile(r"/mnt/[\w-]*storage[\w-]*", re.I),
 }
 IPV4 = re.compile(r"(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d.])")
@@ -108,7 +109,6 @@ EXCEPTIONS = {
     "scripts/deployment/production/": "production tooling checks exact production values",
     "apps/ml-service/app/assets/ghs/specialist/model.json": "released artifact: its checksum is the model's identity",
     "apps/ml-service/app/assets/ghs/specialist/manifest.json": "released artifact metadata: its checksum is recorded in evaluation and release evidence",
-    "tests/validation/acceptatie-dataset/review-queue/annotate-mobile.html": "base64 image data: a random token matches the database shape",
 }
 SKIPPED = {"pnpm-lock.yaml"}
 
@@ -156,8 +156,13 @@ class InternalNames(unittest.TestCase):
             with self.subTest(kind):
                 self.assertIn(kind, [k for k, _ in internal_names(text)])
 
+    def test_database_name_in_any_usual_casing(self):
+        for name in ("somecompany" + "db07", "Somecompany" + "DB07", "SOMECOMPANY" + "DB07"):
+            with self.subTest(name):
+                self.assertEqual([k for k, _ in internal_names(name)], ["database server name"])
+
     def test_neutral_values_pass(self):
-        for text in ("https://catalog.acc.example.com", "https://media.unset.invalid", "exampledb01 mariadb10",
+        for text in ("https://catalog.acc.example.com", "https://media.unset.invalid", "exampledb01 mariadb10 MariaDB10",
                      "10.0.0.1 192.168.1.1 192.0.2.1 8.8.8.8 3.1.37.1 127.0.0.1", "/mnt/<storage>/x",
                      "<app-id>", "pipeline.stage.status.ok"):
             with self.subTest(text):
