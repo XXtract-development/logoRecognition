@@ -4,7 +4,6 @@
  */
 
 import { RecognitionResult, UploadProgress, FilterOptions, SortOptions } from './logo.types';
-import { WebSocketStore } from './websocket.types';
 
 export interface RecognitionStore {
   // State
@@ -85,5 +84,4 @@ export interface AppStore {
   upload: UploadStore;
   ui: UIStore;
   filter: FilterStore;
-  websocket: WebSocketStore;
 }

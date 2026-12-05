@@ -13,8 +13,6 @@ import multipart from '@fastify/multipart';
 import cookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import path from 'path';
-import { EventEmitter } from 'events';
-import type { Server } from 'http';
 
 import { errorHandler } from './middleware/errorHandler';
 import { tracingMiddleware, responseLogger } from './middleware/tracing';
@@ -44,7 +42,6 @@ import { registerFlywheelSchedulers } from './services/flywheel/scheduler';
 import { installCatalogDeclarationProvider } from './services/t3777-declarations';
 import { logger } from './core/logger';
 import { wsManager } from './services/websocket-manager';
-import { socketIOManager, SOCKET_IO_PATH } from './services/socket-io-manager';
 
 // The semicolon delimiter was the fastify 4 default. It is missing from the router option types, so this
 // is a separate object; caseSensitive (the default) gives TypeScript a known property to accept it by.
@@ -129,13 +126,8 @@ async function startServer() {
       },
     });
 
-    // WebSocket support. The plugin routes every upgrade through Fastify, which would write a response into
-    // Socket.IO's socket, so upgrades for Socket.IO's path are kept away from it.
-    const upgrades = new EventEmitter();
-    app.server.on('upgrade', (req, socket, head) => {
-      if (!req.url?.startsWith(`${SOCKET_IO_PATH}/`)) upgrades.emit('upgrade', req, socket, head);
-    });
-    await app.register(websocket, { options: { server: upgrades as unknown as Server } });
+    // WebSocket support.
+    await app.register(websocket);
 
     // Fastify 5 only matches the exact JSON media type; keep parsing suffixed ones such as application/json-patch+json.
     app.addContentTypeParser(/^application\/json[-+a-z]/i, { parseAs: 'string' }, app.getDefaultJsonParser('error', 'error'));
@@ -326,10 +318,6 @@ async function startServer() {
 
     await app.listen({ port, host });
 
-    // Initialize Socket.IO with the HTTP server
-    const httpServer = app.server;
-    socketIOManager.initialize(httpServer);
-
     // Register pipeline cron jobs (Epic 9 — retraining trigger scheduler)
     // Only register when Redis is configured and not in test mode
     if (process.env.REDIS_URL && process.env.NODE_ENV !== 'test') {
@@ -407,7 +395,6 @@ async function startServer() {
       host,
       port,
       nodeEnv: process.env.NODE_ENV || 'development',
-      socketIO: true,
     });
 
     console.log(`
@@ -419,7 +406,6 @@ async function startServer() {
 ║   Health:     http://${host}:${port}/health               ║
 ║   API:        http://${host}:${port}/api/v1               ║
 ║   WebSocket:  ws://${host}:${port}/api/v1/ws              ║
-║   Socket.IO:  ws://${host}:${port}/socket.io              ║
 ║                                                           ║
 ╚═══════════════════════════════════════════════════════════╝
     `);
@@ -437,10 +423,6 @@ const gracefulShutdown = async (signal: string) => {
   logger.info(`Received ${signal}, shutting down gracefully...`);
 
   try {
-    // Close Socket.IO connections
-    socketIOManager.closeAll();
-    logger.info('Socket.IO connections closed');
-
     // Close WebSocket connections
     wsManager.closeAll();
     logger.info('WebSocket connections closed');

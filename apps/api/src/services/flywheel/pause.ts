@@ -231,7 +231,7 @@ export async function resetQuarantineStreak(): Promise<void> {
 
 /**
  * Notificeer de automatische stilstand via het bestaande RetrainingNotification-
- * patroon (Story 9.2: persistente rij + Socket.IO), reason-code
+ * patroon (Story 9.2: persistente rij + live update), reason-code
  * `flywheel-auto-paused`, mét de aanleiding (batch-ids). Idempotent op de
  * trigger-id (de laatste batch die de stilstand veroorzaakte).
  */

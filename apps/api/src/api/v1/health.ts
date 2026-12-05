@@ -5,7 +5,6 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { mlClient } from '../../services/ml-client';
-import { socketIOManager } from '../../services/socket-io-manager';
 import { createLogger } from '../../core/logger';
 
 const logger = createLogger('health');
@@ -215,15 +214,6 @@ export async function healthRoutes(fastify: FastifyInstance) {
           };
         }
       }
-
-      // Check Socket.IO
-      services['socket-io'] = {
-        status: socketIOManager.isInitialized() ? 'up' : 'down',
-        details: {
-          initialized: socketIOManager.isInitialized(),
-          connectedClients: socketIOManager.getClientCount(),
-        },
-      };
 
       // Determine overall status
       const serviceStatuses = Object.values(services).map((s) => s.status);

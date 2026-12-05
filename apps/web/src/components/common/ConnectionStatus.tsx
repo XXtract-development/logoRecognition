@@ -11,7 +11,6 @@ import {
   LoadingOutlined,
   ReloadOutlined,
   ApiOutlined,
-  CloudServerOutlined,
 } from '@ant-design/icons';
 import { useBackendStatus } from '@/contexts/BackendStatusContext';
 
@@ -65,16 +64,6 @@ export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({
             <Text type="success">Online</Text>
           ) : (
             <Text type="danger">Offline</Text>
-          )}
-        </Space>
-
-        <Space>
-          <CloudServerOutlined />
-          <Text>WebSocket:</Text>
-          {lastCheck?.websocket ? (
-            <Text type="success">Available</Text>
-          ) : (
-            <Text type="danger">Unavailable</Text>
           )}
         </Space>
 

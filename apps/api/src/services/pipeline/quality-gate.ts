@@ -126,7 +126,7 @@ export function evaluateGate(options: EvaluateGateOptions): GateVerdict {
 // ============================================
 
 /**
- * Emit Socket.IO gate_failed event with comparison figures (AC6).
+ * Emit live-update gate_failed event with comparison figures (AC6).
  * Called after evaluateGate returns { passed: false }.
  */
 export function emitGateFailure(payload: GateFailureEvent): void {

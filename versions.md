@@ -2,6 +2,9 @@
 
 ## 5 december 2026
 
+**Ongebruikte live verbinding verwijderd**
+- Een live verbinding die door geen enkel scherm werd gebruikt is verwijderd; op het herkenningsscherm verdwijnt de melding dat live updates niet beschikbaar zijn.
+
 **Live verbinding verbeterd**
 - De live verbinding met de server gebruikt weer de snelste weg; voor gebruikers verandert er verder niets.
 

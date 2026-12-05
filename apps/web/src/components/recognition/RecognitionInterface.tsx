@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Card, Row, Col, message, Progress, Typography, Space, Button, Alert } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -10,12 +10,10 @@ import { ImageUploader } from './ImageUploader';
 import { ResultsDisplay } from './ResultsDisplay';
 import { BoundingBoxCanvas } from './BoundingBoxCanvas';
 import { ExportDialog } from './ExportDialog';
-import { useWebSocket } from '@hooks/useWebSocket';
 import { useRecognitionStore } from '@stores/recognitionStore';
 import { useThemeStore } from '@stores/themeStore';
 import { useBackendStatus } from '@/contexts/BackendStatusContext';
 import type { RecognitionResult, UploadedImage } from '@/types/recognition';
-import { WebSocketEvent } from '@/types/websocket.types';
 import { performanceMonitor } from '@utils/performance';
 import { ErrorFallback } from '@components/common/ErrorFallback';
 
@@ -33,23 +31,10 @@ export const RecognitionInterface: React.FC = React.memo(() => {
   });
 
   // Backend status from context
-  const {
-    isChecking: backendChecking,
-    isApiHealthy,
-    isWebSocketHealthy,
-  } = useBackendStatus();
+  const { isChecking: backendChecking, isApiHealthy } = useBackendStatus();
 
   // Store hooks
-  const {
-    currentImage,
-    results,
-    isProcessing,
-    progress,
-    setCurrentImage,
-    setProcessing,
-    setProgress,
-    clearResults,
-  } = useRecognitionStore();
+  const { currentImage, results, isProcessing, progress, setCurrentImage, clearResults } = useRecognitionStore();
 
   const { theme } = useThemeStore();
 
@@ -57,83 +42,30 @@ export const RecognitionInterface: React.FC = React.memo(() => {
   const [exportDialogVisible, setExportDialogVisible] = useState(false);
   const [selectedResult, setSelectedResult] = useState<RecognitionResult | null>(null);
 
-  // WebSocket connection - only auto-connect when backend is healthy
-  const {
-    send,
-    isConnected,
-    connect: connectWebSocket,
-  } = useWebSocket({
-    autoConnect: false, // We'll manually connect when backend is ready
-    reconnect: true,
-  });
-
-  // Connect WebSocket only when WebSocket endpoint is available (not just API)
+  // Set once the component is mounted, so a file that finishes reading after the user left is ignored
+  const mounted = useRef(false);
   useEffect(() => {
-    if (isWebSocketHealthy && !isConnected) {
-      connectWebSocket();
-    }
-  }, [isWebSocketHealthy, isConnected, connectWebSocket]);
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   /**
-   * Handle image upload
+   * Handle image upload: the image is previewed; live recognition is not available, so the user is told.
    */
   const handleImageUpload = useCallback(
-    async (image: UploadedImage) => {
-      performanceMonitor.mark('recognition-start');
-
-      try {
-        setCurrentImage(image);
-        setProcessing(true);
-        setProgress(0);
-        clearResults();
-
-        // Check if backend is available before trying to send
-        if (!isApiHealthy) {
-          message.warning(t('connection.backendUnavailable') || 'Backend services are not available');
-          setProcessing(false);
-          return;
-        }
-        if (!isWebSocketHealthy) {
-          message.warning(t('connection.websocketUnavailable') || 'Real-time recognition is not available');
-          setProcessing(false);
-          return;
-        }
-
-        // Send image for recognition via WebSocket
-        if (isConnected) {
-          send(WebSocketEvent.RECOGNIZE, {
-            imageId: image.id,
-            imageData: image.dataUrl,
-            options: {
-              detectMultiple: true,
-              minConfidence: 0.5,
-              maxResults: 10,
-            },
-          });
-        } else {
-          // Try to connect first
-          const connected = await connectWebSocket();
-          if (connected) {
-            send(WebSocketEvent.RECOGNIZE, {
-              imageId: image.id,
-              imageData: image.dataUrl,
-              options: {
-                detectMultiple: true,
-                minConfidence: 0.5,
-                maxResults: 10,
-              },
-            });
-          } else {
-            throw new Error('Could not connect to backend');
-          }
-        }
-      } catch (error) {
-        console.error('Upload error:', error);
-        message.error(t('upload.failed') || 'Upload failed');
-        setProcessing(false);
-      }
+    (image: UploadedImage) => {
+      if (!mounted.current) return;
+      setCurrentImage(image);
+      clearResults();
+      message.warning(
+        isApiHealthy
+          ? t('connection.websocketUnavailable') || 'Real-time recognition is not available'
+          : t('connection.backendUnavailable') || 'Backend services are not available'
+      );
     },
-    [isConnected, isApiHealthy, isWebSocketHealthy, send, connectWebSocket, setCurrentImage, setProcessing, setProgress, clearResults, t]
+    [isApiHealthy, setCurrentImage, clearResults, t]
   );
 
   /**
@@ -183,14 +115,8 @@ export const RecognitionInterface: React.FC = React.memo(() => {
     if (!isApiHealthy) {
       return { text: 'Backend Offline', color: '#ff4d4f', icon: <DisconnectOutlined /> };
     }
-    if (!isWebSocketHealthy) {
-      return { text: 'API Online', color: '#faad14', icon: <CloudServerOutlined /> };
-    }
-    if (isConnected) {
-      return { text: 'Connected', color: '#52c41a', icon: <CloudServerOutlined /> };
-    }
-    return { text: 'Connecting...', color: '#faad14', icon: <CloudServerOutlined /> };
-  }, [backendChecking, isApiHealthy, isWebSocketHealthy, isConnected]);
+    return { text: 'API Online', color: '#52c41a', icon: <CloudServerOutlined /> };
+  }, [backendChecking, isApiHealthy]);
 
   return (
     <ErrorBoundary FallbackComponent={ErrorFallback} onReset={() => window.location.reload()}>
@@ -215,16 +141,6 @@ export const RecognitionInterface: React.FC = React.memo(() => {
               message="Backend Unavailable"
               description="The backend API is not running. Recognition features will be unavailable until the backend is started."
               type="error"
-              showIcon
-              closable
-            />
-          )}
-          {/* WebSocket unavailable info - less severe since API works */}
-          {isApiHealthy && !isWebSocketHealthy && !backendChecking && (
-            <Alert
-              message="Real-time Updates Unavailable"
-              description="The backend API is running but real-time recognition via WebSocket is not available. Some features may be limited."
-              type="info"
               showIcon
               closable
             />

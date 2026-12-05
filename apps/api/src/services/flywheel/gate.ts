@@ -635,7 +635,7 @@ async function quarantineBatch(
 
 /**
  * Notificeer een gequarantaineerde batch via het bestaande RetrainingNotification-
- * patroon (AD-11/ARCH-4): persistente rij + Socket.IO, eigen reason-code
+ * patroon (AD-11/ARCH-4): persistente rij + live update, eigen reason-code
  * `flywheel-batch-quarantined`. Idempotent op de per-batch trigger-id.
  */
 export async function notifyBatchQuarantined(

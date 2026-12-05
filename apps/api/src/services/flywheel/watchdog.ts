@@ -19,7 +19,7 @@
  *
  * De notificatie volgt exact het bestaande `RetrainingNotification`-patroon
  * (Story 9.2, `trigger.ts:notifyRetrainingRecommended`): Redis-dedup + persistente
- * rij + Socket.IO, met een eigen reason-code `flywheel-promotion-stalled`.
+ * rij + live update, met een eigen reason-code `flywheel-promotion-stalled`.
  */
 
 import prisma from '../../core/db';
@@ -99,7 +99,7 @@ export async function runWatchdogCheck(now: Date = new Date()): Promise<{ stalle
 
 /**
  * Stuur de stilstand-notificatie via het bestaande RetrainingNotification-patroon
- * (Redis-dedup + persistente rij + Socket.IO). Idempotent binnen het
+ * (Redis-dedup + persistente rij + live update). Idempotent binnen het
  * dedup-venster — hoogstens één melding per dag.
  */
 export async function notifyPromotionStalled(ageHours: number, lastRunIso: string): Promise<void> {

@@ -11,10 +11,8 @@ import {
 } from '@/services/healthCheck';
 
 interface BackendStatusContextType extends BackendStatus {
-  /** API is reachable (even if WebSocket is not) */
+  /** API is reachable */
   isApiHealthy: boolean;
-  /** WebSocket/Socket.io is available */
-  isWebSocketHealthy: boolean;
   checkHealth: () => Promise<HealthCheckResult>;
   startPolling: () => void;
   stopPolling: () => void;
@@ -45,11 +43,9 @@ export const BackendStatusProvider: React.FC<BackendStatusProviderProps> = ({
     error: null,
   });
   const [isApiHealthy, setIsApiHealthy] = useState(false);
-  const [isWebSocketHealthy, setIsWebSocketHealthy] = useState(false);
 
   const handleStatusChange = useCallback((result: HealthCheckResult) => {
     setIsApiHealthy(result.api);
-    setIsWebSocketHealthy(result.websocket);
     setStatus({
       isHealthy: result.healthy,
       isChecking: false,
@@ -91,12 +87,11 @@ export const BackendStatusProvider: React.FC<BackendStatusProviderProps> = ({
     () => ({
       ...status,
       isApiHealthy,
-      isWebSocketHealthy,
       checkHealth,
       startPolling,
       stopPolling,
     }),
-    [status, isApiHealthy, isWebSocketHealthy, checkHealth, startPolling, stopPolling]
+    [status, isApiHealthy, checkHealth, startPolling, stopPolling]
   );
 
   return (
