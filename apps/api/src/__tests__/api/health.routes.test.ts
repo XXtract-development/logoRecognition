@@ -166,7 +166,7 @@ describe('Health Routes', () => {
       expect(body.services['ml-service'].status).toBe('up');
       expect(body.services['ml-service'].latency_ms).toBeDefined();
       expect(body.services['ml-service'].details.models_loaded).toBe(2);
-      expect(body.services['socket-io'].status).toBe('up');
+      expect(body.services).not.toHaveProperty('socket-io');
     });
 
     it('should return unhealthy when ML service is down', async () => {
@@ -177,7 +177,7 @@ describe('Health Routes', () => {
         url: '/health/detailed',
       });
 
-      // With ML down and socket-io up, overall should be unhealthy (has 'down')
+      // With ML down, overall should be unhealthy (has 'down')
       const body = JSON.parse(response.body);
       expect(body.services['ml-service'].status).toBe('down');
       expect(body.services['ml-service'].details.error).toBe('Connection refused');
@@ -185,7 +185,7 @@ describe('Health Routes', () => {
       expect(response.statusCode).toBe(503);
     });
 
-    it('should include socket-io status', async () => {
+    it('reports no socket-io service', async () => {
       mockedMlClient.healthCheck.mockResolvedValue({
         status: 'healthy',
         models_loaded: 1,
@@ -198,11 +198,7 @@ describe('Health Routes', () => {
         url: '/health/detailed',
       });
 
-      const body = JSON.parse(response.body);
-      expect(body.services['socket-io']).toBeDefined();
-      expect(body.services['socket-io'].status).toBe('up');
-      expect(body.services['socket-io'].details.initialized).toBe(true);
-      expect(body.services['socket-io'].details.connectedClients).toBe(3);
+      expect(JSON.parse(response.body).services).not.toHaveProperty('socket-io');
     });
 
     it('should include version and uptime', async () => {

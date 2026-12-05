@@ -1,6 +1,6 @@
 /**
- * Boots the real server (src/main.ts) and pins its externally visible HTTP, WebSocket and
- * Socket.IO behaviour, so a framework upgrade cannot change it unnoticed.
+ * Boots the real server (src/main.ts) and pins its externally visible HTTP and WebSocket
+ * behaviour, so a framework upgrade cannot change it unnoticed.
  */
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import http from 'http';
@@ -127,8 +127,6 @@ beforeAll(async () => {
   for (let i = 0; i < 100; i++) {
     try {
       await request('GET', '/api');
-      // Socket.IO is attached right after listen resolves.
-      await new Promise((r) => setTimeout(r, 200));
       return;
     } catch {
       await new Promise((r) => setTimeout(r, 100));
@@ -505,123 +503,27 @@ describe('WebSocket /api/v1/ws', () => {
   });
 });
 
-describe('Socket.IO', () => {
-  const eio = '/socket.io/?EIO=4&transport=';
+describe('removed live updates path', () => {
+  const upgradeError = (target: string) =>
+    new Promise<string>((resolve) => {
+      const socket = new WebSocket(`ws://127.0.0.1:${port}${target}`);
+      socket.on('error', (error) => resolve(error.message));
+      socket.on('open', () => {
+        socket.terminate();
+        resolve('open');
+      });
+    });
 
-  /** A websocket that keeps every frame it saw, so a test can wait for one. */
-  function open(query: string, origin?: string) {
-    const socket = new WebSocket(`ws://127.0.0.1:${port}${eio}websocket${query}`, origin ? { origin } : {});
-    const frames: string[] = [];
-    let failure = '';
-    socket.on('message', (data) => frames.push(data.toString()));
-    socket.on('error', (error) => (failure = error.message));
-    socket.on('close', () => (failure ||= 'closed'));
-    return {
-      socket,
-      state: () => failure || (socket.readyState === WebSocket.OPEN ? 'open' : 'connecting'),
-      async frame(prefix: string) {
-        await vi.waitFor(() => {
-          expect(failure).toBe('');
-          expect(frames.map((f) => f.slice(0, prefix.length))).toContain(prefix);
-        }, 3000);
-        return frames.find((f) => f.startsWith(prefix))!;
-      },
-    };
-  }
-
-  /** Subscribes, lets the real manager broadcast and waits for it on this websocket. */
-  async function receivesBroadcast(client: ReturnType<typeof open>) {
-    const { socketIOManager } = await import('../../services/socket-io-manager');
-    client.socket.send('42["subscribe_training"]');
-    await client.frame('42["subscribed"');
-    socketIOManager.sendTrainingUpdate({ jobId: 'job-1', status: 'running', progress: 50 });
-    expect(await client.frame('42["training_progress"')).toContain('"jobId":"job-1"');
-    // The HTTP page that used to follow the 101 arrives a moment later.
-    await new Promise((r) => setTimeout(r, 500));
-    expect(client.state()).toBe('open');
-  }
-
-  it('completes the polling handshake', async () => {
-    const reply = await request('GET', `${eio}polling`);
-    expect(reply.status).toBe(200);
-    expect(reply.body.startsWith('0{')).toBe(true);
+  it('gives no polling session', async () => {
+    const reply = await request('GET', '/socket.io/?EIO=4&transport=polling');
+    expect(reply.body.startsWith('0{')).toBe(false);
+    expect(reply.body).not.toContain('"sid"');
   });
 
-  it('serves a direct websocket connection that receives broadcasts', async () => {
-    const client = open('');
-    await client.frame('0{');
-    client.socket.send('40');
-    await client.frame('42["connected"');
-    await receivesBroadcast(client);
-    client.socket.terminate();
-  });
-
-  it('upgrades a polling session to websocket and receives broadcasts there', async () => {
-    const { sid } = JSON.parse((await request('GET', `${eio}polling`)).body.slice(1));
-    await request('POST', `${eio}polling&sid=${sid}`, { body: '40' });
-    const client = open(`&sid=${sid}`);
-    await vi.waitFor(() => expect(client.state()).toBe('open'));
-    client.socket.send('2probe');
-    await client.frame('3probe');
-    client.socket.send('5');
-    await receivesBroadcast(client);
-    client.socket.terminate();
-  });
-
-  it('accepts a websocket handshake without origin, from its own host or from a listed origin', async () => {
-    for (const origin of [undefined, `http://127.0.0.1:${port}`, 'http://localhost:5173']) {
-      const client = open('', origin);
-      await client.frame('0{');
-      await new Promise((r) => setTimeout(r, 300));
-      expect([origin, client.state()]).toEqual([origin, 'open']);
-      client.socket.terminate();
-    }
-  });
-
-  it('refuses a websocket handshake from a foreign or unreadable origin and keeps serving', async () => {
-    for (const origin of ['https://elsewhere.example', 'null']) {
-      const client = open('', origin);
-      await vi.waitFor(() => expect(client.state()).not.toBe('connecting'));
-      expect([origin, client.state()]).toEqual([origin, 'Unexpected server response: 400']);
-    }
+  it('treats a websocket upgrade there like any unknown path and keeps serving', async () => {
+    const unknown = await upgradeError('/not-a-socket');
+    expect(unknown).toBe('Unexpected server response: 200');
+    expect(await upgradeError('/socket.io/?EIO=4&transport=websocket')).toBe(unknown);
     expect((await request('GET', '/api')).status).toBe(200);
-  });
-
-  it('gives a foreign origin no CORS access to the polling handshake', async () => {
-    const reply = await request('GET', `${eio}polling`, { headers: { origin: 'https://elsewhere.example' } });
-    expect(reply.status).toBe(200);
-    expect(reply.body.startsWith('0{')).toBe(true);
-    expect(reply.headers['access-control-allow-origin']).toBeUndefined();
-  });
-
-  it('leaves upgrades on other paths to Fastify', async () => {
-    const socket = new WebSocket(`ws://127.0.0.1:${port}/not-a-socket`);
-    const error = await new Promise<string>((resolve) => socket.on('error', (e) => resolve(e.message)));
-    expect(error).toBe('Unexpected server response: 200');
-  });
-
-  it('compares origins by host and by the listed origins', async () => {
-    const { isAllowedOrigin, parseOriginList } = await import('../../services/socket-io-manager');
-    const listed = parseOriginList('https://a.example, https://b.example');
-    expect(listed).toEqual(['https://a.example', 'https://b.example']);
-    expect(parseOriginList(undefined)).toEqual(['http://localhost:5173', 'http://localhost:3000']);
-    expect(parseOriginList('')).toEqual([]);
-    const allowed: [string | undefined, string | undefined][] = [
-      [undefined, 'app.example'],
-      ['https://b.example', 'app.example'],
-      ['http://app.example', 'App.Example:80'],
-      ['https://app.example', 'app.example:443'],
-      ['https://app.example:8443', 'app.example:8443'],
-    ];
-    const refused: [string | undefined, string | undefined][] = [
-      ['null', 'app.example'],
-      ['', 'app.example'],
-      ['https://app.example:8443', 'app.example'],
-      ['https://app.example.elsewhere.example', 'app.example'],
-      ['https://elsewhere.example', undefined],
-      ['https://app.example', 'elsewhere@app.example'],
-    ];
-    for (const [origin, host] of allowed) expect([origin, host, isAllowedOrigin(origin, host, listed)]).toEqual([origin, host, true]);
-    for (const [origin, host] of refused) expect([origin, host, isAllowedOrigin(origin, host, listed)]).toEqual([origin, host, false]);
   });
 });
