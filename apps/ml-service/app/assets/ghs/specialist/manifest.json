@@ -3847,7 +3847,7 @@
         },
         "provenance": {
           "recordId": "8710552001005-08720065008323-056",
-          "sourceURL": "https://media.stage.example.com/8710552001005/PACKAGING_ARTWORK/1111111/08720065008323/056/8033cc057e1f85614416f7e54abb55dd9989282ec3a3563b663fe8f8a112b245.pdf",
+          "sourceURL": "https://media.stage.xxtract.com/8710552001005/PACKAGING_ARTWORK/1111111/08720065008323/056/8033cc057e1f85614416f7e54abb55dd9989282ec3a3563b663fe8f8a112b245.pdf",
           "originalSha256": "8033cc057e1f85614416f7e54abb55dd9989282ec3a3563b663fe8f8a112b245",
           "originalPath": "/Users/frisovanweelden/Documents/projects/logoRecognition/_bmad-output/planning-artifacts/research/ghs-sources-20261004/prod/originals/08720065008323-label-52354.pdf",
           "sourceKind": "label",

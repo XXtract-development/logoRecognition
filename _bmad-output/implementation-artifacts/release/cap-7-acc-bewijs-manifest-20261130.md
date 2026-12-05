@@ -244,7 +244,7 @@ Gemeten `meta.generatedAt` vooraf: 069995 = `2026-04-01T11:11:49+02:00`; 088286 
 6. Schakelaar na afloop weer uit (standaard).
 
 > [!warning] Versies opnieuw meten vóór stap 2
-> Sinds het opstellen draaien op ACC nieuwere versies (andere sessie, afhankelijkheden bijgewerkt): aiService `e35deaf` (bevat `c935ca1`, vervolg CAP-9: logcodes `ACCREDITATION_MODULE_SHAPE` en altijd `ACCREDITATION_NOT_ALLOWED`) en logoRecognition `c89dd45` (bevat `f8317fc`). VERIFIED 1-12 via `docker ps` op ACC-server. Schakelaar nog afwezig. De verwachte image in stap 2 is dus de dan draaiende versie, niet `b3c396a`.
+> Sinds het opstellen draaien op ACC nieuwere versies (andere sessie, afhankelijkheden bijgewerkt): aiService `e35deaf` (bevat `c935ca1`, vervolg CAP-9: logcodes `ACCREDITATION_MODULE_SHAPE` en altijd `ACCREDITATION_NOT_ALLOWED`) en logoRecognition `c89dd45` (bevat `f8317fc`). VERIFIED 1-12 via `docker ps` op de ACC-server. Schakelaar nog afwezig. De verwachte image in stap 2 is dus de dan draaiende versie, niet `b3c396a`.
 
 ## Niet geverifieerd
 

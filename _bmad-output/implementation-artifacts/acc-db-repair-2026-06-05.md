@@ -1,6 +1,6 @@
 # ACC-database herstel — 2026-06-05
 
-**Aanleiding:** ACC-database (`logo_recognition` op ACC-DB-server, <intern-ip>) gerestored met backup van 2026-06-04; die bleek schema-only (Epic 7-niveau, 0 rijen behalve 1 user; `pg_stat_user_tables.n_tup_ins=0` bewees dat er nooit data is ingeladen). Epic 8-tabellen ontbraken (deploy-pad draaide geen migraties; `_prisma_migrations` bestond niet). MinIO-data op de Storage Box was al sinds april leeg — beelddata heeft nooit op ACC gestaan.
+**Aanleiding:** ACC-database (`logo_recognition` op de ACC-DB-server, <intern-ip>) gerestored met backup van 2026-06-04; die bleek schema-only (Epic 7-niveau, 0 rijen behalve 1 user; `pg_stat_user_tables.n_tup_ins=0` bewees dat er nooit data is ingeladen). Epic 8-tabellen ontbraken (deploy-pad draaide geen migraties; `_prisma_migrations` bestond niet). MinIO-data op de Storage Box was al sinds april leeg — beelddata heeft nooit op ACC gestaan.
 
 ## Uitgevoerd (met akkoord gebruiker)
 
@@ -20,5 +20,5 @@
       FOREIGN KEY (reference_logo_id) REFERENCES reference_logos(id) ON DELETE CASCADE ON UPDATE CASCADE;
   ```
 - [ ] **Migratiestrategie 0007/0008 (Epic 9) — open keuze gebruiker** (werkregel 2026-06-05: geen migratie-uitvoering zonder expliciete toestemming per geval): (a) handmatig per release na review + akkoord, of (b) eenmalig expliciet akkoord voor `migrate deploy` in container-startup. Voor te leggen bij de Epic 9 merge-voorbereiding.
-- [ ] **Backup-bron verifiëren** op ACC-DB-server: waarom was de dump van 2026-06-04 schema-only? (actie gebruiker/beheer)
+- [ ] **Backup-bron verifiëren** op de ACC-DB-server: waarom was de dump van 2026-06-04 schema-only? (actie gebruiker/beheer)
 - [ ] **Data heropbouwen**: users/seeds, referentiebibliotheek (7.3), daarna trainingsdata via de Epic 8 artwork-importpipeline; model trainen via Epic 9

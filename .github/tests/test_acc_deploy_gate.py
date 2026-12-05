@@ -79,7 +79,8 @@ class WaitScriptTests(unittest.TestCase):
         query = calls.splitlines()[0]
         for part in (f'head_sha={SHA}', 'branch=acc', 'event=push'):
             self.assertIn(part, query)
-        self.assertIn('filter=latest', calls)
+        self.assertNotIn('filter=latest', query)  # the runs endpoint has no filter
+        self.assertIn('/jobs?filter=latest', calls)
 
     def test_a_job_that_did_not_succeed_blocks_and_names_the_recovery(self):
         for job in JOBS:
@@ -125,6 +126,14 @@ class WaitScriptTests(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertNotIn('runs/7/', calls)
 
+    def test_failed_reads_of_both_kinds_count_together(self):
+        # One jobs read fails, then four runs reads: five failed reads in a row, so the wait ends
+        # before the recovering answers are reached.
+        code, out, _ = self.run_script({
+            'runs': [run_list((7, 'in_progress'))] + ['ERR'] * 4 + [run_list((7, 'in_progress'))],
+            'jobs-7': ['ERR', job_list()]}, WAIT_SECONDS='20', RUN_APPEAR_SECONDS='20')
+        self.assertEqual(code, 1, out)
+
     def test_four_failed_reads_in_a_row_are_survived(self):
         code, out, _ = self.run_script({'runs': ['ERR'] * 4 + [run_list((7, 'completed'))],
                                         'jobs-7': [job_list()]}, WAIT_SECONDS='20', RUN_APPEAR_SECONDS='20')
@@ -145,6 +154,8 @@ class WaitScriptTests(unittest.TestCase):
             'jobs not json': {'runs': good, 'jobs-7': ['<html>']},
             'jobs without field': {'runs': good, 'jobs-7': ['{"message":"x"}']},
             'empty answer': {'runs': ['']},
+            'job without status': {'runs': good, 'jobs-7': [json.dumps({'jobs': [
+                {'name': name, 'conclusion': 'success'} for name in JOBS]})]},
         }.items():
             with self.subTest(name):
                 code, out, _ = self.run_script(answers)

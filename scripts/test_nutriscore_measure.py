@@ -13,11 +13,11 @@ def test_base_url_comes_from_the_environment(monkeypatch):
     import importlib
 
     monkeypatch.delenv("LOGO_BASE_URL", raising=False)
-    assert importlib.reload(m).BASE == "http://localhost:8010"
+    assert importlib.reload(m).BASE == "http://localhost:8000"
     monkeypatch.setenv("LOGO_BASE_URL", "https://logo.example.com/")
     assert importlib.reload(m).BASE == "https://logo.example.com"
     monkeypatch.setenv("LOGO_BASE_URL", "")
-    assert importlib.reload(m).BASE == "http://localhost:8010"
+    assert importlib.reload(m).BASE == "http://localhost:8000"
     monkeypatch.undo()
     importlib.reload(m)
 

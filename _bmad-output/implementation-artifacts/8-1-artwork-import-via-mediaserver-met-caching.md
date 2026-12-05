@@ -43,7 +43,7 @@ so that de detectie-pipeline een betrouwbare, eigen voorraad artwork heeft zonde
 ### ⚠️ Epic 7-learnings (verplicht toepassen)
 
 1. **Dubbele schema-bron:** Prisma-schema ÉN `infrastructure/docker/postgres/init.sql` beide bijwerken — de ML-service leest via asyncpg raw SQL
-2. **Deploy-les van 2026-06-04:** het deployproces draait GEEN Prisma-migraties. Na merge: migratie handmatig op ACC-DB-server (`ssh ACC-DB-server, sudo -u postgres psql -d logo_recognition`) én **GRANT niet vergeten**: `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE artwork_imports TO logorecognition;` (Epic 7 faalde hier eerst op: "permission denied")
+2. **Deploy-les van 2026-06-04:** het deployproces draait GEEN Prisma-migraties. Na merge: migratie handmatig op de ACC-DB-server (`ssh ACC-DB-server, sudo -u postgres psql -d logo_recognition`) én **GRANT niet vergeten**: `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE artwork_imports TO logorecognition;` (Epic 7 faalde hier eerst op: "permission denied")
 3. **JSONB:** altijd `json.dumps`/Prisma-Json — nooit `str()` (Epic 7 review-finding #1)
 4. **ATDD = contract:** response-shapes exact volgens artwork-pipeline.routes.test.ts; error-teksten route-level `{ error: '...' }`
 5. **Externe caller-conventie:** mediaserver-calls in een eigen service-module (`apps/api/src/services/mediaserver-client.ts`) met timeout + nette foutafhandeling — volg het ml-client.ts-patroon (axios, logging, MLServiceError-equivalent)

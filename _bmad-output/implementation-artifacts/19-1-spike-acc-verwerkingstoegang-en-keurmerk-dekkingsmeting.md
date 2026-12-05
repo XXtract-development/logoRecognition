@@ -46,7 +46,7 @@ zodat **de bouwstories (19.2-19.4) op een bewezen toegangsroute en echte dekking
 
 ### Bindende beslissingen / context (geverifieerd 2026-07-04, deze sessie)
 - **Bestanden staan al op ACC** (rsync juni 2026, besluit-39k-toegang): `/mnt/<storage>/acc/TXmedia` (84k bestanden / 163 GB). Blokkade is de **index + declaraties op ACC**, niet de bestanden.
-- **Gap 1 (index):** ACC-media-index = MySQL `xxtractdbmedia.media` op ACC-DB-server (<intern-ip>); discovery `/uploaded?gtin=` geeft `active:[]` voor de verse corpus. Prod-index = zelfde DB-naam op PROD-DB-server (<intern-ip>).
+- **Gap 1 (index):** ACC-media-index = MySQL `xxtractdbmedia.media` op de ACC-DB-server (<intern-ip>); discovery `/uploaded?gtin=` geeft `active:[]` voor de verse corpus. Prod-index = zelfde DB-naam op de PROD-DB-server (<intern-ip>).
 - **Gap 2 (declaraties):** ACC-catalog geeft 200 voor geïmporteerde GTINs, mist baseline voor de verse; prod `application.tradeItems` (Mongo) heeft ze wél. `_id`-formaat `{gln}-{gtin14}-{targetMarket}`.
 - **Corpus:** prod `/media/Xmedia/{GLN}/label/{mediaId}/{hash}.pdf|.png` — 151 GLNs/partijen, ~12.526 GTINs, ~39k bestanden. Eén GLN (`8710105000004`) heeft al 2213 producten in tradeItems.
 - **App-config (Route A):** `MEDIASERVER_DOMAIN` (`apps/api/src/services/mediaserver-client.ts:80`, default `media.acc.example.com`, `/uploaded` zonder API-key) en `CATALOG_API_BASE`+`CATALOG_API_KEY` (`apps/api/src/services/t3777-declarations.ts:69`, default `catalog.acc.example.com`).
@@ -65,7 +65,7 @@ _(in te vullen bij uitvoering)_
 
 ### Spike-bevindingen deel 1 — ROUTEBESLUIT (2026-07-04, read-only)
 
-**Route A is haalbaar en aanbevolen.** De prod-media-503 was een rode haring: `media.xxtract.com` (503) en `catalog.xxtract.com` (000) zijn dode legacy-hosts. De **echte werkende prod-endpoints draaien op `.stage.xxtract.com`** (ondanks "stage" draaien ze op PROD-server en serveren de echte `/media/Xmedia`-corpus; traefik-Host = `media.stage.example.com`):
+**Route A is haalbaar en aanbevolen.** De prod-media-503 was een rode haring: `media.xxtract.com` (503) en `catalog.xxtract.com` (000) zijn dode legacy-hosts. De **echte werkende prod-endpoints draaien op `.stage.xxtract.com`** (ondanks "stage" draaien ze op de PROD-server en serveren de echte `/media/Xmedia`-corpus; traefik-Host = `media.stage.example.com`):
 
 - `https://media.stage.example.com/uploaded?gtin=…` → **HTTP 200 met echte artwork** (geverifieerd op 3 GTINs met bekende artwork: active-arrays met previewUrl/fileName/thumbnailUrl).
 - `https://catalog.stage.example.com/api/tradeitemxml/…` → **HTTP 401** (host werkt, alleen prod-key nodig).

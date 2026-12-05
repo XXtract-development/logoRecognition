@@ -39,7 +39,7 @@ JOB_PARSER='
 import json, sys
 run_status, names = sys.argv[1], sys.argv[2:]
 try:
-    jobs = {job["name"]: job for job in json.load(sys.stdin)["jobs"]}
+    jobs = {job["name"]: (job["status"], job.get("conclusion")) for job in json.load(sys.stdin)["jobs"]}
 except (ValueError, KeyError, TypeError):
     sys.exit(2)
 pending = False
@@ -50,35 +50,34 @@ for name in names:
             print(f"fail: job {name} is missing from the completed run")
             sys.exit(0)
         pending = True
-    elif job.get("status") != "completed":
-        pending = True
-    elif job.get("conclusion") != "success":
-        conclusion = job.get("conclusion")
-        print(f"fail: job {name} ended with {conclusion}")
-        sys.exit(0)
+    else:
+        status, conclusion = job
+        if status != "completed":
+            pending = True
+        elif conclusion != "success":
+            print(f"fail: job {name} ended with {conclusion}")
+            sys.exit(0)
 print("pending" if pending else "ok")
 '
 
-runs_fails=0
-jobs_fails=0
+read_fails=0
 body=""
-# One API read into $body; $2 is "runs" or "jobs". Five failed reads of the same kind in a row end the wait.
+# One API read into $body. Five failed reads in a row, of either kind, end the wait. Only a
+# successful jobs read, or a successful runs read that finds no run, clears the count.
 read_api() {
-  local n
   if body=$(gh api "$1"); then
-    if [[ "$2" == runs ]]; then runs_fails=0; else jobs_fails=0; fi
     return 0
   fi
-  if [[ "$2" == runs ]]; then runs_fails=$((runs_fails + 1)); n=$runs_fails; else jobs_fails=$((jobs_fails + 1)); n=$jobs_fails; fi
-  echo "API read failed ($n in a row): $1" >&2
-  (( n >= MAX_FAILED_READS )) && fail "Five failed API reads in a row; giving up."
+  read_fails=$((read_fails + 1))
+  echo "API read failed ($read_fails in a row): $1" >&2
+  (( read_fails >= MAX_FAILED_READS )) && fail "Five failed API reads in a row; giving up."
   return 1
 }
 
 start=$SECONDS
 first_seen=""
 while :; do
-  if ! read_api "repos/$REPO/actions/workflows/ci-cd.yml/runs?head_sha=$DEPLOY_SHA&branch=acc&event=push&filter=latest&per_page=20" runs; then
+  if ! read_api "repos/$REPO/actions/workflows/ci-cd.yml/runs?head_sha=$DEPLOY_SHA&branch=acc&event=push&per_page=20"; then
     sleep "$POLL_SECONDS"
     continue
   fi
@@ -86,6 +85,7 @@ while :; do
     fail "The answer for the CI run of $DEPLOY_SHA is not the expected JSON."
   fi
   if [[ "$run" == "none" ]]; then
+    read_fails=0
     (( SECONDS - start >= RUN_APPEAR_SECONDS )) && fail "No push run of ci-cd.yml on acc for $DEPLOY_SHA within ${RUN_APPEAR_SECONDS} seconds."
     sleep "$POLL_SECONDS"
     continue
@@ -94,10 +94,11 @@ while :; do
   [[ -n "$first_seen" ]] || first_seen=$SECONDS
   (( SECONDS - first_seen >= WAIT_SECONDS )) && fail "The test jobs of run $run_id did not finish within ${WAIT_SECONDS} seconds."
 
-  if ! read_api "repos/$REPO/actions/runs/$run_id/jobs?filter=latest&per_page=100" jobs; then
+  if ! read_api "repos/$REPO/actions/runs/$run_id/jobs?filter=latest&per_page=100"; then
     sleep "$POLL_SECONDS"
     continue
   fi
+  read_fails=0
   if ! verdict=$(printf '%s' "$body" | python3 -c "$JOB_PARSER" "$run_status" "${REQUIRED_JOBS[@]}"); then
     fail "The answer for the jobs of run $run_id is not the expected JSON."
   fi

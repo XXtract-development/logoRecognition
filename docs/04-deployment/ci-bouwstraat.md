@@ -72,10 +72,10 @@ commit, dan verschuift `move-acc-deploy-branch.sh` niets voor deze commit.
 ## Verificatie na een uitrol (app én ml-service)
 
 1. Coolify → app → Deployments: er staat een webhook-uitrol van tak `acc-deploy` op de merge-SHA.
-2. Beide containers op ACC-server draaien het image van die commit:
+2. Beide containers op de ACC-server draaien het image van die commit:
 
    ```bash
-   ssh ACC-server 'for c in $(docker ps --format "{{.Names}}" | grep -E "^(app|ml-service)-qsoo"); do
+   ssh ACC-server 'for c in $(docker ps --format "{{.Names}}" | grep -E "^(app|ml-service)-<app-id>"); do
      echo "$c $(docker inspect "$c" --format "{{index .Config.Labels \"org.opencontainers.image.revision\"}} {{.Config.Image}}")"
    done'
    # beide regels: revision = merge-SHA, en image eindigt op :<merge-sha>
@@ -128,7 +128,7 @@ Die volgende push moet aantonen:
 
 - (a) GitHub stuurt de push-webhook ook als de workflow de tak verschuift, en Coolify start een
   webhook-uitrol voor `acc-deploy`;
-- (b) app en ml-service op ACC-server draaien images met `org.opencontainers.image.revision` =
+- (b) app en ml-service op de ACC-server draaien images met `org.opencontainers.image.revision` =
   `SOURCE_COMMIT` = merge-SHA, de `.env` van de app bevat precies één `SOURCE_COMMIT`, en de env van
   de app-container toont `LOGO_IMAGE_TAG` leeg;
 - (c) blijft de webhook uit, dan is de workflow groen en komt er geen uitrol; handmatig uitrollen in
@@ -147,7 +147,7 @@ Leg de uitkomst (run-ID, Coolify-uitrol, `docker inspect`-uitvoer) vast in
   codeversie `SOURCE_COMMIT` volgt, per constructie de commit van het image. De Coolify-env
   `LOGO_IMAGE_TAG` mag blijven staan (alleen nodig voor een rollback naar een SHA van vóór deze
   wijziging); verwijderen mag, maar hoeft niet.
-- GHCR-pull op ACC-server: bestaande registry-login op de host. Opvolgpunt (least-privilege): vervangen
+- GHCR-pull op de ACC-server: bestaande registry-login op de host. Opvolgpunt (least-privilege): vervangen
   door een token met uitsluitend pull-rechten op deze packages. Reproduceer nooit docker-config-inhoud
   in docs/logs.
 

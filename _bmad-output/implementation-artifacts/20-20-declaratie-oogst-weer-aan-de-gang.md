@@ -295,7 +295,7 @@ en is alle kennis over "al nagekeken" verdwenen.
 - [Source: apps/api/scripts/backfill-gln-from-tradeitems.ts, apps/ml-service/scripts/correct_nutriscore_labels.py — precedent voor dry-run-als-standaard]
 - [Source: _bmad-output/planning-artifacts/research/oogst-voorraad-2026-08-18.md — onderzoek dat dezelfde stilstand al analyseerde]
 - [Source: _bmad-output/implementation-artifacts/20-19-declaraties-uit-de-tradeitem-database.md — de story die de index liet groeien]
-- [Source: `/usr/local/bin/keurmerk-harvest.sh` op ACC-server — de enige planning, en hij start de volume-oogst]
+- [Source: `/usr/local/bin/keurmerk-harvest.sh` op de ACC-server — de enige planning, en hij start de volume-oogst]
 
 ## Aandachtspunt voor een eigen story: de suites zijn belastinggevoelig
 

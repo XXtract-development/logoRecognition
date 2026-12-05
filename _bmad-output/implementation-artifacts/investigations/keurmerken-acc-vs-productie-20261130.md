@@ -60,7 +60,7 @@ productie zijn 4 velden gevuld:
 ## Hoe gemeten (herbruikbaar)
 
 Alle queries draaien alleen-lezen: op productie met `psql`, op ACC in een `READ ONLY` transactie via
-`run_sql.py` (psycopg2 in de ml-service-container, omdat de ACC-database op ACC-DB-server staat zonder
+`run_sql.py` (psycopg2 in de ml-service-container, omdat de ACC-database op de ACC-DB-server staat zonder
 docker). De bestanden staan in [keurmerken-acc-vs-productie-20261130/](keurmerken-acc-vs-productie-20261130/).
 
 ```sql

@@ -1,6 +1,6 @@
 # Meetrapport 12.24 — Embedding-shoot-out (offline, eigen data)
 
-Datum: 2026-07-15 · wegwerp-container van het productie-image op ACC-server,
+Datum: 2026-07-15 · wegwerp-container van het productie-image op de ACC-server,
 getemperd (threads=3), read-only. Baseline via de échte `model_manager`
 (productie-exact). Set: de bevroren 244 actieve referentie-crops (43 codes,
 185 GTIN-groepen); evaluatie **leave-one-GTIN-out** (geen zelf-lek), 227
@@ -63,5 +63,5 @@ CPU-kosten.
 - Vervolg-inzet verschuift naar wat wél bewezen werkt: per-familie heads
   (12.22-patroon; 12.25 A2-vangnet) en referentie-kwaliteit/dekking.
 
-*Artefacten: `/tmp/shootout/` op ACC-server (refs+manifest+embeddings+stats),
+*Artefacten: `/tmp/shootout/` op de ACC-server (refs+manifest+embeddings+stats),
 scripts `shootout_embed.py`/`shootout_eval.py` (scratchpad), log embed_log.txt.*

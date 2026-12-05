@@ -5,7 +5,7 @@ Datum: 2026-06-07 · Opsteller: Mary (BA) · Beslisser: Friso (PO)
 > **BESLOTEN 2026-06-07: OPTIE A (akkoord Friso).** Uitvoering gestart dezelfde dag:
 > - Corpus: 41.717 bestanden / 12.526 GTIN's (74% jpg, 24% pdf, 1,6% png) — bron: media-DB-query (fileSize-kolom is volledig NULL; omvang via schijfmeting: totale Xmedia-boom 282 GB; artwork-subset definitief gemeten: **163,3 GB / 83.703 fysieke bestanden** — meerdere resolutie-varianten per DB-record)
 > - Schijfruimte ACC: ruim voldoende — Storage Box 906 GB vrij vs. worst-case ±2×282 GB voor bron+cache
-> - Route: PROD-server en ACC-server mounten DEZELFDE Hetzner Storage Box → rsync op PROD-server van `/media/Xmedia/{gln}/PACKAGING_ARTWORK` naar `/mnt/<storage>/acc/TXmedia/` (≡ ACC-server `/mnt/<storage>/TXmedia`, de bron van de ACC-mediaserver). Artwork-only, structuurbehoudend, géén --delete; nohup + log `/tmp/artwork-sync.log` op PROD-server
+> - Route: PROD-server en ACC-server mounten DEZELFDE Hetzner Storage Box → rsync op de PROD-server van `/media/Xmedia/{gln}/PACKAGING_ARTWORK` naar `/mnt/<storage>/acc/TXmedia/` (≡ ACC-server `/mnt/<storage>/TXmedia`, de bron van de ACC-mediaserver). Artwork-only, structuurbehoudend, géén --delete; nohup + log `/tmp/artwork-sync.log` op de PROD-server
 
 ## Feiten
 

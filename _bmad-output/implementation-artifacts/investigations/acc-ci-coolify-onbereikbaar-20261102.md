@@ -28,9 +28,9 @@ infrastructuurkeuze; die keuze ligt bij Friso.
 ## Case Info
 
 - Trigger: zie frontmatter. Laatste mislukte run 41193683416 (31-10 11:52Z).
-- Omgeving: ACC (Coolify-host coolify.xxtract.com; app `<app-id>` draait op ACC-server).
+- Omgeving: ACC (Coolify-host coolify.xxtract.com; app `<app-id>` draait op de ACC-server).
 - Methode: GitHub-runlogs, DNS, externe TCP-proeven via check-host.net (8 + 4×5 knooppunten),
-  read-only SSH op coolify-host en ACC-server, read-only SELECT op de Coolify-database.
+  read-only SSH op de coolify-host en ACC-server, read-only SELECT op de Coolify-database.
 - Klok: alles in UTC (journald `-o short-iso`, Coolify-DB `created_at` in UTC, GitHub in Z).
 - **Schrijfacties uitgevoerd: geen.** Geen wijziging aan servers, firewall, Coolify, DNS of secrets.
 
@@ -57,7 +57,7 @@ infrastructuurkeuze; die keuze ligt bij Friso.
 | E17 | coolify-registry / coolify-project | `manifest-acc-hostbewaking.md` r.19 | Eigen eerdere meting: "ACC-server heeft geen Hetzner-firewall (een dichte poort weigert direct), ACC-DB-server wel (stilte op poort 9100)". Stilte = handtekening Hetzner Cloud Firewall. |
 | E18 | ACC-server / coolify-host | `curl http://<intern-ip>:8000/api/health` | 200 vanaf beide: Coolify-API is via het privénetwerk bereikbaar. |
 | E19 | GitHub | `gh repo view XXtract-development/logoRecognition --json visibility` | `PUBLIC`. |
-| E21 | Internet | check-host.net `check-tcp?host=<server-ip>:22&max_nodes=4` | 4/4 (at, hk, jp, nl) verbonden: SSH op ACC-server is van buiten bereikbaar (premisse optie A). |
+| E21 | Internet | check-host.net `check-tcp?host=<server-ip>:22&max_nodes=4` | 4/4 (at, hk, jp, nl) verbonden: SSH op de ACC-server is van buiten bereikbaar (premisse optie A). |
 | E20 | Lokaal | `grep -l -E "api/v1/(deploy\|applications)" ~/Documents/projects/*/.github/workflows/*.y*ml` | Treffer in `HR-portal/.github/workflows/build-push.yml` — bij nalezing (E27) is dat de **ArgoCD**-API, niet Coolify. Valse treffer. |
 
 ## Confirmed Findings
@@ -65,7 +65,7 @@ infrastructuurkeuze; die keuze ligt bij Friso.
 - VERIFIED: de runner faalt op TCP-niveau (connect-timeout), niet op token, URL of HTTP-status (E2, E3).
 - VERIFIED: workflow en secrets zijn sinds de laatste geslaagde run niet gewijzigd (E3).
 - VERIFIED: coolify.xxtract.com is vanaf willekeurige internetadressen onbereikbaar op 22/80/443/8000, terwijl andere Hetzner-servers via dezelfde proefroute wél bereikbaar zijn (E7, E8, E9).
-- VERIFIED: vanaf kantoor en vanaf ACC-server werkt dezelfde URL (E5, E6).
+- VERIFIED: vanaf kantoor en vanaf de ACC-server werkt dezelfde URL (E5, E6).
 - VERIFIED: de server zelf filtert niets (E10, E11).
 - VERIFIED: internetverkeer naar de host stopte op 21-10-2026 tussen 15:33Z en het einde van die dag; sindsdien alleen allowlist-bronnen (E12, E13).
 - VERIFIED: GitHub-webhooks bereiken Coolify nog steeds (E15).
@@ -100,7 +100,7 @@ infrastructuurkeuze; die keuze ligt bij Friso.
 
 | Optie | Wat het doet | Kost | Risico |
 |---|---|---|---|
-| A. Uitrolstap via ACC-server (SSH-sprong) | De workflow logt via SSH in op ACC-server (dat wél van buiten bereikbaar is) en roept daar de Coolify-API aan over het privénetwerk (<intern-ip>:8000). | Eén deploy-sleutel met beperkt commando op ACC-server, één GitHub-secret, kleine workflowwijziging. ~1 uur. | Een sleutel op een ACC-server in GitHub-secrets; met `command=`-beperking in `authorized_keys` kan hij alleen de uitrol starten. |
+| A. Uitrolstap via ACC-server (SSH-sprong) | De workflow logt via SSH in op de ACC-server (dat wél van buiten bereikbaar is) en roept daar de Coolify-API aan over het privénetwerk (<intern-ip>:8000). | Eén deploy-sleutel met beperkt commando op de ACC-server, één GitHub-secret, kleine workflowwijziging. ~1 uur. | Een sleutel op een ACC-server in GitHub-secrets; met `command=`-beperking in `authorized_keys` kan hij alleen de uitrol starten. |
 | B. Eigen runner binnen Hetzner | Een GitHub-runner op een Hetzner-server draait alleen de uitrolstap. | Runner installeren en onderhouden. ~2 uur. | De repository is **openbaar**: GitHub raadt eigen runners op openbare repositories af, omdat code uit vreemde pull requests erop kan draaien. |
 | C. Firewall openen voor GitHub Actions | GitHub's runner-adressen op de allowlist. | Duizenden wisselende adresblokken, wekelijks bijwerken. | Praktisch hetzelfde als open voor heel Azure; ondermijnt het dichtzetten. Afgeraden. |
 | D. Trekken in plaats van duwen | Een geplande taak binnen Hetzner kijkt periodiek of er een nieuw `acc`-image is en start dan zelf de uitrol. | Script + geplande taak op een server. ~2 uur. | Uitrol enkele minuten vertraagd; extra bewegend onderdeel. |
@@ -125,7 +125,7 @@ Besluit Friso (via coördinator): firewall blijft bewust dicht; los het op zoals
 | E28 | GitHub | `gh repo view … --json visibility`; `gh api repos/XXtract-development/logoRecognition/actions/permissions/fork-pr-contributor-approval` | logoRecognition is PUBLIC (dqs-service PRIVATE); fork-PR-goedkeuring staat op `first_time_contributors`. |
 
 - VERIFIED: de firewall heet `firewall-2` en laat op 443 alleen Hetzner-servers en GitHub-webhooks door (E24, bevestigd in de Hetzner-console door de auteur van PR #218).
-- VERIFIED: het enige patroon waarmee een GitHub-workflow na 21-10 de Coolify-API bereikt is de eigen runner op build-server (E24, E25, E26). Het tweede patroon — Coolify bouwt zelf op de webhook — draaide logoRecognition tot juni; CI-1 verliet het om 16 minuten bouwtijd en de race tussen webhook en Actions-build.
+- VERIFIED: het enige patroon waarmee een GitHub-workflow na 21-10 de Coolify-API bereikt is de eigen runner op de build-server (E24, E25, E26). Het tweede patroon — Coolify bouwt zelf op de webhook — draaide logoRecognition tot juni; CI-1 verliet het om 16 minuten bouwtijd en de race tussen webhook en Actions-build.
 - VERIFIED: de bestaande runner kan logoRecognition niet bedienen: hij is aan dqs-service gebonden (E26).
 - INFERENCE: een eigen runner op een **openbare** repository is uitvoerbaar voor code uit vreemde pull requests zodra die goedgekeurd worden. Met goedkeuring voor álle externe bijdragers en een job die alleen op een push naar `acc` draait is dat afgedekt; de goedkeuringsinstelling staat nu ruimer (E28).
 - Gekozen: het dqs-patroon (E24). De SHA-pin blijft ongewijzigd: dezelfde twee API-aanroepen, alleen vanaf een andere machine.
@@ -149,10 +149,10 @@ Besluit Friso (via coördinator): firewall blijft bewust dicht; los het op zoals
 |---|---|---|---|
 | E32 | GitHub | `gh api repos/XXtract-development/logoRecognition/rulesets`; `.../rules/branches/acc-deploy`; `.../branches/acc/protection` | `[]`, `[]`, 404 "Branch not protected": niets houdt een push van het workflow-token naar `acc-deploy` tegen. |
 | E33 | Coolify-DB | `select uuid,name,git_branch,coalesce(watch_paths,'<null>') from applications where deleted_at is null and (git_branch='acc-deploy' or uuid='<app-id>');` | Alleen de logo-app (`acc`, watch_paths `<null>`); geen app volgt `acc-deploy`. Tweede query: `select count(*) from environment_variables where resourceable_id=(select id from applications where uuid='<app-id>') and resourceable_type ilike '%Application' and key='SOURCE_COMMIT';` → `0` (van 72 variabelerijen); `LOGO_IMAGE_TAG` bestaat wel (gewoon + preview). |
-| E34 | Coolify-broncode (container `coolify`, beta.463) | `ApplicationDeploymentJob.php` r.2389-2397; `bootstrap/helpers/parsers.php` r.420-470 en 960-1050 | `SOURCE_COMMIT` = uitgecheckte commit, alleen als er geen gebruikersvariabele `SOURCE_COMMIT` is. De compose-parser registreert variabelen alleen uit `environment:` en `build.args`; `image:` gaat ongewijzigd naar docker compose (ook zichtbaar in de gerenderde compose op ACC-server: `${LOGO_IMAGE_TAG:-acc}` staat er letterlijk). |
+| E34 | Coolify-broncode (container `coolify`, beta.463) | `ApplicationDeploymentJob.php` r.2389-2397; `bootstrap/helpers/parsers.php` r.420-470 en 960-1050 | `SOURCE_COMMIT` = uitgecheckte commit, alleen als er geen gebruikersvariabele `SOURCE_COMMIT` is. De compose-parser registreert variabelen alleen uit `environment:` en `build.args`; `image:` gaat ongewijzigd naar docker compose (ook zichtbaar in de gerenderde compose op de ACC-server: `${LOGO_IMAGE_TAG:-acc}` staat er letterlijk). |
 
 - VERIFIED (broncode, E34): Coolify vult `SOURCE_COMMIT` zolang er geen gebruikersvariabele met die naam is (E33: 0), en registreert geen variabelen uit `image:`.
-- INFERENCE: een image-tag `${SOURCE_COMMIT:?…}` wordt daardoor uit de `.env` gevuld; niemand heeft dat op ACC-server al zien gebeuren. Te bewijzen bij de eerste echte run.
+- INFERENCE: een image-tag `${SOURCE_COMMIT:?…}` wordt daardoor uit de `.env` gevuld; niemand heeft dat op de ACC-server al zien gebeuren. Te bewijzen bij de eerste echte run.
 - INFERENCE: GitHub stuurt de push-webhook naar de Coolify-GitHub-App ook bij een ref-wijziging met het workflow-token (de documentatie sluit alleen nieuwe workflowruns uit). Te bewijzen bij de eerste echte run.
 
 - Status: route 1 gebouwd op tak `fix/ci-coolify-pin` (spec v3.3, bmad-build-spec `spec-ci-acc-deploy-branch.md`); eerste echte run nog te bewijzen.

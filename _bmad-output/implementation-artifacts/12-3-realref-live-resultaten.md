@@ -78,7 +78,7 @@ in `main.py` (commit 8b5fedc) zodat één worker herbouwt — deterministische 1
 
 ## Reproductie
 ```bash
-ML=$(ssh ACC-server "docker ps --format '{{.Names}}' | grep '^ml-service-qsookwow'")
+ML=$(ssh ACC-server "docker ps --format '{{.Names}}' | grep '^ml-service-<app-id>'")
 for s in realref_live.py spike_precision_probe.py spike_region_proposer.py; do
   ssh ACC-server "docker cp /tmp/$s $ML:/app/scripts/"; done
 ssh ACC-server "docker exec $ML /opt/venv/bin/python /app/scripts/realref_live.py measure --verdict /tmp/verdict-78.json --out /tmp/realref-live.json"

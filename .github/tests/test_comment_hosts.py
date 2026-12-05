@@ -93,7 +93,8 @@ INTERNAL = {
         re.I),
     "platform app identifier": re.compile(r"(?<![a-z0-9])[a-z][cgkosw048]{23}(?![a-z0-9])"),
     "database server name": re.compile(
-        r"\b(?!(?:maria|mongo|influx|couch|rocks|level|dynamo|arango|cockroach|example)db)[A-Z]?[a-z]+db\d{2}\b"),
+        r"\b(?!(?:maria|mongo|influx|couch|rocks|level|dynamo|arango|cockroach|example)db)[A-Z]?[a-z]+db\d{2}\b",
+        re.I),
     "storage mount path": re.compile(r"/mnt/[\w-]*storage[\w-]*", re.I),
 }
 IPV4 = re.compile(r"(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d.])")
@@ -106,6 +107,8 @@ EXCEPTIONS = {
     ".github/tests/fixtures/acc-minio-service.yml": "mirrors the ACC compose service",
     "scripts/deployment/production/": "production tooling checks exact production values",
     "apps/ml-service/app/assets/ghs/specialist/model.json": "released artifact: its checksum is the model's identity",
+    "apps/ml-service/app/assets/ghs/specialist/manifest.json": "released artifact metadata: its checksum is recorded in evaluation and release evidence",
+    "tests/validation/acceptatie-dataset/review-queue/annotate-mobile.html": "base64 image data: a random token matches the database shape",
 }
 SKIPPED = {"pnpm-lock.yaml"}
 

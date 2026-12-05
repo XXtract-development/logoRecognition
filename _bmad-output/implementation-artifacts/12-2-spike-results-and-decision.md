@@ -4,7 +4,7 @@ Status: **spike DONE** — alle vier acceptatiecriteria gemeten op ACC met de ec
 productie-componenten. Go/no-go en de fine-tuning-beslissing staan onderaan (AC4).
 
 Datum: 2026-06-09 · Branch: `acc` · ML-image: `4a6c54c` (ACC, container
-`ml-service-qsookwow…`) · Meetharnas: `apps/ml-service/scripts/spike_pipeline_eval.py`
+`ml-service-<app-id>`) · Meetharnas: `apps/ml-service/scripts/spike_pipeline_eval.py`
 (reuse van `propose_regions`, `model_manager.generate_embedding`,
 `db_service.find_similar_references`, `classify_crop`, en de echte
 `tile_image`/`prepare_scaled_templates`/`match_templates`).
@@ -229,7 +229,7 @@ build van het twee-traps-pad als A/B-migratie met per-klasse-cutover.
 
 ```bash
 # in de ACC ML-container (heeft cv2 + model + DB-env):
-C=$(docker ps --format '{{.Names}}' | grep '^ml-service-qsookwow')
+C=$(docker ps --format '{{.Names}}' | grep '^ml-service-<app-id>')
 docker exec $C /opt/venv/bin/python /app/scripts/spike_pipeline_eval.py \
   ac1 --image-key '<artwork-key>' --out /tmp/ac1.json
 docker exec $C /opt/venv/bin/python /app/scripts/spike_pipeline_eval.py \
@@ -241,6 +241,6 @@ docker exec $C /opt/venv/bin/python /app/scripts/spike_pipeline_eval.py \
 **Pinned omgeving (voor reproduceerbaarheid):** `torch 2.1.2+cu121`, `torchvision 0.16.2+cu121`,
 embedding-gewichten **`EfficientNet_B0_Weights.IMAGENET1K_V1`** (5,29M params), device CPU.
 Kanttekening: niet bit-reproduceerbaar buiten deze versies — de containernaam wisselt per deploy
-(ACC auto-deployt `acc`; her-resolven met `docker ps | grep ml-service-qsookwow`), de
+(ACC auto-deployt `acc`; her-resolven met `docker ps | grep ml-service-<app-id>`), de
 `/app/scripts`-kopieën zijn efemeer (her-`docker cp` na elke deploy), en torchvision-gewichten
 kunnen her-downloaden. Resultaten gemeten op image-tags `4a6c54c`/`84d7bcf` (ML-code identiek).

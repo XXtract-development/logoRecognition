@@ -4,13 +4,13 @@ Datum 2026-06-10. Vastgelegd na de migratie 0010 (`field_type` → GS1-codelijst
 
 ## Probleem
 De ACC-Postgres draait op **ACC-DB-server** (`<server-ip>` / intern `<intern-ip>:5432`, db
-`logo_recognition`). Directe SSH naar ACC-DB-server is **VPN-afhankelijk en flaky** — DDL via
+`logo_recognition`). Directe SSH naar de ACC-DB-server is **VPN-afhankelijk en flaky** — DDL via
 `ssh ACC-DB-server "sudo -u postgres psql ..."` werkt alleen als de VPN net aan staat. Dat is geen
 betrouwbare migratieroute.
 
 ## Oplossing (gekozen & uitgevoerd)
 De app-rol **`logorecognition`** is **owner** gemaakt van alle 24 tabellen in `public`
-(eenmalige `DO`-block via `sudo -u postgres` op ACC-DB-server, toen de VPN aan stond). Daardoor kan
+(eenmalige `DO`-block via `sudo -u postgres` op de ACC-DB-server, toen de VPN aan stond). Daardoor kan
 DDL voortaan via de **stabiele TCP-verbinding vanuit de app-container** (ACC-server `<intern-ip>`
 → `postgres:5432` interne netwerk) — **geen ACC-DB-server-SSH en geen VPN meer nodig**.
 

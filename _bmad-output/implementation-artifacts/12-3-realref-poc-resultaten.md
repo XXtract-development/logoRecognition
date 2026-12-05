@@ -53,7 +53,7 @@ Fine-tuning/backbone-ontdooien blijft **van tafel** — de embedding was nooit h
 
 ## Reproductie
 ```bash
-ML=$(ssh ACC-server "docker ps --format '{{.Names}}' | grep '^ml-service-qsookwow'")
+ML=$(ssh ACC-server "docker ps --format '{{.Names}}' | grep '^ml-service-<app-id>'")
 ssh ACC-server "docker exec $ML mkdir -p /app/scripts && docker cp /tmp/spike_iter2_realref_poc.py $ML:/app/scripts/ && docker cp /tmp/verdict-78.json $ML:/tmp/"
 ssh ACC-server "docker exec $ML /opt/venv/bin/python /app/scripts/spike_iter2_realref_poc.py --verdict /tmp/verdict-78.json --out /tmp/iter2-realref.json"
 ```

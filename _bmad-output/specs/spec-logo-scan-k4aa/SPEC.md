@@ -44,7 +44,7 @@ In de spike vond de huidige route (B0) vóór adjudicatie 20 van 161 top-15-pare
 
 - **CAP-9**
   - **intent:** De ml-service op ACC krijgt genoeg geheugen om de route tijdens proeven te draaien zonder dat werkers uitvallen.
-  - **success:** In `docker-compose.acc.yml` staat bij ml-service `deploy.resources.limits.memory: 12G` (was 8G); reservering (2G) en `docker-compose.prod.yml` (8G) ongewijzigd (toets). Onderbouwing: ACC-host 30 GB, 11 GB vrij (Friso, `free -g` op ACC-server, 31-10); ml-service nu 6,57/8 GiB met 3 werkers van 1,52/2,70/2,29 GB; SigLIP kost lokaal ±0,8 GB per werker → ±9 GB met de route aan.
+  - **success:** In `docker-compose.acc.yml` staat bij ml-service `deploy.resources.limits.memory: 12G` (was 8G); reservering (2G) en `docker-compose.prod.yml` (8G) ongewijzigd (toets). Onderbouwing: ACC-host 30 GB, 11 GB vrij (Friso, `free -g` op de ACC-server, 31-10); ml-service nu 6,57/8 GiB met 3 werkers van 1,52/2,70/2,29 GB; SigLIP kost lokaal ±0,8 GB per werker → ±9 GB met de route aan.
 
 ## Constraints
 

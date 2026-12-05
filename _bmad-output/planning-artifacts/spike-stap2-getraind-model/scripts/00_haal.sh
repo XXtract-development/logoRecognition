@@ -6,9 +6,9 @@
 # Sleutels staan alleen in de omgeving van de ml-service-container en worden nooit geprint.
 set -euo pipefail
 SCR="$1"; mkdir -p "$SCR/spike"
-C=ml-service-<app-id>-073152410606   # ml-service-container op ACC-host ACC-server
+C=ml-service-<app-id>-073152410606   # ml-service-container op de ACC-host ACC-server
 
-# 1. Gevalideerde, actieve trainingsuitsneden (ACC Postgres op ACC-DB-server, alleen SELECT)
+# 1. Gevalideerde, actieve trainingsuitsneden (ACC Postgres op de ACC-DB-server, alleen SELECT)
 ssh ACC-DB-server "sudo -u postgres psql -d logo_recognition -At -F \$'\t' -c \"select id, label, crop_path, provenance->>'sourceFile', provenance->>'method', confidence, created_at::date from training_data where active and validated and crop_path is not null order by label, created_at;\"" > "$SCR/training-data-actief.tsv"
 
 # 2. Actieve referenties (id, code, source, path) — de gedeactiveerde f1a85af9-… valt hier al buiten
