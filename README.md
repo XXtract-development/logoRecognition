@@ -29,8 +29,7 @@ logoRecognition/
 ├── backend/          # FastAPI + PyTorch + TensorFlow - ML Backend
 ├── packages/
 │   ├── shared/       # Shared TypeScript types
-│   ├── ui/           # Reusable React components
-│   └── ml/           # ML utilities
+│   └── ui/           # Reusable React components
 └── docs/             # Complete project documentation
 ```
 
@@ -48,7 +47,7 @@ logoRecognition/
 - **ORM:** Prisma 5.9.1
 - **Queue:** BullMQ 5.1.9
 - **Cache:** ioredis 5.3.2
-- **Monitoring:** Sentry + OpenTelemetry
+- **Monitoring:** Sentry
 
 ### ML Backend
 - **Framework:** FastAPI ≥0.100.0

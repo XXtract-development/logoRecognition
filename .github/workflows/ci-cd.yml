@@ -78,6 +78,9 @@ jobs:
       - name: Build web
         run: pnpm --filter @logo-recognition/web exec vite build
 
+      - name: Check service worker precache
+        run: node .github/scripts/check-sw-precache.mjs apps/web/dist
+
       - name: Run unit tests (Frontend)
         run: pnpm --filter @logo-recognition/web test:coverage
 

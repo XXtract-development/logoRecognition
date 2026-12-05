@@ -46,14 +46,6 @@
       "note": "Structure defined, source files empty"
     },
     {
-      "part_id": "ml",
-      "display_name": "ML Utilities",
-      "project_type_id": "library",
-      "root_path": "packages/ml/",
-      "primary_technology": "ONNX Runtime + TensorFlow.js",
-      "entry_points": ["src/optimization/onnxOptimizer.ts"]
-    },
-    {
       "part_id": "infrastructure",
       "display_name": "Infrastructure",
       "project_type_id": "infra",

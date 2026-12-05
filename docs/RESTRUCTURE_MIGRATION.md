@@ -130,10 +130,8 @@ Verplaatste scripts:
 **Doel:** Setup en implementatie scripts
 
 Verplaatste bestanden:
-- ✅ `setup_complete_implementation.sh` - Volledige setup
 - ✅ `implement_complete_frontend.sh` - Frontend implementatie
 - ✅ `implement_us035_039_complete.sh` - User stories 35-39
-- ✅ `implement_us035_to_039.sh` - Alternative US 35-39
 - ✅ `implement-a-plus-plus-grade.sh` - A++ features
 - ✅ `fix-sprint-1.sh` - Sprint 1 fixes
 - ✅ `fix-us-016-017-023.sh` - Specifieke fixes
@@ -335,8 +333,6 @@ bash scripts/qa/qa_validation_a_plus_plus.sh
 bash scripts/development/shrink_pngs.sh
 python scripts/development/run_category_migration.py
 
-# Setup
-bash scripts/setup/setup_complete_implementation.sh
 ```
 
 ---

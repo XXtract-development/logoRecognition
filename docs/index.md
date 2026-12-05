@@ -20,7 +20,6 @@
 | ml-service | `apps/ml-service/` | ML Service | FastAPI + PyTorch + ONNX Runtime |
 | shared | `packages/shared/` | Library | Types + Circuit Breaker + Cache + Retry |
 | ui | `packages/ui/` | Library | React + Ant Design (structuur, nog leeg) |
-| ml | `packages/ml/` | Library | ONNX Optimizer + TensorFlow.js |
 | infrastructure | `infrastructure/` | Infra | Docker + Kubernetes + Terraform + Monitoring |
 
 ---

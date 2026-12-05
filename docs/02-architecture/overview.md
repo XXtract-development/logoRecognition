@@ -319,11 +319,6 @@ Voor details zie: [Security](./security.md)
 - Error tracking (Sentry)
 - Request tracing
 
-### Tracing (OpenTelemetry)
-- Distributed tracing
-- Service mesh visibility
-- Performance bottlenecks
-
 Voor details zie: `_archive/old-structure/architecture/19-monitoring-and-observability.md`
 
 ---

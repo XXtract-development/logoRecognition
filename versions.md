@@ -2,14 +2,14 @@
 
 ## 5 december 2026
 
+**Onderliggende software bijgewerkt en opgeschoond**
+- Onderdelen waarop de applicatie draait zijn bijgewerkt naar nieuwere versies en ongebruikte onderdelen zijn verwijderd; voor gebruikers verandert er niets.
+
 **Ongebruikt onderdeel verwijderd**
 - Een ongebruikt onderdeel voor live updates is verwijderd. Op het herkenningsscherm verdwijnt de blauwe infobalk; bij het kiezen van een afbeelding blijft de melding staan dat realtime herkenning niet beschikbaar is.
 
 **Live verbinding verbeterd**
 - De live verbinding met de server gebruikt weer de snelste weg; voor gebruikers verandert er verder niets.
-
-**Onderliggende software bijgewerkt**
-- De onderdelen waarop de applicatie draait zijn bijgewerkt naar nieuwere versies; voor gebruikers verandert er niets.
 
 ## 1 december 2026
 

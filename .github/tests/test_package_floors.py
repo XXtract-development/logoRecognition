@@ -44,15 +44,20 @@ FLOORS = {
     "ws": ["7.5.14", "8.23.0"],
 }
 
-SPECIFIERS = {
-    "package.json": {"@playwright/test": "1.59.1", "concurrently": "^9.2.5"},
-    "apps/api/package.json": {"axios": "^1.20.0", "mysql2": "^3.22.0"},
+# Floors that pass when the package is absent from the lockfile.
+ABSENT_OK = {"@grpc/grpc-js", "joi", "protobufjs"}
+
+# Direct dependencies: the minimum each manifest must allow. A caret range must keep this major and a lower
+# bound at or above the minimum; @playwright/test must be an exact version.
+MINIMUMS = {
+    "package.json": {"@playwright/test": "1.59.1", "concurrently": "9.2.5"},
+    "apps/api/package.json": {"axios": "1.20.0", "mysql2": "3.22.0"},
     "apps/web/package.json": {
-        "axios": "^1.20.0",
-        "react-router-dom": "^6.30.6",
+        "axios": "1.20.0",
+        "react-router-dom": "6.30.6",
         "@playwright/test": "1.59.1",
-        "workbox-build": "^7.4.1",
-        "postcss": "^8.5.18",
+        "workbox-build": "7.4.1",
+        "postcss": "8.5.18",
     },
 }
 
@@ -73,16 +78,21 @@ DOCS_WITHOUT_ML_PACKAGE = [
 
 
 def version(text):
-    return tuple(int(part) for part in text.split("."))
+    """(major, minor, patch, 1) for a release; a pre-release gets 0 in the last slot, so it sorts below its release."""
+    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z][0-9A-Za-z.-]*)?", text)
+    assert match, text
+    major, minor, patch, pre = match.groups()
+    return (int(major), int(minor), int(patch), 0 if pre else 1)
 
 
-def line(parts):
-    return parts[:1] if parts[0] else parts[:2]
+def line(found):
+    return found[:1] if found[0] else found[:2]
 
 
 def resolved(name):
-    """Every version of `name` in the lockfile's package list."""
-    return {version(v) for v in re.findall(rf"^  '?{re.escape(name)}@(\d+\.\d+\.\d+)", LOCK, re.M)}
+    """Every version of `name` in the lockfile's package list, pre-release suffix included."""
+    pattern = rf"^  '?{re.escape(name)}@(\d+\.\d+\.\d+(?:-[0-9A-Za-z][0-9A-Za-z.-]*)?)"
+    return {version(v) for v in re.findall(pattern, LOCK, re.M)}
 
 
 def manifest(path):
@@ -100,9 +110,13 @@ def read(path):
 
 
 class Floors(unittest.TestCase):
+    def test_every_floor_name_resolves(self):
+        missing = [name for name in FLOORS if name not in ABSENT_OK and not resolved(name)]
+        self.assertEqual(missing, [])
+
     def test_resolved_versions_meet_floors(self):
         low = [
-            f"{name} {'.'.join(map(str, found))} < {floor}"
+            f"{name} {'.'.join(map(str, found[:3]))}{'' if found[3] else '-pre-release'} < {floor}"
             for name, floors in FLOORS.items()
             for floor in floors
             for found in resolved(name)
@@ -111,17 +125,32 @@ class Floors(unittest.TestCase):
         self.assertEqual(low, [])
 
     def test_serialize_javascript(self):
-        self.assertEqual({v for v in resolved("serialize-javascript") if v < (7, 0, 3)}, set())
+        found = resolved("serialize-javascript")
+        self.assertTrue(found, "serialize-javascript is not in the lockfile")
+        self.assertEqual({v for v in found if v < version("7.0.3")}, set())
 
-    def test_manifest_specifiers(self):
-        for path, wanted in SPECIFIERS.items():
+    def test_direct_dependencies_meet_minimums(self):
+        for path, wanted in MINIMUMS.items():
             deps = manifest(path)
-            for name, specifier in wanted.items():
-                self.assertEqual(deps.get(name), specifier, f"{path}: {name}")
+            for name, minimum in wanted.items():
+                spec = deps.get(name)
+                self.assertIsNotNone(spec, f"{path}: {name} is missing")
+                if name == "@playwright/test":
+                    self.assertRegex(spec, r"^\d+\.\d+\.\d+$", f"{path}: {name} must be an exact version")
+                else:
+                    self.assertRegex(spec, r"^\^\d+\.\d+\.\d+$", f"{path}: {name}")
+                    self.assertEqual(version(spec[1:])[0], version(minimum)[0], f"{path}: {name} changed major")
+                self.assertGreaterEqual(version(spec.lstrip("^")), version(minimum), f"{path}: {name}")
+
+    def test_playwright_is_one_version_everywhere(self):
+        root = manifest("package.json")["@playwright/test"]
+        self.assertEqual(manifest("apps/web/package.json")["@playwright/test"], root)
+        self.assertEqual(root, MINIMUMS["package.json"]["@playwright/test"])
 
     def test_test_image_matches_playwright(self):
-        tag = re.search(r"playwright:v([\d.]+)-", read("Dockerfile.test")).group(1)
-        self.assertEqual(manifest("package.json")["@playwright/test"], tag)
+        match = re.search(r"playwright:v([\d.]+)-", read("Dockerfile.test"))
+        self.assertIsNotNone(match, "Dockerfile.test has no playwright image tag")
+        self.assertEqual(manifest("package.json")["@playwright/test"], match.group(1))
 
 
 class PasswordLibrary(unittest.TestCase):
@@ -133,8 +162,9 @@ class PasswordLibrary(unittest.TestCase):
         self.assertEqual(resolved("@mapbox/node-pre-gyp"), set())
 
     def test_image_build_loads_it(self):
-        runtime = read("Dockerfile").split("AS runtime")[1]
-        self.assertRegex(runtime, r"RUN node -e .*require\('bcrypt'\).*compareSync")
+        parts = re.split(r"(?i)AS runtime", read("Dockerfile"))
+        self.assertEqual(len(parts), 2, "expected exactly one runtime stage")
+        self.assertRegex(parts[1], r"RUN node -e .*require\('bcrypt'\).*\.compare\(")
 
 
 class MlWorkspacePackage(unittest.TestCase):
@@ -176,7 +206,8 @@ class TracingModule(unittest.TestCase):
             self.assertEqual(resolved(name), set(), name)
 
     def test_docs(self):
-        for path in ["README.md", "docs/README.md", "docs/architecture-api.md", "apps/api/README.md"]:
+        for path in ["README.md", "docs/README.md", "docs/architecture-api.md", "docs/02-architecture/overview.md",
+                     "apps/api/README.md"]:
             self.assertNotRegex(read(path), "(?i)opentelemetry", path)
 
 
@@ -186,9 +217,10 @@ class OldSetupScripts(unittest.TestCase):
     def test_files_gone(self):
         self.assertEqual(tracked(*[f"scripts/setup/{name}" for name in self.REMOVED]), [])
 
-    def test_readme(self):
-        for name in self.REMOVED:
-            self.assertNotIn(name, read("scripts/README.md"))
+    def test_docs_do_not_name_them(self):
+        for path in ["scripts/README.md", "docs/RESTRUCTURE_MIGRATION.md"]:
+            for name in self.REMOVED:
+                self.assertNotIn(name, read(path), path)
 
     def test_no_script_names_the_removed_client(self):
         hits = [path for path in tracked("scripts") if "socket.io" in read(path)]

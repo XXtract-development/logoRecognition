@@ -1,6 +1,6 @@
 {
   "repository_type": "monorepo",
-  "total_parts": 6,
+  "total_parts": 5,
   "generated_date": "2025-11-03T16:45:00.000Z",
   "project_root": "/Users/frisovanweelden/Documents/projects/logoRecognition",
   "parts": [
@@ -47,15 +47,6 @@
       "root_path": "/packages/ui",
       "primary_language": "TypeScript",
       "primary_framework": "React",
-      "package_manager": "pnpm"
-    },
-    {
-      "part_id": "ml",
-      "display_name": "ML Utilities Library",
-      "project_type_id": "library",
-      "root_path": "/packages/ml",
-      "primary_language": "TypeScript",
-      "primary_framework": "None",
       "package_manager": "pnpm"
     }
   ],

@@ -14,8 +14,7 @@ logoRecognition/
 │   └── api/                 # Node.js API (Fastify + Prisma)
 ├── packages/                # Shared packages
 │   ├── shared/              # Cross-cutting utilities & types
-│   ├── ui/                  # Reusable React components
-│   └── ml/                  # ML utilities (ONNX, TensorFlow)
+│   └── ui/                  # Reusable React components
 ├── infrastructure/          # Deployment configurations
 │   ├── docker/              # Docker configs
 │   ├── kubernetes/          # K8s manifests
@@ -125,7 +124,6 @@ logoRecognition/
 ### Core Modules (`src/core/`)
 | File | Purpose |
 |------|---------|
-| `telemetry.ts` | OpenTelemetry + Jaeger + Prometheus setup |
 | `sentry.ts` | Sentry error tracking configuration |
 
 ### Model Metadata (`models/`)
@@ -171,23 +169,7 @@ packages/shared/src/
 
 ---
 
-## 4. ML Package (`packages/ml`)
-
-### Structure
-```
-packages/ml/src/
-└── optimization/
-    └── onnxOptimizer.ts  # ONNX Runtime optimization
-```
-
-### Key Exports
-| Module | Exports |
-|--------|---------|
-| `onnxOptimizer.ts` | ONNXOptimizer, OptimizationConfig |
-
----
-
-## 5. UI Package (`packages/ui`)
+## 4. UI Package (`packages/ui`)
 
 ### Structure
 ```
@@ -437,7 +419,6 @@ import { ui } from '@ui/index';
 ```typescript
 // Cross-package imports
 import { CircuitBreaker } from '@logo-recognition/shared';
-import { ONNXOptimizer } from '@logo-recognition/ml';
 import { Button } from '@logo-recognition/ui';
 ```
 

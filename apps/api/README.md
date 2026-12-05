@@ -197,7 +197,6 @@ curl -s http://localhost:8000/health | jq
 - `@fastify/helmet` ^11.1.1 - Security headers
 - `@fastify/rate-limit` ^9.1.0 - Rate limiting
 - `@fastify/websocket` ^8.3.1 - WebSocket support
-- `@opentelemetry/api` ^1.9.0 - OpenTelemetry API
 - `@sentry/node` ^7.99.0 - Error tracking
 - `prom-client` ^15.1.0 - Prometheus metrics
 - `winston` ^3.11.0 - Logging

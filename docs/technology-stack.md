@@ -115,8 +115,6 @@ The Logo Recognition System is a comprehensive monorepo implementing an industri
 ### Observability
 | Technology | Purpose |
 |------------|---------|
-| **OpenTelemetry SDK** | Distributed tracing |
-| **Jaeger Exporter** | Trace export to Jaeger |
 | **Prometheus Exporter** | Metrics export |
 | **@sentry/node** | Error tracking |
 | **@sentry/profiling-node** | Performance profiling |
@@ -134,7 +132,6 @@ apps/api/src/
 ├── main.ts              # Full production server
 ├── main-simple.ts       # Simplified dev server
 ├── core/
-│   ├── telemetry.ts     # OpenTelemetry setup
 │   ├── sentry.ts        # Sentry configuration
 │   └── logger.ts        # Winston logger
 ├── api/v1/
@@ -176,23 +173,6 @@ apps/api/src/
 - L1: In-memory LRU cache
 - L2: Redis cache with retry strategy
 - L3: CDN (handled at edge)
-
-### `packages/ml`
-
-**Purpose:** Machine learning utilities for ONNX model inference
-
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| **onnxruntime-node** | 1.16.3 | ONNX model inference |
-| **@tensorflow/tfjs-node** | 4.16.0 | TensorFlow.js |
-| **sharp** | 0.33.2 | Image processing |
-
-**ONNXOptimizer Features:**
-- Multiple execution providers (CUDA, CoreML, CPU)
-- Graph optimization levels
-- Model warmup
-- Inference caching
-- Performance metrics
 
 ### `packages/ui`
 
@@ -388,7 +368,6 @@ packages:
 | `apps/api` | Fastify, TypeScript, Prisma, BullMQ |
 | `packages/shared` | TypeScript utilities |
 | `packages/ui` | React components |
-| `packages/ml` | ONNX Runtime, TensorFlow |
 | `infrastructure` | Docker, Kubernetes, Prometheus |
 
 ---

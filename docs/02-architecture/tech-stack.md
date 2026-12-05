@@ -8,7 +8,7 @@
 
 ## Overzicht
 
-Dit is een **full-stack monorepo** project met 6 delen: 3 applicaties en 3 gedeelde libraries.
+Dit is een **full-stack monorepo** project met 5 delen: 3 applicaties en 2 gedeelde libraries.
 
 ---
 
@@ -100,7 +100,6 @@ Dit is een **full-stack monorepo** project met 6 delen: 3 applicaties en 3 gedee
 | Technology | Version | Doel |
 |------------|---------|------|
 | @sentry/node | 7.99.0 | Error tracking |
-| @opentelemetry/sdk-node | 0.46.0 | Telemetry |
 | prom-client | 15.1.0 | Prometheus metrics |
 | Winston | 3.11.0 | Logging |
 
@@ -232,18 +231,6 @@ Herbruikbare React UI componenten die gebruikt worden door web applicatie.
 
 ---
 
-## 6. ML Utilities Library (packages/ml)
-
-### Tech Stack
-| Technology | Version | Rol |
-|------------|---------|-----|
-| TypeScript | 5.3.3 | Type definitions |
-
-### Doel
-ML-gerelateerde TypeScript utilities en types voor frontend/API integratie met ML backend.
-
----
-
 ## Infrastructuur & DevOps
 
 ### Package Management
@@ -289,7 +276,6 @@ ML-gerelateerde TypeScript utilities en types voor frontend/API integratie met M
 | Tool | Gebruik |
 |------|---------|
 | Sentry | Error tracking (API) |
-| OpenTelemetry | Distributed tracing (API) |
 | Prometheus | Metrics (API + Python) |
 | Winston | Logging (API) |
 
@@ -333,7 +319,6 @@ ML-gerelateerde TypeScript utilities en types voor frontend/API integratie met M
 ### Shared Code
 - **packages/shared:** TypeScript types shared tussen web en api
 - **packages/ui:** React components shared in web
-- **packages/ml:** ML-related types/utilities
 
 ---
 

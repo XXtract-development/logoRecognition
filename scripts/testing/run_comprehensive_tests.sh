@@ -32,7 +32,6 @@ run_test() {
 # Run tests
 run_test "Shared Package Build" "cd packages/shared && npm run build"
 run_test "UI Package Build" "cd packages/ui && npm run build"
-run_test "ML Package Build" "cd packages/ml && npm run build"
 run_test "API TypeScript Check" "cd apps/api && npx tsc --noEmit"
 run_test "Web TypeScript Check" "cd apps/web && npx tsc --noEmit"
 run_test "ESLint Check" "npx eslint . --ext .ts,.tsx || true"

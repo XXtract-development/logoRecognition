@@ -54,7 +54,7 @@ pnpm test
 
 ## 🏗️ Project Structuur
 
-Dit is een **monorepo** met 6 onderdelen:
+Dit is een **monorepo** met 5 onderdelen:
 
 ### Apps (3)
 | App | Type | Stack | Beschrijving |
@@ -63,12 +63,11 @@ Dit is een **monorepo** met 6 onderdelen:
 | **apps/api** | Backend | Fastify 4.24 + Prisma | Node.js API server |
 | **backend/** | ML Backend | FastAPI + PyTorch + TensorFlow | Python ML pipeline |
 
-### Packages (3)
+### Packages (2)
 | Package | Beschrijving |
 |---------|--------------|
 | **packages/shared** | Gedeelde TypeScript types en utilities |
 | **packages/ui** | Herbruikbare React UI componenten |
-| **packages/ml** | ML-gerelateerde TypeScript utilities |
 
 ### Integratie
 
@@ -98,7 +97,7 @@ backend/ (FastAPI ML)
 - **Queue:** BullMQ 5.1.9
 - **Cache:** ioredis 5.3.2
 - **WebSocket:** @fastify/websocket
-- **Monitoring:** Sentry + OpenTelemetry
+- **Monitoring:** Sentry
 
 ### ML Backend
 - **Framework:** FastAPI ≥0.100.0
