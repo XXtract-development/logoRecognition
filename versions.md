@@ -2,6 +2,9 @@
 
 ## 5 december 2026
 
+**Inloggen na de update gewaarborgd**
+- Na het bijwerken van de onderliggende software blijft inloggen werken zoals voorheen.
+
 **Onderliggende software bijgewerkt en opgeschoond**
 - Onderdelen waarop de applicatie draait zijn bijgewerkt naar nieuwere versies en ongebruikte onderdelen zijn verwijderd; voor gebruikers verandert er niets.
 
