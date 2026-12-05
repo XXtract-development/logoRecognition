@@ -14,7 +14,7 @@ Datum: 2026-06-07 · Opsteller: Mary (BA) · Beslisser: Friso (PO)
 | Corpus | ~39.000 bestanden / 12.498 GTIN's (PACKAGING_ARTWORK) | PRD-addendum / xxtractdbmedia.media |
 | Fysieke locatie | PROD-NAS; mediaserver-endpoint is het enige toegangspad | architectuur/handover |
 | ACC-NAS-dekking | Fractie (fase B: 802/802 downloads 404 op willekeurige GTIN's; werkende set = 6 GTIN's) | fase-b-bevindingen |
-| Prod-mediaserver vanaf ACC-app | **HTTP 503** (media.xxtract.com; media.stage werkt maar bevat deze data niet) | test 2026-06-07 |
+| Prod-mediaserver vanaf ACC-app | **HTTP 503** (media.unset.invalid; media.stage werkt maar bevat deze data niet) | test 2026-06-07 |
 | Corpus-omvang in GB | **163,3 GB / 83.703 bestanden** (du op prod-NAS, 2026-06-07) | gemeten |
 | Verwerkingstijd ná toegang | ~27 uur detectie bij DETECTION_CONCURRENCY=4 (gemeten ~5–10 s/beeld) | 8-3O/8-3P-metingen |
 
@@ -27,7 +27,7 @@ Eenmalige (+ evt. periodieke) rsync van de PACKAGING_ARTWORK-boom naar de ACC-NA
 - ⚠️ Beheeractie op NAS-niveau (buiten de repo); schijfruimte ACC checken (50–200 GB); versheid = sync-moment
 
 ### B — ACC-app importeert via prod-mediaserver (env-switch)
-`MEDIASERVER_DOMAIN=https://media.xxtract.com` + throttled import-runs; NFR7-cache maakt het eenmalig per bestand.
+`MEDIASERVER_DOMAIN=https://media.unset.invalid` + throttled import-runs; NFR7-cache maakt het eenmalig per bestand.
 - ✅ Geen infra-verplaatsing; altijd verse data
 - ❌ Geblokkeerd tot de 503 verklaard/opgelost is (down? allowlist? proxy?)
 - ⚠️ Productie-load tijdens de bulk (39k downloads — throttling verplicht); governance-vraag (ACC trekt aan prod)

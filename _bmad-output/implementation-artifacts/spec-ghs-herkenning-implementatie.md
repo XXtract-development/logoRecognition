@@ -7,10 +7,10 @@ route: dispatch
 review_loop_iteration: 1
 baseline_commit: 305733f197058d6dc0931830b9fa71be433e8c81
 context:
-  - /Users/frisovanweelden/Documents/projects/logoRecognition/_bmad-output/specs/spec-ghs-herkenning/codecontract.md
-  - /Users/frisovanweelden/Documents/projects/logoRecognition/_bmad-output/specs/spec-ghs-herkenning/datasetcontract.md
-  - /Users/frisovanweelden/Documents/projects/logoRecognition/_bmad-output/specs/spec-ghs-herkenning/testontwerp.md
-  - /Users/frisovanweelden/Documents/projects/logoRecognition/_bmad-output/implementation-artifacts/investigations/ghs-codecontract-20261002.md
+  - ~/Documents/projects/logoRecognition/_bmad-output/specs/spec-ghs-herkenning/codecontract.md
+  - ~/Documents/projects/logoRecognition/_bmad-output/specs/spec-ghs-herkenning/datasetcontract.md
+  - ~/Documents/projects/logoRecognition/_bmad-output/specs/spec-ghs-herkenning/testontwerp.md
+  - ~/Documents/projects/logoRecognition/_bmad-output/implementation-artifacts/investigations/ghs-codecontract-20261002.md
 ---
 <frozen-after-approval reason="Gebruiker autoriseert alle vervolgstappen inclusief implementatie zelfstandig">
 

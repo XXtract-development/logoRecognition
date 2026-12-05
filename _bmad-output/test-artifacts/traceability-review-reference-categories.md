@@ -42,7 +42,7 @@ Vanuit apps/api:
 ```
 Vanuit /tmp:
 ```bash
-env -i PATH=/usr/bin:/bin PYTHONPATH=/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service /tmp/logo-reference-contract-venv/bin/python -m pytest /Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_reference_registration_contract.py -q
+env -i PATH=/usr/bin:/bin PYTHONPATH=~/Documents/projects/logoRecognition/apps/ml-service /tmp/logo-reference-contract-venv/bin/python -m pytest ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_reference_registration_contract.py -q
 ```
 Runtime-/formattingcommando’s staan volledig in atdd-checklist-review-reference-categories.md.
 

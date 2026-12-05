@@ -3,6 +3,9 @@
  * Verifies that training starts automatically after annotations are complete
  */
 
+const path = require('path');
+const REPO_ROOT = path.resolve(__dirname, '..', '..');
+
 const fs = require('fs');
 
 console.log("🧪 AUTOMATIC TRAINING TEST");
@@ -16,7 +19,7 @@ async function testAutomaticTraining() {
   console.log("--------------------------------------------");
 
   // Test 1: Check if persistAnnotations function exists
-  const appContent = fs.readFileSync('/Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/App.js', 'utf8');
+  const appContent = fs.readFileSync(path.join(REPO_ROOT, 'frontend/src/App.js'), 'utf8');
 
   if (appContent.includes('persistAnnotations')) {
     console.log("✅ persistAnnotations function found");

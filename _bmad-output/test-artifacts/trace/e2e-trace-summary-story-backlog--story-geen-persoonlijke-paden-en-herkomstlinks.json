@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.3.0",
+  "snapshot_at": "2026-12-05T20:00:11+00:00",
+  "repo": "logoRecognition",
+  "collection_mode": "contract_static",
+  "collection_status": "COLLECTED",
+  "inventory_basis": "acceptance_criteria",
+  "gate_basis": "priority_thresholds",
+  "source_sha": "ad8c2083551dc31ab3d6bf2d0c6987f4ec4fc716",
+  "target": {
+    "type": "story",
+    "id": "2",
+    "label": "Story 2: geen persoonlijke paden en herkomstlinks"
+  },
+  "decision_mode": "deterministic",
+  "confidence": "high",
+  "oracle": {
+    "resolution_mode": "formal_requirements",
+    "confidence": "high",
+    "sources": [
+      "_bmad-output/backlog/story-geen-persoonlijke-paden-en-herkomstlinks.md"
+    ],
+    "external_pointer_status": "not_used",
+    "synthetic": false,
+    "granularity": "criteria"
+  },
+  "coverage": {
+    "inventory": {
+      "covered": 6,
+      "total": 7,
+      "pct": 86
+    },
+    "priority_breakdown": {
+      "P0": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "P1": {
+        "covered": 4,
+        "total": 5,
+        "pct": 80
+      },
+      "P2": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "P3": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    }
+  },
+  "tests": {
+    "files": 2,
+    "cases": 157,
+    "skipped_cases": 0,
+    "fixme_cases": 0,
+    "pending_cases": 0
+  },
+  "risk_summary": {
+    "critical_open": 0,
+    "high_open": 0,
+    "medium_open": 0,
+    "low_open": 0
+  },
+  "live_evidence": {
+    "records": 0,
+    "counted": 0,
+    "recorded_source_sha": null,
+    "current_source_sha": "ad8c2083551dc31ab3d6bf2d0c6987f4ec4fc716"
+  },
+  "blockers": [],
+  "rejected_evidence": [],
+  "links": {
+    "trace_report_path": "_bmad-output/test-artifacts/trace/traceability-matrix-story-backlog--story-geen-persoonlijke-paden-en-herkomstlinks.md"
+  },
+  "gate_status": "CONCERNS",
+  "gate_policy": {
+    "p0_required": 100,
+    "p1_target": 90,
+    "p1_minimum": 80,
+    "overall_minimum": 80,
+    "sources": {
+      "p0_required": "skill defaults",
+      "p1_target": "skill defaults",
+      "p1_minimum": "skill defaults",
+      "overall_minimum": "skill defaults"
+    }
+  }
+}

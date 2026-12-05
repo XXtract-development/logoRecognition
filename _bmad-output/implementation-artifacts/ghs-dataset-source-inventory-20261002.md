@@ -25,7 +25,7 @@ Concrete bestaande originele bronverwijzingen, **zonder GHS-bewijs**:
 
 ## ACC alleen-lezen inventaris
 
-SSH-registry vooraf gelezen: `/Users/frisovanweelden/.codex/worktrees/claude-team-config-forbid-migrate-fresh/claude/ssh-registry.md` (root bevestigde resolved copy; oorspronkelijke `~/.Codex/ssh-registry.md` ontbreekt). Huidige ML-container met `docker ps --format '{{.Names}}'` geverifieerd: `ml-service-<app-id>-185603363370` op alias ACC-server. Databasecredentials uitsluitend uit bestaande containeromgeving gelezen, niet getoond. `asyncpg` met expliciete `transaction(readonly=True)`; server `logo_recognition`, `<intern-ip>/32`, `transaction_read_only=on`. Geen remote bestanden gemaakt.
+SSH-registry vooraf gelezen: `~/.codex/worktrees/claude-team-config-forbid-migrate-fresh/claude/ssh-registry.md` (root bevestigde resolved copy; oorspronkelijke `~/.Codex/ssh-registry.md` ontbreekt). Huidige ML-container met `docker ps --format '{{.Names}}'` geverifieerd: `ml-service-<app-id>-185603363370` op alias ACC-server. Databasecredentials uitsluitend uit bestaande containeromgeving gelezen, niet getoond. `asyncpg` met expliciete `transaction(readonly=True)`; server `logo_recognition`, `<intern-ip>/32`, `transaction_read_only=on`. Geen remote bestanden gemaakt.
 
 **VERIFIED:** 3502 importrecords, 1874 verschillende GTINs en 133 niet-null GLNs. Alle reviewrecords op de negen canonieke codes en GHS01–09: nul. Bestandsnamenfilter `ghs|hazard|clean|detergent|bleach|schoon|zeep|wasmiddel|ontvet|corros|spray`: geen matches. Dit bewijst uitsluitend geen match in die velden, niet dat de 3502 beelden geen GHS bevatten.
 

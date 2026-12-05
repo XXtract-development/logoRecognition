@@ -39,7 +39,7 @@ From apps/api:
 - `../../node_modules/.bin/vitest run` — broad attempted: first1171passed/1timeout; second3unrelatedtimeouts plus concurrently introduced seedRED. Not full GREEN. Isolated orchestration17/17passed. No further broad reruns.
 - `../../node_modules/.bin/tsc src/services/field-type-mapping.ts --outDir /tmp/logo-reference-contract-built --module commonjs --target ES2022 --esModuleInterop --resolveJsonModule --skipLibCheck --types node` followed by Node require — emitted JSON and resolved NUTRISCORE_A from isolated build output.
 From /tmp:
-- `env -i PATH=/usr/bin:/bin PYTHONPATH=/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service /tmp/logo-reference-contract-venv/bin/python -m pytest /Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_reference_registration_contract.py -q` — 46 passed.
+- `env -i PATH=/usr/bin:/bin PYTHONPATH=~/Documents/projects/logoRecognition/apps/ml-service /tmp/logo-reference-contract-venv/bin/python -m pytest ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_reference_registration_contract.py -q` — 46 passed.
 - Broad Python uses same empty environment plus MODEL_PATH=/tmp/logo-reference-contract-models, DATABASE_URL=postgresql://offline:offline@127.0.0.1:1/offline, CORS_ORIGINS=["http://localhost"] — 294passed/20failed/2skipped. All20failures reproduced on originalHEAD archive in five affected testfiles (49pass). Logs and classification in investigation companion; no unrelated fixes.
 - Rootmanifest319items validated using temporary Vitest with mocked Prisma and runBackfill --manifest only. Result319validated, zero database reads/transactions. Original rootplan/manifest unchanged, not implementation-owned/staged.
 
@@ -62,7 +62,7 @@ From apps/api:
 `../../node_modules/.bin/tsc --noEmit` —passed after final TSedit.
 `../../node_modules/.bin/tsc src/services/field-type-mapping.ts --outDir /tmp/logo-reference-repair-built --module commonjs --target ES2022 --esModuleInterop --resolveJsonModule --skipLibCheck --types node` then `node -e 'const m=require("/tmp/logo-reference-repair-built/field-type-mapping.js"); if(m.resolveFieldType("NUTRISCORE_A").fieldType!=="NutritionalScore") process.exit(1); console.log("Bundled JS and canonical JSON runtime OK")'` —passed.
 From /tmp:
-`env -i PATH=/usr/bin:/bin PYTHONPATH=/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service /tmp/logo-reference-contract-venv/bin/python -m pytest /Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_reference_registration_contract.py -q` —49passed.
+`env -i PATH=/usr/bin:/bin PYTHONPATH=~/Documents/projects/logoRecognition/apps/ml-service /tmp/logo-reference-contract-venv/bin/python -m pytest ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_reference_registration_contract.py -q` —49passed.
 From root, each `/tmp/logo-reference-contract-venv/bin/ruff check`, `/tmp/logo-reference-contract-venv/bin/black --check`, `/tmp/logo-reference-contract-venv/bin/isort --check-only` with `apps/ml-service/app/services/similarity.py apps/ml-service/app/services/reference_category.py apps/ml-service/app/api/artwork.py` —passed,3files.
 
 ### Repair cleanup and next step

@@ -1,6 +1,7 @@
 import json,glob,os,sys,collections
-sys.path.insert(0,'/Users/frisovanweelden/Documents/projects/logoRecognition/skua/apps/ml-service')
-sys.path.insert(0,'/Users/frisovanweelden/Documents/projects/logoRecognition/skua/scripts')
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[3] / 'apps/ml-service'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[3] / 'scripts'))
 os.environ['K4AA_SIGLIP_PATH']=glob.glob(os.path.expanduser('~/.cache/huggingface/hub/models--google--siglip2-base-patch16-384/snapshots/*'))[0]
 import numpy as np
 from PIL import Image
@@ -12,7 +13,7 @@ for m in ['asyncpg','asyncpg.exceptions','fastapi','httpx','cv2','app','app.core
     except Exception: sys.modules[m]=MagicMock()
 normalize_code=lambda c:str(c).strip().upper()
 sys.modules['app.symbol_contract'].normalize_code=normalize_code
-sp=importlib.util.spec_from_file_location('k4aa','/Users/frisovanweelden/Documents/projects/logoRecognition/skua/apps/ml-service/app/services/k4aa.py'); k4aa=importlib.util.module_from_spec(sp); sp.loader.exec_module(k4aa)
+sp=importlib.util.spec_from_file_location('k4aa',str(Path(__file__).resolve().parents[3] / 'apps/ml-service/app/services/k4aa.py')); k4aa=importlib.util.module_from_spec(sp); sp.loader.exec_module(k4aa)
 B=os.path.expanduser('~/logo-meetset-20261018/')
 SNAP=B+'ontwikkelmeting-20261028/fase-b/momentopname/'
 refs=json.load(open(SNAP+'actieve-refs.json')); z=np.load(SNAP+'embeddings.npz')

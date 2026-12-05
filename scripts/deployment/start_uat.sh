@@ -2,6 +2,7 @@
 # UAT Startup Script - Logo Recognition System
 
 set -e
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 echo "🚀 Starting Logo Recognition System for UAT..."
 echo ""
@@ -13,7 +14,7 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 # Navigate to project root
-cd /Users/frisovanweelden/Documents/projects/logoRecognition
+cd "$REPO_ROOT"
 
 #  ===================================
 # 1. Check Docker Containers
@@ -89,7 +90,7 @@ export MINIO_ACCESS_KEY="minioadmin"
 export MINIO_SECRET_KEY="test_password_123_IN_PRODUCTION"
 export MINIO_BUCKET_NAME="logo-detection"
 export MINIO_USE_SSL="false"
-export PYTHONPATH="/Users/frisovanweelden/Documents/projects/logoRecognition/backend:$PYTHONPATH"
+export PYTHONPATH="$REPO_ROOT/backend:$PYTHONPATH"
 
 # Start backend from correct directory
 cd backend

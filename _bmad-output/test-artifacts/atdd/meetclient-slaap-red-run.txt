@@ -1,6 +1,6 @@
 ============================= test session starts ==============================
 platform darwin -- Python 3.14.7, pytest-9.0.3, pluggy-1.6.0 -- /opt/homebrew/opt/python@3.14/bin/python3.14
-rootdir: /private/tmp/claude-501/-Users-frisovanweelden-Documents-projects-logoRecognition/93c9ddfd-9970-41b3-beba-8d9a6d557414/scratchpad/redcheck
+rootdir: /private/tmp/claude-501/-Users-<user>-Documents-projects-logoRecognition/93c9ddfd-9970-41b3-beba-8d9a6d557414/scratchpad/redcheck
 plugins: anyio-4.12.1
 collecting ... collected 62 items / 39 deselected / 23 selected
 
@@ -43,7 +43,7 @@ E       AttributeError: module 'nutriscore_measure' has no attribute 'shutil'
 test_nutriscore_measure.py:514: AttributeError
 ___________ test_r2_sleep_between_polls_keeps_polling_the_same_scan ____________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r2_sleep_between_polls_ke0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r2_sleep_between_polls_ke0')
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107a6afd0>
 capsys = <_pytest.capture.CaptureFixture object at 0x106ee1a90>
 
@@ -110,7 +110,7 @@ E       TypeError: 'NoneType' object is not subscriptable
 test_nutriscore_measure.py:563: TypeError
 _______________ test_r3_status_zero_record_in_a_run_has_the_kind _______________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r3_status_zero_record_in_0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r3_status_zero_record_in_0')
 
     def test_r3_status_zero_record_in_a_run_has_the_kind(tmp_path):
         truth, img, out = _setup(tmp_path)
@@ -131,7 +131,7 @@ E         ...Full output truncated (4 lines hidden), use '-vv' to show
 test_nutriscore_measure.py:570: AssertionError
 ____________ test_r4_lost_post_reply_is_not_posted_again[antwoord0] ____________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_lost_post_reply_is_not0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_lost_post_reply_is_not0')
 antwoord = (0, {'soort': 'TimeoutError'})
 
     @pytest.mark.parametrize("antwoord", [(0, {"soort": "TimeoutError"}), (0, {"soort": "URLError/TimeoutError"}),
@@ -152,7 +152,7 @@ E        +    where <built-in method count of list object at 0x107720d00> = ['1.
 test_nutriscore_measure.py:583: AssertionError
 ____________ test_r4_lost_post_reply_is_not_posted_again[antwoord1] ____________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_lost_post_reply_is_not1')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_lost_post_reply_is_not1')
 antwoord = (0, {'soort': 'URLError/TimeoutError'})
 
     @pytest.mark.parametrize("antwoord", [(0, {"soort": "TimeoutError"}), (0, {"soort": "URLError/TimeoutError"}),
@@ -173,7 +173,7 @@ E        +    where <built-in method count of list object at 0x107720f80> = ['1.
 test_nutriscore_measure.py:583: AssertionError
 ____________ test_r4_lost_post_reply_is_not_posted_again[antwoord2] ____________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_lost_post_reply_is_not2')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_lost_post_reply_is_not2')
 antwoord = (502, None)
 
     @pytest.mark.parametrize("antwoord", [(0, {"soort": "TimeoutError"}), (0, {"soort": "URLError/TimeoutError"}),
@@ -194,7 +194,7 @@ E        +    where <built-in method count of list object at 0x10778fc40> = ['1.
 test_nutriscore_measure.py:583: AssertionError
 ____________ test_r4_lost_post_reply_is_not_posted_again[antwoord3] ____________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_lost_post_reply_is_not3')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_lost_post_reply_is_not3')
 antwoord = (504, None)
 
     @pytest.mark.parametrize("antwoord", [(0, {"soort": "TimeoutError"}), (0, {"soort": "URLError/TimeoutError"}),
@@ -215,7 +215,7 @@ E        +    where <built-in method count of list object at 0x107725880> = ['1.
 test_nutriscore_measure.py:583: AssertionError
 __________ test_r4_scan_id_is_kept_on_disk_while_the_scan_is_pending ___________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_scan_id_is_kept_on_dis0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_scan_id_is_kept_on_dis0')
 
     def test_r4_scan_id_is_kept_on_disk_while_the_scan_is_pending(tmp_path):
         truth, img, out = _setup(tmp_path)
@@ -224,14 +224,14 @@ tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/p
         p = os.path.join(out, "_scans", "1.json")
 >       assert os.path.exists(p) and json.load(open(p))["scanId"] == "S1"
 E       AssertionError: assert (False)
-E        +  where False = <function exists at 0x1008c9fe0>('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_scan_id_is_kept_on_dis0/out/_scans/1.json')
+E        +  where False = <function exists at 0x1008c9fe0>('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_scan_id_is_kept_on_dis0/out/_scans/1.json')
 E        +    where <function exists at 0x1008c9fe0> = <module 'posixpath' (frozen)>.exists
 E        +      where <module 'posixpath' (frozen)> = os.path
 
 test_nutriscore_measure.py:605: AssertionError
 _______________ test_r4_saved_scan_id_is_polled_not_posted_again _______________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_saved_scan_id_is_polle0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_saved_scan_id_is_polle0')
 
     def test_r4_saved_scan_id_is_polled_not_posted_again(tmp_path):
         truth, img, out = _setup(tmp_path)
@@ -245,7 +245,7 @@ E       AssertionError: assert '1' not in ['1', '2']
 test_nutriscore_measure.py:614: AssertionError
 _______ test_r5_scan_finished_after_the_deadline_is_collected_at_the_end _______
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r5_scan_finished_after_th0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r5_scan_finished_after_th0')
 
     def test_r5_scan_finished_after_the_deadline_is_collected_at_the_end(tmp_path):
         truth, img, out = _setup(tmp_path)
@@ -264,7 +264,7 @@ E       assert None is not None
 test_nutriscore_measure.py:629: AssertionError
 _____________ test_r4_only_safe_status_zero_kinds_are_posted_again _____________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_only_safe_status_zero_0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_only_safe_status_zero_0')
 
     def test_r4_only_safe_status_zero_kinds_are_posted_again(tmp_path):
         truth, img, out = _setup(tmp_path)
@@ -282,7 +282,7 @@ E        +    where <built-in method count of list object at 0x10770d440> = ['1.
 test_nutriscore_measure.py:645: AssertionError
 ____________________ test_r4_unknown_scan_404_is_forgotten _____________________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_unknown_scan_404_is_fo0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_unknown_scan_404_is_fo0')
 
     def test_r4_unknown_scan_404_is_forgotten(tmp_path):
         truth, img, out = _setup(tmp_path)
@@ -292,17 +292,17 @@ tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/p
                     poll_s=0, max_wait_s=1, workers=1)
 >       assert got["1"] is None and not os.path.exists(os.path.join(out, "_scans", "1.json"))
 E       AssertionError: assert (None is None and not True)
-E        +  where True = <function exists at 0x1008c9fe0>('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_unknown_scan_404_is_fo0/out/_scans/1.json')
+E        +  where True = <function exists at 0x1008c9fe0>('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_unknown_scan_404_is_fo0/out/_scans/1.json')
 E        +    where <function exists at 0x1008c9fe0> = <module 'posixpath' (frozen)>.exists
 E        +      where <module 'posixpath' (frozen)> = os.path
-E        +    and   '/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_unknown_scan_404_is_fo0/out/_scans/1.json' = <function join at 0x1008cab90>('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_unknown_scan_404_is_fo0/out', '_scans', '1.json')
+E        +    and   '/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_unknown_scan_404_is_fo0/out/_scans/1.json' = <function join at 0x1008cab90>('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_unknown_scan_404_is_fo0/out', '_scans', '1.json')
 E        +      where <function join at 0x1008cab90> = <module 'posixpath' (frozen)>.join
 E        +        where <module 'posixpath' (frozen)> = os.path
 
 test_nutriscore_measure.py:664: AssertionError
 ___________ test_r4_server_error_keeps_the_scan_id_for_the_next_run ____________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_server_error_keeps_the0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_server_error_keeps_the0')
 
     def test_r4_server_error_keeps_the_scan_id_for_the_next_run(tmp_path):
         truth, img, out = _setup(tmp_path)
@@ -312,12 +312,12 @@ tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/p
         m.run(truth, img, out, SECRET, post, lambda path, key: (500, None), poll_s=0, max_wait_s=0, workers=1)
 >       assert json.load(open(os.path.join(out, "_scans", "1.json"))) == {"scanId": "S1"}
                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r4_server_error_keeps_the0/out/_scans/1.json'
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r4_server_error_keeps_the0/out/_scans/1.json'
 
 test_nutriscore_measure.py:687: FileNotFoundError
 __________ test_r3_status_zero_on_the_poll_deadline_carries_its_kind ___________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r3_status_zero_on_the_pol0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r3_status_zero_on_the_pol0')
 
     def test_r3_status_zero_on_the_poll_deadline_carries_its_kind(tmp_path):
         truth, img, out = _setup(tmp_path)
@@ -338,7 +338,7 @@ E         ...Full output truncated (4 lines hidden), use '-vv' to show
 test_nutriscore_measure.py:727: AssertionError
 ________________ test_r5_sweep_stops_after_a_status_zero_answer ________________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-343/test_r5_sweep_stops_after_a_st0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-343/test_r5_sweep_stops_after_a_st0')
 
     def test_r5_sweep_stops_after_a_status_zero_answer(tmp_path):
         truth, img, out = _setup(tmp_path)

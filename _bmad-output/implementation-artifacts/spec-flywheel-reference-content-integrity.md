@@ -28,7 +28,7 @@ Altijd: bestaande negatieve beelden en labels behouden; een gelijke embedding is
 </frozen-after-approval>
 
 ## Code Map
-Werkmap: /Users/frisovanweelden/.codex/worktrees/production-migration-preparation/logoRecognition.
+Werkmap: ~/.codex/worktrees/production-migration-preparation/logoRecognition.
 - apps/ml-service/app/services/phash.py: bestaande canonieke normalisatie en content_hash; hergebruiken, geen eigen afwijkende hash.
 - apps/ml-service/app/api/flywheel.py: regression_eval bouwt reference_entries met contentHash=None; echte pixelhash uit bestanden invoegen, geen schema toevoegen en geen gelijk-embeddingfilter.
 - apps/ml-service/app/services/database.py: get_active_reference_entries geeft referentie-ID/pad/vector; betekenis van actief behouden.

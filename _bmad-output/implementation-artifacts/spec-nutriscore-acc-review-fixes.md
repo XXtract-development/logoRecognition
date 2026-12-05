@@ -7,8 +7,8 @@ baseline_commit: '1ee454c80ebffc04e0c4be5632249628e4cd998c'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
-  - '/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/nutriscore-review/_bmad-output/implementation-artifacts/reviews/nutriscore-acc-review-20261124.md'
-  - '/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/nutriscore-review/_bmad-output/specs/spec-nutriscore-acc-test/SPEC.md'
+  - '~/Documents/projects/logoRecognition/.claude/worktrees/nutriscore-review/_bmad-output/implementation-artifacts/reviews/nutriscore-acc-review-20261124.md'
+  - '~/Documents/projects/logoRecognition/.claude/worktrees/nutriscore-review/_bmad-output/specs/spec-nutriscore-acc-test/SPEC.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -47,7 +47,7 @@ context:
 
 ## Code Map
 
-- **Werkmap:** alle paden zijn relatief aan de worktree `/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/nutriscore-review` (tak `fix/nutriscore-acc-review`). Werk en draai tests alleen daar; de hoofdmap bevat ongecommit werk van anderen. Niet committen. De rode tests (ATDD) staan al in beide testbestanden: maak ze groen zonder de verwachtingen te wijzigen.
+- **Werkmap:** alle paden zijn relatief aan de worktree `~/Documents/projects/logoRecognition/.claude/worktrees/nutriscore-review` (tak `fix/nutriscore-acc-review`). Werk en draai tests alleen daar; de hoofdmap bevat ongecommit werk van anderen. Niet committen. De rode tests (ATDD) staan al in beide testbestanden: maak ze groen zonder de verwachtingen te wijzigen.
 - `apps/api/src/services/pipeline/logo-pipeline-keys.ts` -- `parseLogoPipelineKeys` (label-param), `resolveLogoPipelineConsumer` (botsingsfilter, memo). Callers: `api/v1/logo-scans.ts:29` (ongewijzigd).
 - `apps/api/src/__tests__/routes/logo-scans-keys-extra.test.ts` -- nieuwe gevallen; route-helper zoals `logo-scans-auth.test.ts:13-18`.
 - `apps/api/src/__tests__/routes/logo-scans-auth.test.ts` -- bestaand, moet groen blijven.

@@ -1,6 +1,6 @@
 The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
 
- RUN  v2.1.8 /Users/frisovanweelden/Documents/projects/logoRecognition/apps/api
+ RUN  v2.1.8 ~/Documents/projects/logoRecognition/apps/api
 
  ✓ src/__tests__/services/flywheel-balanced-sampler.test.ts (15 tests) 232ms
  ✓ src/__tests__/services/flywheel-bootstrap-run.test.ts (34 tests) 460ms

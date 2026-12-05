@@ -1,4 +1,5 @@
 #!/bin/bash
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 echo "========================================="
 echo "🧪 COMPLETE UAT TEST SUITE"
@@ -135,12 +136,12 @@ echo "----------------------------------"
 echo "Testing TrainingReadinessOverview features:"
 
 # Check if component file exists
-if [ -f "/Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/components/training/TrainingReadinessOverview/TrainingReadinessOverview.js" ]; then
+if [ -f "$REPO_ROOT/frontend/src/components/training/TrainingReadinessOverview/TrainingReadinessOverview.js" ]; then
     echo -e "${GREEN}✅ PASS${NC}: Component file exists"
     PASSED_TESTS=$((PASSED_TESTS + 1))
 
     # Check for required features in component
-    COMPONENT_CONTENT=$(cat /Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/components/training/TrainingReadinessOverview/TrainingReadinessOverview.js)
+    COMPONENT_CONTENT=$(cat "$REPO_ROOT/frontend/src/components/training/TrainingReadinessOverview/TrainingReadinessOverview.js")
 
     # Check for table implementation
     if [[ "$COMPONENT_CONTENT" == *"Table"* ]]; then
@@ -213,7 +214,7 @@ echo "6️⃣  INTEGRATION TESTS"
 echo "----------------------"
 
 # Test if component is imported in App.js
-APP_CONTENT=$(cat /Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/App.js)
+APP_CONTENT=$(cat "$REPO_ROOT/frontend/src/App.js")
 if [[ "$APP_CONTENT" == *"TrainingReadinessOverview"* ]] && [[ "$APP_CONTENT" != *"// const TrainingReadinessOverview"* ]]; then
     echo -e "${GREEN}✅ PASS${NC}: Component imported in App.js"
     PASSED_TESTS=$((PASSED_TESTS + 1))

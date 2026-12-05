@@ -1,4 +1,5 @@
 #!/bin/bash
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 echo "🔍 COMPLETE FUNCTIONALITY TEST"
 echo "==============================="
@@ -127,9 +128,9 @@ fi
 echo ""
 echo "6. ERROR MONITORING"
 echo "-------------------"
-ERROR_MONITOR=$(node -e "
+ERROR_MONITOR=$(REPO_ROOT="$REPO_ROOT" node -e "
 try {
-    const ErrorMonitor = require('/Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/utils/errorMonitor.js').default;
+    const ErrorMonitor = require(process.env.REPO_ROOT + '/frontend/src/utils/errorMonitor.js').default;
     console.log(ErrorMonitor ? 'OK' : 'FAIL');
 } catch(e) {
     console.log('FAIL');
@@ -146,8 +147,8 @@ fi
 echo ""
 echo "7. STARTUP VALIDATOR"
 echo "--------------------"
-VALIDATOR=$(node -e "
-const StartupValidator = require('/Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/utils/startupValidator.js').default;
+VALIDATOR=$(REPO_ROOT="$REPO_ROOT" node -e "
+const StartupValidator = require(process.env.REPO_ROOT + '/frontend/src/utils/startupValidator.js').default;
 const validator = new StartupValidator();
 validator.validate().then(report => {
     console.log(report.success ? 'OK' : 'FAIL');

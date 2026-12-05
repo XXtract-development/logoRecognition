@@ -1,0 +1,33 @@
+{
+  "schema_version": "0.1.0",
+  "evaluated_at": "2026-12-05T20:00:11+00:00",
+  "repo": "logoRecognition",
+  "target": {
+    "type": "story",
+    "id": "2",
+    "label": "Story 2: geen persoonlijke paden en herkomstlinks"
+  },
+  "collection_status": "COLLECTED",
+  "gate_basis": "priority_thresholds",
+  "gate_status": "CONCERNS",
+  "gate_policy": {
+    "p0_required": 100,
+    "p1_target": 90,
+    "p1_minimum": 80,
+    "overall_minimum": 80,
+    "sources": {
+      "p0_required": "skill defaults",
+      "p1_target": "skill defaults",
+      "p1_minimum": "skill defaults",
+      "overall_minimum": "skill defaults"
+    }
+  },
+  "rationale": "P0 100%, P1 80%, overall 86%. AC-7 (acceptance environment) is only checkable after the merge and is not covered yet.",
+  "p0_status": "MET",
+  "p1_status": "PARTIAL",
+  "overall_status": "MET",
+  "critical_open": 0,
+  "links": {
+    "trace_report_path": "_bmad-output/test-artifacts/trace/traceability-matrix-story-backlog--story-geen-persoonlijke-paden-en-herkomstlinks.md"
+  }
+}

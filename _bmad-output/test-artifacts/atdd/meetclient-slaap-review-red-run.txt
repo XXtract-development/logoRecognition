@@ -8,7 +8,7 @@ Commando: python3 -m pytest test_nutriscore_measure.py -q (in een kopie buiten d
 =================================== FAILURES ===================================
 ____ test_r4_network_unreachable_is_posted_again_once[URLError/ENETUNREACH] ____
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_r4_network_unreachable_is0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-356/test_r4_network_unreachable_is0')
 soort = 'URLError/ENETUNREACH'
 
     @pytest.mark.parametrize("soort", ["URLError/ENETUNREACH", "URLError/EHOSTUNREACH"])
@@ -30,7 +30,7 @@ E        +    where <built-in method count of list object at 0x107b23100> = ['1.
 test_nutriscore_measure.py:760: AssertionError
 ___ test_r4_network_unreachable_is_posted_again_once[URLError/EHOSTUNREACH] ____
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_r4_network_unreachable_is1')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-356/test_r4_network_unreachable_is1')
 soort = 'URLError/EHOSTUNREACH'
 
     @pytest.mark.parametrize("soort", ["URLError/ENETUNREACH", "URLError/EHOSTUNREACH"])
@@ -68,7 +68,7 @@ E         + URLError/OSError)
 test_nutriscore_measure.py:768: AssertionError
 ______________ test_stuck_running_scan_is_reported_as_vastgelopen ______________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_stuck_running_scan_is_rep0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-356/test_stuck_running_scan_is_rep0')
 
     def test_stuck_running_scan_is_reported_as_vastgelopen(tmp_path):
         truth, img, out = _setup(tmp_path)
@@ -91,7 +91,7 @@ E         + wachten
 test_nutriscore_measure.py:782: AssertionError
 _____ test_unfixable_poll_answer_stops_polling_and_keeps_the_scan_id[400] ______
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_unfixable_poll_answer_sto0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-356/test_unfixable_poll_answer_sto0')
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107e3d520>, st = 400
 
     @pytest.mark.parametrize("st", [400, 302, 200])
@@ -114,7 +114,7 @@ E        +    where <built-in method count of list object at 0x107ad4240> = ['/a
 test_nutriscore_measure.py:805: AssertionError
 _____ test_unfixable_poll_answer_stops_polling_and_keeps_the_scan_id[302] ______
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_unfixable_poll_answer_sto1')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-356/test_unfixable_poll_answer_sto1')
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1078ac5d0>, st = 302
 
     @pytest.mark.parametrize("st", [400, 302, 200])
@@ -137,7 +137,7 @@ E        +    where <built-in method count of list object at 0x107d77900> = ['/a
 test_nutriscore_measure.py:805: AssertionError
 _____ test_unfixable_poll_answer_stops_polling_and_keeps_the_scan_id[200] ______
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_unfixable_poll_answer_sto2')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-356/test_unfixable_poll_answer_sto2')
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107dc6d50>, st = 200
 
     @pytest.mark.parametrize("st", [400, 302, 200])
@@ -160,7 +160,7 @@ E        +    where <built-in method count of list object at 0x107ab2540> = ['/a
 test_nutriscore_measure.py:805: AssertionError
 _____________ test_corrupt_scan_file_sends_nothing_and_is_recorded _____________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_corrupt_scan_file_sends_n0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-356/test_corrupt_scan_file_sends_n0')
 
     def test_corrupt_scan_file_sends_nothing_and_is_recorded(tmp_path):
         truth, img, out = _setup(tmp_path)
@@ -177,7 +177,7 @@ E       KeyError: '1'
 test_nutriscore_measure.py:865: KeyError
 ____________ test_failed_scan_id_save_is_recorded_with_the_scan_id _____________
 
-tmp_path = PosixPath('/private/var/folders/jv/5d54kj8d05ldgd4y37qxlzym0000gn/T/pytest-of-frisovanweelden/pytest-356/test_failed_scan_id_save_is_re0')
+tmp_path = PosixPath('/private/var/folders/xx/tmp/T/pytest-of-user/pytest-356/test_failed_scan_id_save_is_re0')
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107b49c50>
 
     def test_failed_scan_id_save_is_recorded_with_the_scan_id(tmp_path, monkeypatch):

@@ -7,8 +7,8 @@ baseline_commit: 'a6869038acd0b953d653f23348e7981b798d0596'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
-  - '/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/stap1-lokalisatie/_bmad-output/specs/spec-stap1-localization-recall/SPEC.md'
-  - '/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/stap1-lokalisatie/_bmad-output/specs/spec-stap1-localization-recall/ontwerp.md'
+  - '~/Documents/projects/logoRecognition/.claude/worktrees/stap1-lokalisatie/_bmad-output/specs/spec-stap1-localization-recall/SPEC.md'
+  - '~/Documents/projects/logoRecognition/.claude/worktrees/stap1-lokalisatie/_bmad-output/specs/spec-stap1-localization-recall/ontwerp.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -65,7 +65,7 @@ context:
 
 ## Implementation Notes
 
-- Checkpoint 1 headless goedgekeurd (geen open vragen; productownerbesluiten 12-10-2026 dekken de intent). Repository-root voor alle paden: `/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/stap1-lokalisatie`.
+- Checkpoint 1 headless goedgekeurd (geen open vragen; productownerbesluiten 12-10-2026 dekken de intent). Repository-root voor alle paden: `~/Documents/projects/logoRecognition/.claude/worktrees/stap1-lokalisatie`.
 
 - Bouw door subagent; reviewlagen (blind, edge case, verification gap) als verse subagents; 10 patches doorgevoerd door dezelfde subagent, 5 bevindingen verworpen met bewijs (triagelog). Verificatie: ml-suite 52 failed/731 passed = exact dezelfde 52 fouten als de nulmeting op acc; API-vitest 1555 passed, 2 failed + 5 bestanden die niet laden (bcrypt-binding/Prisma-client in de worktree, vooraf aanwezig, niet in gewijzigde code); `logo-scans-stap1.atdd.test.ts` 23/23.
 
@@ -94,6 +94,6 @@ context:
 ## Verification
 
 **Commands:**
-- `cd apps/ml-service && MODEL_PATH=/private/tmp/claude-501/-Users-frisovanweelden-Documents-projects-logoRecognition/21776626-f2c9-4039-bcea-efde9427be45/scratchpad/stap1/models TORCH_HOME=$MODEL_PATH/torch /private/tmp/claude-501/-Users-frisovanweelden-Documents-projects-logoRecognition/ddabd0a8-fd23-4297-9060-17b4da492a60/scratchpad/venv-ml/bin/python -m pytest -q -p no:cacheprovider tests` -- expected: alleen de 52 bestaande fouten (lijst: `/private/tmp/claude-501/-Users-frisovanweelden-Documents-projects-logoRecognition/21776626-f2c9-4039-bcea-efde9427be45/scratchpad/stap1/ml-baseline.txt`)
+- `cd apps/ml-service && MODEL_PATH=/private/tmp/claude-501/-Users-<user>-Documents-projects-logoRecognition/21776626-f2c9-4039-bcea-efde9427be45/scratchpad/stap1/models TORCH_HOME=$MODEL_PATH/torch /private/tmp/claude-501/-Users-<user>-Documents-projects-logoRecognition/ddabd0a8-fd23-4297-9060-17b4da492a60/scratchpad/venv-ml/bin/python -m pytest -q -p no:cacheprovider tests` -- expected: alleen de 52 bestaande fouten (lijst: `/private/tmp/claude-501/-Users-<user>-Documents-projects-logoRecognition/21776626-f2c9-4039-bcea-efde9427be45/scratchpad/stap1/ml-baseline.txt`)
 - `cd apps/api && npx vitest run` -- expected: groen (of alleen bestaande fouten)
 - `cd apps/api && npx tsc --noEmit -p .` -- expected: geen nieuwe typefouten

@@ -2,7 +2,7 @@ F                                                                        [100%]
 =================================== FAILURES ===================================
 ________________ test_forced_order_cancelled_work_finishes_last ________________
 
-runtime = (<module 'app.api.artwork' from '/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky...at 0x126957690>, namespace(fetchval=<AsyncMock id='4510056592'>), <fastapi.applications.FastAPI object at 0x12ccf5b50>)
+runtime = (<module 'app.api.artwork' from '~/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky...at 0x126957690>, namespace(fetchval=<AsyncMock id='4510056592'>), <fastapi.applications.FastAPI object at 0x12ccf5b50>)
 
     @pytest.mark.asyncio
     async def test_forced_order_cancelled_work_finishes_last(runtime):
@@ -60,8 +60,8 @@ runtime = (<module 'app.api.artwork' from '/Users/frisovanweelden/Documents/proj
                 await second
                 await asyncio.sleep(0)
 >               assert not route._STRICT_TASKS
-E               AssertionError: assert not {<Task pending name='Task-3' coro=<strict_runtime_endpoint.<locals>.wrapper.<locals>.run() running at /Users/frisovanw...lden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py:113]>}
-E                +  where {<Task pending name='Task-3' coro=<strict_runtime_endpoint.<locals>.wrapper.<locals>.run() running at /Users/frisovanw...lden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py:113]>} = <module 'app.api.artwork' from '/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py'>._STRICT_TASKS
+E               AssertionError: assert not {<Task pending name='Task-3' coro=<strict_runtime_endpoint.<locals>.wrapper.<locals>.run() running at ~/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py:113]>}
+E                +  where {<Task pending name='Task-3' coro=<strict_runtime_endpoint.<locals>.wrapper.<locals>.run() running at ~/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py:113]>} = <module 'app.api.artwork' from '~/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py'>._STRICT_TASKS
 
 tests/test_artwork_strict_runtime.py:282: AssertionError
 ----------------------------- Captured stdout call -----------------------------
@@ -70,13 +70,13 @@ tests/test_artwork_strict_runtime.py:282: AssertionError
 FAILED tests/test_artwork_strict_runtime.py::test_forced_order_cancelled_work_finishes_last
 1 failed in 3.65s
 Task was destroyed but it is pending!
-task: <Task pending name='Task-3' coro=<strict_runtime_endpoint.<locals>.wrapper.<locals>.run() running at /Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py:98> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[strict_runtime_endpoint.<locals>.wrapper.<locals>.completed() at /Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py:113]>
+task: <Task pending name='Task-3' coro=<strict_runtime_endpoint.<locals>.wrapper.<locals>.run() running at ~/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py:98> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[strict_runtime_endpoint.<locals>.wrapper.<locals>.completed() at ~/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/api/artwork.py:113]>
 Exception ignored in: <coroutine object strict_runtime_endpoint.<locals>.wrapper.<locals>.run at 0x12cd6e020>
 RuntimeError: coroutine ignored GeneratorExit
 Task was destroyed but it is pending!
-task: <Task pending name='Task-7' coro=<classify_crop() running at /Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/services/classification.py:469> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_release_waiter(<Future pendi...ask_wakeup()]>)() at /Users/frisovanweelden/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/asyncio/tasks.py:431]>
+task: <Task pending name='Task-7' coro=<classify_crop() running at ~/Documents/projects/logoRecognition/.claude/worktrees/fix-flaky-admission/apps/ml-service/app/services/classification.py:469> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_release_waiter(<Future pendi...ask_wakeup()]>)() at ~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/asyncio/tasks.py:431]>
 Task was destroyed but it is pending!
-task: <Task pending name='Task-11' coro=<to_thread() running at /Users/frisovanweelden/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/asyncio/threads.py:25> wait_for=<Future finished result=<ndarray instance at 0x12cd571b0>> cb=[shield.<locals>._inner_done_callback() at /Users/frisovanweelden/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/asyncio/tasks.py:891, gather.<locals>._done_callback() at /Users/frisovanweelden/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/asyncio/tasks.py:764]>
+task: <Task pending name='Task-11' coro=<to_thread() running at ~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/asyncio/threads.py:25> wait_for=<Future finished result=<ndarray instance at 0x12cd571b0>> cb=[shield.<locals>._inner_done_callback() at ~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/asyncio/tasks.py:891, gather.<locals>._done_callback() at ~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/asyncio/tasks.py:764]>
 
 --- Repeat run (scratch loop driver, one process, same test) ---
 RESULT runs=10 failures=10 (exit codes 1 x10)

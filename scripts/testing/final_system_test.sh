@@ -1,4 +1,5 @@
 #!/bin/bash
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 echo "========================================="
 echo "🏁 FINAL SYSTEM TEST - NO CONSOLE ERRORS"
@@ -63,11 +64,11 @@ TOTAL=$((TOTAL + 1))
 
 # Check for WebSocket errors handled gracefully
 test_item "WebSocket errors handled gracefully" \
-    "grep -c 'console.error' /Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/services/websocket.ts" \
+    "grep -c 'console.error' \"\$REPO_ROOT/frontend/src/services/websocket.ts\"" \
     "0"
 
 test_item "Training WebSocket errors handled" \
-    "grep -c 'console.error' /Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/services/training/TrainingWebSocketService.ts" \
+    "grep -c 'console.error' \"\$REPO_ROOT/frontend/src/services/training/TrainingWebSocketService.ts\"" \
     "0"
 
 echo ""
@@ -103,15 +104,15 @@ echo "5️⃣  TRAINING READINESS COMPONENT"
 echo "----------------------------------"
 
 test_item "Component file exists" \
-    "ls /Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/components/training/TrainingReadinessOverview/TrainingReadinessOverview.js 2>/dev/null | wc -l" \
+    "ls \"\$REPO_ROOT/frontend/src/components/training/TrainingReadinessOverview/TrainingReadinessOverview.js\" 2>/dev/null | wc -l" \
     "1"
 
 test_item "Component fully implemented" \
-    "grep -c 'Table\|Progress\|exportToCSV\|trainAllReady' /Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/components/training/TrainingReadinessOverview/TrainingReadinessOverview.js" \
+    "grep -c 'Table\|Progress\|exportToCSV\|trainAllReady' \"\$REPO_ROOT/frontend/src/components/training/TrainingReadinessOverview/TrainingReadinessOverview.js\"" \
     "4"
 
 test_item "Component integrated in App" \
-    "grep -c 'TrainingReadinessOverview' /Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/App.js" \
+    "grep -c 'TrainingReadinessOverview' \"\$REPO_ROOT/frontend/src/App.js\"" \
     "2"
 
 echo ""

@@ -198,7 +198,7 @@ Day 5: Production deployment
 
 ```bash
 # 1. Setup local environment
-cd /Users/frisovanweelden/Documents/projects/logoRecognition
+cd ~/Documents/projects/logoRecognition
 docker-compose up -d
 
 # 2. Install dependencies

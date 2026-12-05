@@ -1,4 +1,5 @@
 #!/bin/bash
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 echo "========================================="
 echo "✅ FINAL UAT TEST - READY FOR USER TESTING"
@@ -45,7 +46,7 @@ fi
 # 4. Training Readiness Overview Features
 echo ""
 echo "4. Training Readiness Overview Component:"
-if [ -f "/Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/components/training/TrainingReadinessOverview/TrainingReadinessOverview.js" ]; then
+if [ -f "$REPO_ROOT/frontend/src/components/training/TrainingReadinessOverview/TrainingReadinessOverview.js" ]; then
     echo -e "   ${GREEN}✅ Component implemented${NC}"
     echo "   Features included:"
     echo "      • Data table with categories and values"

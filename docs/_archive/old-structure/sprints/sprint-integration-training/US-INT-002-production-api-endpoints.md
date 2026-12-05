@@ -1393,11 +1393,11 @@ Created: `docs/runbooks/api-troubleshooting.md`
 
 ### Gate Status
 
-**Gate**: **CONCERNS** → [docs/qa/gates/INT.002-production-api-endpoints.yml](/Users/frisovanweelden/Documents/projects/logoRecognition/docs/qa/gates/INT.002-production-api-endpoints.yml)
+**Gate**: **CONCERNS** → [docs/qa/gates/INT.002-production-api-endpoints.yml](~/Documents/projects/logoRecognition/docs/qa/gates/INT.002-production-api-endpoints.yml)
 
-**Risk Profile**: [docs/qa/assessments/INT.002-risk-20251003.md](/Users/frisovanweelden/Documents/projects/logoRecognition/docs/qa/assessments/INT.002-risk-20251003.md)
+**Risk Profile**: [docs/qa/assessments/INT.002-risk-20251003.md](~/Documents/projects/logoRecognition/docs/qa/assessments/INT.002-risk-20251003.md)
 
-**NFR Assessment**: [docs/qa/assessments/INT.002-nfr-20251003.md](/Users/frisovanweelden/Documents/projects/logoRecognition/docs/qa/assessments/INT.002-nfr-20251003.md)
+**NFR Assessment**: [docs/qa/assessments/INT.002-nfr-20251003.md](~/Documents/projects/logoRecognition/docs/qa/assessments/INT.002-nfr-20251003.md)
 
 **Gate Decision Rationale**:
 - **Initial**: **FAIL** (5 critical missing features, 3 security vulnerabilities)

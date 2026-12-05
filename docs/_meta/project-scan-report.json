@@ -7,8 +7,8 @@
   },
   "mode": "initial_scan",
   "scan_level": "exhaustive",
-  "project_root": "/Users/frisovanweelden/Documents/projects/logoRecognition",
-  "output_folder": "/Users/frisovanweelden/Documents/projects/logoRecognition/docs",
+  "project_root": "~/Documents/projects/logoRecognition",
+  "output_folder": "~/Documents/projects/logoRecognition/docs",
   "completed_steps": [
     {
       "step": "step_1",

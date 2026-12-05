@@ -1,9 +1,10 @@
 #!/bin/bash
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 # Update all user stories US-036 to US-039 with QA results
 
 echo "Updating US-036: Distributed Tracing..."
-cat >> /Users/frisovanweelden/Documents/projects/logoRecognition/docs/production-readiness/04-user-stories/sprint-04/US-036-distributed-tracing.md << 'EOF'
+cat >> "$REPO_ROOT/docs/production-readiness/04-user-stories/sprint-04/US-036-distributed-tracing.md" << 'EOF'
 
 ## QA Results
 
@@ -56,7 +57,7 @@ Complete distributed tracing implementation with OpenTelemetry, providing compre
 EOF
 
 echo "Updating US-037: Intelligent Error Handling..."
-cat >> /Users/frisovanweelden/Documents/projects/logoRecognition/docs/production-readiness/04-user-stories/sprint-04/US-037-intelligent-error-handling.md << 'EOF'
+cat >> "$REPO_ROOT/docs/production-readiness/04-user-stories/sprint-04/US-037-intelligent-error-handling.md" << 'EOF'
 
 ## QA Results
 
@@ -110,7 +111,7 @@ Intelligent error handling system with automatic classification, recovery strate
 EOF
 
 echo "Updating US-038: Performance Optimization..."
-cat >> /Users/frisovanweelden/Documents/projects/logoRecognition/docs/production-readiness/04-user-stories/sprint-04/US-038-performance-optimization.md << 'EOF'
+cat >> "$REPO_ROOT/docs/production-readiness/04-user-stories/sprint-04/US-038-performance-optimization.md" << 'EOF'
 
 ## QA Results
 
@@ -167,7 +168,7 @@ Comprehensive performance optimization with Web Vitals monitoring, resource anal
 EOF
 
 echo "Updating US-039: Comprehensive Test Automation..."
-cat >> /Users/frisovanweelden/Documents/projects/logoRecognition/docs/production-readiness/04-user-stories/sprint-04/US-039-comprehensive-test-automation.md << 'EOF'
+cat >> "$REPO_ROOT/docs/production-readiness/04-user-stories/sprint-04/US-039-comprehensive-test-automation.md" << 'EOF'
 
 ## QA Results
 
@@ -230,18 +231,18 @@ echo "Updating status fields..."
 
 # US-036
 sed -i '' 's/## Status/## Status\
-✅ **COMPLETED - A++ GRADE**/' /Users/frisovanweelden/Documents/projects/logoRecognition/docs/production-readiness/04-user-stories/sprint-04/US-036-distributed-tracing.md
+✅ **COMPLETED - A++ GRADE**/' "$REPO_ROOT/docs/production-readiness/04-user-stories/sprint-04/US-036-distributed-tracing.md"
 
 # US-037
 sed -i '' 's/## Status/## Status\
-✅ **COMPLETED - A++ GRADE**/' /Users/frisovanweelden/Documents/projects/logoRecognition/docs/production-readiness/04-user-stories/sprint-04/US-037-intelligent-error-handling.md
+✅ **COMPLETED - A++ GRADE**/' "$REPO_ROOT/docs/production-readiness/04-user-stories/sprint-04/US-037-intelligent-error-handling.md"
 
 # US-038
 sed -i '' 's/## Status/## Status\
-✅ **COMPLETED - A++ GRADE**/' /Users/frisovanweelden/Documents/projects/logoRecognition/docs/production-readiness/04-user-stories/sprint-04/US-038-performance-optimization.md
+✅ **COMPLETED - A++ GRADE**/' "$REPO_ROOT/docs/production-readiness/04-user-stories/sprint-04/US-038-performance-optimization.md"
 
 # US-039
 sed -i '' 's/## Status/## Status\
-✅ **COMPLETED - A++ GRADE**/' /Users/frisovanweelden/Documents/projects/logoRecognition/docs/production-readiness/04-user-stories/sprint-04/US-039-comprehensive-test-automation.md
+✅ **COMPLETED - A++ GRADE**/' "$REPO_ROOT/docs/production-readiness/04-user-stories/sprint-04/US-039-comprehensive-test-automation.md"
 
 echo "All user stories updated successfully!"

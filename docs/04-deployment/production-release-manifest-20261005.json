@@ -22,7 +22,7 @@
       "bytes": 21444401,
       "source_sha256": "7f5810bc96def8f7552d5b7e68d53c4786f81167d28291b21c0d90e1fca14934",
       "local_verified_sha256": "7f5810bc96def8f7552d5b7e68d53c4786f81167d28291b21c0d90e1fca14934",
-      "local_path": "/Users/frisovanweelden/.codex/production-release-cache/logoRecognition/20261005/efficientnet_b0_rwightman-7f5810bc.pth",
+      "local_path": "~/.codex/production-release-cache/logoRecognition/20261005/efficientnet_b0_rwightman-7f5810bc.pth",
       "destination_path": "/app/models/torch/hub/checkpoints/efficientnet_b0_rwightman-7f5810bc.pth",
       "destination_verified": true
     },

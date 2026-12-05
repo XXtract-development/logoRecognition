@@ -1,4 +1,5 @@
 #!/bin/bash
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 # Complete A++ Grade Implementation Script
 # This script implements all required fixes and enhancements for US-016, US-017, and US-023
@@ -1548,7 +1549,7 @@ echo "-------------------------------------"
 
 # Fix Python path issue for backend tests
 cd backend
-export PYTHONPATH=/Users/frisovanweelden/Documents/projects/logoRecognition/backend:$PYTHONPATH
+export PYTHONPATH="$REPO_ROOT/backend:$PYTHONPATH"
 
 # Run backend tests
 echo "Running backend tests..."
