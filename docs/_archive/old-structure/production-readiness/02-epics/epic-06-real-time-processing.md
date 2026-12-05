@@ -129,7 +129,7 @@ cameras:
     name: "Production Line A"
     type: "ip_camera"
     protocol: "rtsp"
-    url: "rtsp://192.168.1.100:554/stream1"
+    url: "rtsp://<intern-ip>:554/stream1"
     credentials:
       username: "admin"
       password: "${CAMERA_PASSWORD}"

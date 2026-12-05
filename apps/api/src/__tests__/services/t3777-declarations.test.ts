@@ -75,7 +75,7 @@ describe('T3777 declaration provider (8-3D)', () => {
     vi.clearAllMocks();
 
     process.env.CATALOG_API_KEY = 'test-catalog-key';
-    process.env.CATALOG_API_BASE = 'https://catalog.acc.xxtract.com';
+    process.env.CATALOG_API_BASE = 'https://catalog.acc.example.com';
     process.env.T3777_TARGET_MARKET = '528';
     process.env.T3777_CACHE_TTL_S = '86400';
 
@@ -120,7 +120,7 @@ describe('T3777 declaration provider (8-3D)', () => {
       expect(fetchMock).toHaveBeenCalledOnce();
       const calledUrl = fetchMock.mock.calls[0][0] as string;
       expect(calledUrl).toBe(
-        'https://catalog.acc.xxtract.com/api/tradeitemxml/8718989000000-08718989912451-528'
+        'https://catalog.acc.example.com/api/tradeitemxml/8718989000000-08718989912451-528'
       );
       // the API key travels in the header, never in the URL
       const init = fetchMock.mock.calls[0][1] as { headers: Record<string, string> };
@@ -253,6 +253,20 @@ describe('T3777 declaration provider (8-3D)', () => {
   // key-from-env target market (AC5)
   // -------------------------------------------------------------------------
   describe('env-driven URL', () => {
+    it.each([undefined, ''])(
+      'without a catalog base (%s) calls an unresolvable host, never a real environment',
+      async (value) => {
+        if (value === undefined) delete process.env.CATALOG_API_BASE;
+        else process.env.CATALOG_API_BASE = value;
+        fetchMock.mockResolvedValue(okXml(ACC_XML));
+
+        await resolveDeclarations(GTIN);
+        expect(fetchMock.mock.calls[0][0]).toBe(
+          'https://catalog.unset.invalid/api/tradeitemxml/8718989000000-08718989912451-528'
+        );
+      }
+    );
+
     it('uses T3777_TARGET_MARKET and CATALOG_API_BASE from env', async () => {
       process.env.T3777_TARGET_MARKET = '276';
       process.env.CATALOG_API_BASE = 'https://catalog.staging.example.com/';

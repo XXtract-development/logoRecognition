@@ -2,7 +2,7 @@
 title: Meetverslag stap-1-lokalisatie
 spec: SPEC-stap1-localization-recall
 datum: 2026-10-12
-omgeving: ACC ml-service f40a2a0 (container ml-service-qsookwow8koko0kwg00g0cwk-122152972183), model anthropic/claude-sonnet-5.5 via OpenRouter
+omgeving: ACC ml-service f40a2a0 (container ml-service-<app-id>-122152972183), model anthropic/claude-sonnet-5.5 via OpenRouter
 status: besluit productowner 12-10-2026 (na fase C): alleen reparaties live, tegels standaard uit
 ---
 
@@ -144,9 +144,9 @@ Bevindingen:
 - Mislukte scan N6 run 1: `unexpected_MemoryError` door de geheugengrens die de proef zichzelf oplegde (zie incident), geen fout van de code; niet meegeteld in de vergelijking (36 etiketten).
 
 > [!warning] Incident tijdens de metingen: geheugen op de ACC-ml-service
-> VERIFIED (`dmesg -T` op vanilla, `docker top`): in de ml-service-container zijn op 12-10 python-processen door de geheugengrens (8 GB) beëindigd: 15:53 en 18:30 lokale tijd twee uvicorn-workers (pid 1725346 en 1725348), 21:00–21:02 drie proefprocessen. De container is niet herstart (RestartCount 0, healthy), maar draait sindsdien met **2 van de 4 workers** (`spawn_main`-processen 1725347 en 1725349). INFERENCE: de twee workerkills vielen tijdens de proeven van deze story (eigen processen met grote etiketten naast de dienst); de kill van 10:51 lag vóór deze story. Daarna is de proef met één proces, kleine batches en een geheugengrens gedraaid; er volgden geen kills meer. Herstel (container herstarten) is een handmatige containeractie en vraagt akkoord; niet uitgevoerd.
+> VERIFIED (`dmesg -T` op de ACC-server, `docker top`): in de ml-service-container zijn op 12-10 python-processen door de geheugengrens (8 GB) beëindigd: 15:53 en 18:30 lokale tijd twee uvicorn-workers (pid 1725346 en 1725348), 21:00–21:02 drie proefprocessen. De container is niet herstart (RestartCount 0, healthy), maar draait sindsdien met **2 van de 4 workers** (`spawn_main`-processen 1725347 en 1725349). INFERENCE: de twee workerkills vielen tijdens de proeven van deze story (eigen processen met grote etiketten naast de dienst); de kill van 10:51 lag vóór deze story. Daarna is de proef met één proces, kleine batches en een geheugengrens gedraaid; er volgden geen kills meer. Herstel (container herstarten) is een handmatige containeractie en vraagt akkoord; niet uitgevoerd.
 
-Opruimen: `/root/stap1-proef` op vanilla en `/tmp/stap1-proef` in de container verwijderd; `ls` op beide: "No such file or directory".
+Opruimen: `/root/stap1-proef` op de ACC-server en `/tmp/stap1-proef` in de container verwijderd; `ls` op beide: "No such file or directory".
 
 ## Wat de productowner nu kan kiezen
 

@@ -1,6 +1,6 @@
 # Handmatige acceptatietest Epic 9 (+ Epic 8-restpunten) — ACC
 
-**Omgeving:** Logorecognition op ACC (Vanilla, poort 8010) · acc @ 3f1f211 · DB-schema up-to-date (0001–0008) · workers + retraining-cron (06:00) actief
+**Omgeving:** Logorecognition op ACC (ACC-server, poort 8010) · acc @ 3f1f211 · DB-schema up-to-date (0001–0008) · workers + retraining-cron (06:00) actief
 **Context:** de ACC-database is leeg na de restore-kwestie — fase A is direct uitvoerbaar, fase B vereist de minimale data die je in de stappen zelf opbouwt.
 
 > **STATUS 2026-06-05: FASE A VOLLEDIG GESLAAGD ✅** (A1–A8 afgevinkt door Friso + orchestrator).
@@ -20,7 +20,7 @@
 | A3 ✅ | Open **Artwork review** (`/artwork-review`) | Lege review-queue met nette empty state; ook de feedback-uncertain-sectie leeg | ☐ |
 | A4 ✅ | Open de **Image Library** (Training-pagina) | Leeg, géén spookkaarten, géén "NaN MB / Invalid Date" | ☐ |
 | A5 ✅ | **Notificatiebanner** | Geen banner zichtbaar (er is nog geen trigger geweest) — en geen console-errors | ☐ |
-| A6 ✅ | **NFR5-guard, anoniem** (terminal): `curl -s -o /dev/null -w "%{http_code}" -X POST http://10.100.0.5:8010/api/v1/models/test-id/activate` | **401** (anonieme activatie geweigerd) | ☐ |
+| A6 ✅ | **NFR5-guard, anoniem** (terminal): `curl -s -o /dev/null -w "%{http_code}" -X POST http://<intern-ip>:8010/api/v1/models/test-id/activate` | **401** (anonieme activatie geweigerd) | ☐ |
 | A7 ✅ | **NFR5-guard, service-account**: zelfde curl + `-H "x-api-key: <PIPELINE_SERVICE_KEY uit Coolify-env>"` | **403** met menselijke-goedkeuring-melding | ☐ |
 | A8 ✅ | **Pipeline-API bereikbaar**: `GET /api/v1/pipeline/notifications` | 200 met lege lijst | ☐ |
 

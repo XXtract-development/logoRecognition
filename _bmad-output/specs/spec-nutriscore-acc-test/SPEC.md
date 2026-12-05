@@ -10,7 +10,7 @@ sources: [_bmad-output/planning-artifacts/research/nutriscore-acc-test-2026-11-2
 
 ## Why
 
-Friso wil het ACC-endpoint (`https://logo-detection.acc.xxtract.com`) met afbeeldingen kunnen aanroepen en Nutri-Score-uitkomsten A–E terugkrijgen. De oude route (`LOGO_SCAN_ROUTE` niet gezet = legacy, VERIFIED 24-11) kent alle vijf letters. Twee dingen ontbreken: een eigen toegangssleutel voor deze test, en een meting per letter op de 139 door mensen bevestigde etiketten. De bestaande sleutellijst `LOGO_PIPELINE_KEYS` is op ACC niet leesbaar via de Coolify-API (waarden worden niet teruggegeven), dus een sleutel toevoegen door de lijst te vervangen zou de koppeling `n8n-acc` wissen.
+Friso wil het ACC-endpoint (`https://logo-detection.acc.example.com`) met afbeeldingen kunnen aanroepen en Nutri-Score-uitkomsten A–E terugkrijgen. De oude route (`LOGO_SCAN_ROUTE` niet gezet = legacy, VERIFIED 24-11) kent alle vijf letters. Twee dingen ontbreken: een eigen toegangssleutel voor deze test, en een meting per letter op de 139 door mensen bevestigde etiketten. De bestaande sleutellijst `LOGO_PIPELINE_KEYS` is op ACC niet leesbaar via de Coolify-API (waarden worden niet teruggegeven), dus een sleutel toevoegen door de lijst te vervangen zou de koppeling `n8n-acc` wissen.
 
 ## Capabilities
 

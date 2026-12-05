@@ -243,7 +243,7 @@ het maakt de exitcode onbetrouwbaar in de enige richting die telt.
 
 `VERIFIED` dat de asymmetrie er is: de ml-prefix heeft een toets die hem tegen een echte,
 gemeten containernaam legt (`build-declared-harvest-map.test.ts:616-623`), de api-prefix
-(`build-declared-harvest-map.sh:41`, `app-qsookwow8koko0kwg00g0cwk-`) heeft dat niet — daar wordt
+(`build-declared-harvest-map.sh:41`, `app-<app-id>-`) heeft dat niet — daar wordt
 alleen gecontroleerd dát er op prefix gezocht wordt. Of die prefix klopt is `INFERENCE`: hij duikt
 alleen op als tegenvoorbeeld in de ml-toets. Bijkomend: bij meer dan één treffer (blauw/groen
 tijdens een uitrol) pakt `head -n 1` er willekeurig één.
@@ -352,10 +352,10 @@ voorwerk` en de nagerekende formule in de TS-slottoets), L6-nieuw (poortgetal in
 ## Wat NIET geverifieerd is
 
 * **Niets is tegen een echte omgeving gedraaid.** Geen database, geen MinIO, geen container op
-  `vanilla`, geen migratie, geen deploy. De uitspraken over het beeld komen uit `Dockerfile`,
+  `ACC-server`, geen migratie, geen deploy. De uitspraken over het beeld komen uit `Dockerfile`,
   `apps/api/tsconfig.json` en een echte `tsc`-build naar een wegwerpmap — niet uit een
   `docker exec` op acceptatie.
-* **De api-containerprefix `app-qsookwow8koko0kwg00g0cwk-`** is niet tegen een draaiende
+* **De api-containerprefix `app-<app-id>-`** is niet tegen een draaiende
   omgeving gehouden. De ml-prefix is volgens de toetsbron gemeten; voor de api-prefix ontbreekt
   dat bewijs in de repository.
 * **Of `declared_harvest_checks` op acceptatie al bestaat**, en of migratie 0021 daar al is

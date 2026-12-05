@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Meet Nutri-Score A-E op ACC (SPEC-nutriscore-acc-test). Stuurt de bevestigde etiketten naar het
-logo-scan-endpoint en rapporteert per letter gevonden / vals. De sleutel komt uit LOGO_KEY (kaal) of
-uit de Keychain (service LOGO_PIPELINE_KEYS_EXTRA, account acc; waarde naam:sleutel) en wordt nergens
+"""Meet Nutri-Score A-E op de omgeving uit LOGO_BASE_URL (SPEC-nutriscore-acc-test). Stuurt de bevestigde
+etiketten naar het logo-scan-endpoint en rapporteert per letter gevonden / vals. De sleutel komt uit LOGO_KEY
+(kaal) of uit de Keychain (service LOGO_PIPELINE_KEYS_EXTRA, account acc; waarde naam:sleutel) en wordt nergens
 getoond of bewaard.
 
-  python3 scripts/nutriscore_measure.py --truth <toets/uitslag.json> --images <toets/beelden> --out <map buiten repo>
+  LOGO_BASE_URL=<omgeving> python3 scripts/nutriscore_measure.py --truth <toets/uitslag.json> --images <toets/beelden> --out <map buiten repo>
+
+LOGO_BASE_URL is niet gezet of leeg: de lokale API op http://localhost:8000.
 """
 import argparse
 import errno
@@ -22,7 +24,8 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 LETTERS = "ABCDE"
-BASE = "https://logo-detection.acc.xxtract.com"
+# Leeg of niet gezet = lokaal; LOGO_BASE_URL wijst naar de omgeving die gemeten wordt.
+BASE = (os.environ.get("LOGO_BASE_URL") or "http://localhost:8000").rstrip("/")
 SCANS = "/api/v1/pipeline/logo-scans"
 MAX_BYTES = 9_500_000  # endpoint-limiet is 10 MB
 JPEG_QUALITIES = (95, 90, 85, 80, 75, 70, 65, 60)

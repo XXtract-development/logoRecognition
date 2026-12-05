@@ -6,7 +6,7 @@ Status: done
 
 ## Story
 
-Als **n8n-workflow binnen het XXtract-ecosysteem** (n8n.acc.xxtract.com / n8n.stage.xxtract.com)
+Als **n8n-workflow binnen het XXtract-ecosysteem** (n8n.acc.example.com / n8n.stage.example.com)
 wil ik **per GTIN de GEDECLAREERDE keurmerken (T3777) laten verifiëren op het artwork van dat product**
 zodat **datakwaliteitsbewaking automatisch kan vaststellen of gedeclareerde keurmerken ook daadwerkelijk op de verpakking staan** (100–200 producten/dag).
 

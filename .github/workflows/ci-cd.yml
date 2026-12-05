@@ -72,6 +72,9 @@ jobs:
       - name: Run linting
         run: pnpm lint
 
+      - name: Run web linting
+        run: pnpm --fail-if-no-match --filter @logo-recognition/web lint
+
       - name: Run type checking
         run: pnpm type-check
 

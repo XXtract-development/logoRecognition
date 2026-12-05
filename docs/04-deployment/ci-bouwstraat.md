@@ -10,7 +10,8 @@
 1. Push naar `acc` → GitHub Actions (`.github/workflows/build-push.yml`) bouwt beide images mét
    OCI-labels en layer-cache en pusht ze naar GHCR (`:acc` + `:<merge-sha>`).
 2. De job `deploy-acc` draait alléén na twee geslaagde builds (`needs: [build-app, build-ml]`), alleen
-   op `refs/heads/acc` bij een push of handmatige start, en op een GitHub-runner. Hij draait
+   op `refs/heads/acc` bij een push of handmatige start, en op een GitHub-runner. Eerst wacht hij op de
+   tests van deze commit (zie [Wachten op de tests](#wachten-op-de-tests)). Daarna draait hij
    `.github/scripts/move-acc-deploy-branch.sh`, dat de tak `acc-deploy` met het workflow-token
    (`contents: write`) naar de merge-SHA verschuift (`PATCH` met `force`, of `POST` als de tak nog
    niet bestaat).
@@ -21,7 +22,7 @@
      "Run workflow" op een ongewijzigde `acc`: die rolt niets uit, want `acc-deploy` staat al op de SHA.
    - Elke andere lees- of schrijffout maakt de job rood.
 3. De verschuiving is een push op GitHub, dus GitHub stuurt de push-webhook naar Coolify (die komt
-   wél door de firewall). De Coolify-app `qsookwow8koko0kwg00g0cwk` volgt tak `acc-deploy` met
+   wél door de firewall). De Coolify-app `<app-id>` volgt tak `acc-deploy` met
    automatisch uitrollen aan, en start daarop een uitrol.
 4. Coolify checkt `acc-deploy` uit en zet `SOURCE_COMMIT` op die commit. `docker-compose.acc.yml`
    kiest het app- én ml-image op `${SOURCE_COMMIT:?…}` met `pull_policy: always`; ontbreekt
@@ -39,13 +40,42 @@
 De workflow wacht niet op de afloop van de Coolify-uitrol en meldt die ook niet; de stapsamenvatting
 van `deploy-acc` zet de controle hieronder klaar.
 
+## Wachten op de tests
+
+Voordat `deploy-acc` de tak verschuift, wacht `.github/scripts/wait-for-ci-tests.sh` tot de drie
+testjobs van **dezelfde commit** geslaagd zijn in de nieuwste push-run van `ci-cd.yml` op `acc`:
+
+- `Test Node.js Apps` (bevat de aanmeldcontrole)
+- `Test ML Service`
+- `Pipeline Smoke Test (Epic 9)`
+
+Het script leest runs en jobs via de GitHub API (`actions: read`), pollt elke 30 seconden en heeft
+een limiet van 40 minuten voor de job. Het wacht ook op een run die nog in de wachtrij staat of
+loopt, en telt een re-run van de CI-workflow met zijn laatste poging.
+
+Uitkomsten:
+
+- Alle drie geslaagd: het script is groen en de tak verschuift.
+- Een van de drie mislukt, is geannuleerd of overgeslagen, of ontbreekt in een afgeronde run: rood.
+- Geen run binnen 5 minuten, jobs niet klaar binnen 30 minuten, of vijf API-leesfouten achter elkaar: rood.
+- Een antwoord dat geen geldige JSON is of de verwachte velden mist: rood.
+
+Bij rood blijft `acc-deploy` staan; er komt geen webhook en dus geen uitrol. Herstel:
+
+1. Repareer de falende test, of wacht tot de CI-run van deze commit klaar is.
+2. Open de run van *Build and Push Docker Images* op deze commit en kies **Re-run failed jobs**. Alleen
+   `deploy-acc` draait dan opnieuw; hij wacht opnieuw en leest de nieuwste poging van de CI-run.
+
+Grenzen: het script kijkt niet naar de E2E-job. Verschuift `acc` tijdens het wachten naar een nieuwere
+commit, dan verschuift `move-acc-deploy-branch.sh` niets voor deze commit.
+
 ## Verificatie na een uitrol (app én ml-service)
 
 1. Coolify → app → Deployments: er staat een webhook-uitrol van tak `acc-deploy` op de merge-SHA.
-2. Beide containers op Vanilla draaien het image van die commit:
+2. Beide containers op de ACC-server draaien het image van die commit:
 
    ```bash
-   ssh vanilla 'for c in $(docker ps --format "{{.Names}}" | grep -E "^(app|ml-service)-qsoo"); do
+   ssh ACC-server 'for c in $(docker ps --format "{{.Names}}" | grep -E "^(app|ml-service)-<app-id>"); do
      echo "$c $(docker inspect "$c" --format "{{index .Config.Labels \"org.opencontainers.image.revision\"}} {{.Config.Image}}")"
    done'
    # beide regels: revision = merge-SHA, en image eindigt op :<merge-sha>
@@ -55,7 +85,7 @@ van `deploy-acc` zet de controle hieronder klaar.
    die ene regel tonen, nooit de hele `.env`):
 
    ```bash
-   ssh vanilla 'f=/data/coolify/applications/qsookwow8koko0kwg00g0cwk/.env; grep -c "^SOURCE_COMMIT=" "$f"; grep "^SOURCE_COMMIT=" "$f"'
+   ssh ACC-server 'f=/data/coolify/applications/<app-id>/.env; grep -c "^SOURCE_COMMIT=" "$f"; grep "^SOURCE_COMMIT=" "$f"'
    ```
 
 4. Geen uitrol gestart terwijl `deploy-acc` groen is? Dan kwam de webhook niet aan. Klik Redeploy in
@@ -75,7 +105,7 @@ Grenzen:
 
 - De doel-SHA moet een acc-merge-SHA zijn **mét deze wijziging** (de compose op `SOURCE_COMMIT`).
   Een oudere commit heeft de compose op `${LOGO_IMAGE_TAG:-acc}`; daarvoor moet in Coolify tijdelijk
-  een env `LOGO_IMAGE_TAG` met die SHA bestaan (alleen vanaf kantoor of Vanilla, niet vanuit de
+  een env `LOGO_IMAGE_TAG` met die SHA bestaan (alleen vanaf kantoor of ACC-server, niet vanuit de
   workflow). Staat `LOGO_IMAGE_TAG` daar niet op die SHA, dan pullt een rollback naar zo'n oude SHA
   stilzwijgend de rolling `:acc`-images, en Coolify meldt toch succes. Alleen de controle van het
   revision-label op beide containers vangt dat.
@@ -98,7 +128,7 @@ Die volgende push moet aantonen:
 
 - (a) GitHub stuurt de push-webhook ook als de workflow de tak verschuift, en Coolify start een
   webhook-uitrol voor `acc-deploy`;
-- (b) app en ml-service op Vanilla draaien images met `org.opencontainers.image.revision` =
+- (b) app en ml-service op de ACC-server draaien images met `org.opencontainers.image.revision` =
   `SOURCE_COMMIT` = merge-SHA, de `.env` van de app bevat precies één `SOURCE_COMMIT`, en de env van
   de app-container toont `LOGO_IMAGE_TAG` leeg;
 - (c) blijft de webhook uit, dan is de workflow groen en komt er geen uitrol; handmatig uitrollen in
@@ -117,7 +147,7 @@ Leg de uitkomst (run-ID, Coolify-uitrol, `docker inspect`-uitvoer) vast in
   codeversie `SOURCE_COMMIT` volgt, per constructie de commit van het image. De Coolify-env
   `LOGO_IMAGE_TAG` mag blijven staan (alleen nodig voor een rollback naar een SHA van vóór deze
   wijziging); verwijderen mag, maar hoeft niet.
-- GHCR-pull op Vanilla: bestaande registry-login op de host. Opvolgpunt (least-privilege): vervangen
+- GHCR-pull op de ACC-server: bestaande registry-login op de host. Opvolgpunt (least-privilege): vervangen
   door een token met uitsluitend pull-rechten op deze packages. Reproduceer nooit docker-config-inhoud
   in docs/logs.
 

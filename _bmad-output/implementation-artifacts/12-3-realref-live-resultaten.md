@@ -61,7 +61,7 @@ hard; de precisie-kost is gemeten maar in interpretatie begrensd.
 Definitieve live-staat na deploy:
 - **78 echte-crop-refs toegevoegd** (`realref_live.py deploy`), getagd `source='realref-live-poc'` →
   omkeerbaar via `realref_live.py revert`. Index = **116 embeddings** (38 guides + 78 real, één per logo).
-- **`CLASSIFY_THRESHOLD_EMBEDDING=0.80`** gezet als Coolify-env op app `qsookwow8koko0kwg00g0cwk` +
+- **`CLASSIFY_THRESHOLD_EMBEDDING=0.80`** gezet als Coolify-env op app `<app-id>` +
   ML-service geredeployed (bevestigd door gebruiker). Drempel actief geverifieerd in de container.
 - **Precisie in de schone 116-staat @ 0,80: accept-rate 1,13 %** (8/707 proposer-regio's) — vs
   guide-baseline 0,71 %, en lager dan 1,98 % @ 0,75. Beheerst.
@@ -78,10 +78,10 @@ in `main.py` (commit 8b5fedc) zodat één worker herbouwt — deterministische 1
 
 ## Reproductie
 ```bash
-ML=$(ssh vanilla "docker ps --format '{{.Names}}' | grep '^ml-service-qsookwow'")
+ML=$(ssh ACC-server "docker ps --format '{{.Names}}' | grep '^ml-service-<app-id>'")
 for s in realref_live.py spike_precision_probe.py spike_region_proposer.py; do
-  ssh vanilla "docker cp /tmp/$s $ML:/app/scripts/"; done
-ssh vanilla "docker exec $ML /opt/venv/bin/python /app/scripts/realref_live.py measure --verdict /tmp/verdict-78.json --out /tmp/realref-live.json"
-ssh vanilla "docker exec $ML /opt/venv/bin/python /app/scripts/spike_precision_probe.py --n-artworks 12 --threshold 0.75"
+  ssh ACC-server "docker cp /tmp/$s $ML:/app/scripts/"; done
+ssh ACC-server "docker exec $ML /opt/venv/bin/python /app/scripts/realref_live.py measure --verdict /tmp/verdict-78.json --out /tmp/realref-live.json"
+ssh ACC-server "docker exec $ML /opt/venv/bin/python /app/scripts/spike_precision_probe.py --n-artworks 12 --threshold 0.75"
 # deploy/revert: realref_live.py deploy|revert|status
 ```

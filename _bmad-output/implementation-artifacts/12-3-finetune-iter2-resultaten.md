@@ -70,7 +70,7 @@ ondertussen bruikbaar.
 
 ## Reproductie
 ```bash
-ML=$(ssh vanilla "docker ps --format '{{.Names}}' | grep '^ml-service-qsookwow'")
-ssh vanilla "docker exec $ML mkdir -p /app/scripts && docker cp /tmp/spike_finetune_iter2.py $ML:/app/scripts/ && docker cp /tmp/verdict-78.json $ML:/tmp/"
-ssh vanilla "docker exec $ML /opt/venv/bin/python /app/scripts/spike_finetune_iter2.py --verdict /tmp/verdict-78.json --backgrounds 60 --kpos 6 --epochs 40 --out /tmp/iter2-train.json"
+ML=$(ssh ACC-server "docker ps --format '{{.Names}}' | grep '^ml-service-<app-id>'")
+ssh ACC-server "docker exec $ML mkdir -p /app/scripts && docker cp /tmp/spike_finetune_iter2.py $ML:/app/scripts/ && docker cp /tmp/verdict-78.json $ML:/tmp/"
+ssh ACC-server "docker exec $ML /opt/venv/bin/python /app/scripts/spike_finetune_iter2.py --verdict /tmp/verdict-78.json --backgrounds 60 --kpos 6 --epochs 40 --out /tmp/iter2-train.json"
 ```

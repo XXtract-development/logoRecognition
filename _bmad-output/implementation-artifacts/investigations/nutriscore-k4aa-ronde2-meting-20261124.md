@@ -41,8 +41,8 @@ Origineel (41) en herschaald (78) apart: A 67% (4/6) en 100% (7/7); B 100% en 10
 
 # ACC teruggezet
 
-- LOGO_SCAN_ROUTE (gewoon en preview, uuid uo000kcgosgs8g04owsw8wc8 en a8wc8cskogo80go8o0w0cwk) en LOGO_PIPELINE_KEYS_EXTRA (gewoon en preview, l0o0c480kwg048c0kwokksog en docwok4cww0kk8ww000840c4) verwijderd; Coolify opnieuw uitgelezen: geen van de vier staat er nog.
-- Redeploy pko08swsogskog040g4kk4kg, klaar 20:45:38, commit 46e5810.
+- LOGO_SCAN_ROUTE (gewoon en preview, uuid <app-id> en a8wc8cskogo80go8o0w0cwk) en LOGO_PIPELINE_KEYS_EXTRA (gewoon en preview, <app-id> en <app-id>) verwijderd; Coolify opnieuw uitgelezen: geen van de vier staat er nog.
+- Redeploy <app-id>, klaar 20:45:38, commit 46e5810.
 - VERIFIED: `/health` 200; testsleutel op `/api/v1/pipeline/logo-scans` → 401 (zonder sleutel ook 401).
-- UNVERIFIED: modelVersion zonder `/k4aa` (geen geldige sleutel meer om te scannen). Bevestigen met een gewone productiesleutel: `curl -H "x-api-key: <sleutel>" -F file=@<beeld> https://logo-detection.acc.xxtract.com/api/v1/pipeline/logo-scans` en de modelVersion in het antwoord lezen. Route is uit omdat de variabele weg is.
+- UNVERIFIED: modelVersion zonder `/k4aa` (geen geldige sleutel meer om te scannen). Bevestigen met een gewone productiesleutel: `curl -H "x-api-key: <sleutel>" -F file=@<beeld> https://logo-detection.acc.example.com/api/v1/pipeline/logo-scans` en de modelVersion in het antwoord lezen. Route is uit omdat de variabele weg is.
 - Niet aangeraakt (opdracht): n8n-credential MSD1Anilm4mpTywX, flow AxwHAa2jGL9SkvNb, Keychain-item LOGO_PIPELINE_KEYS_EXTRA/acc.

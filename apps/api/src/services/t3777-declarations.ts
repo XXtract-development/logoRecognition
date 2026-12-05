@@ -92,7 +92,7 @@ function fetchTimeoutMs(): number {
 function readEnv() {
   return {
     apiKey: process.env.CATALOG_API_KEY, // no default — missing key is a fail-safe path
-    baseUrl: (process.env.CATALOG_API_BASE || 'https://catalog.acc.xxtract.com').replace(/\/+$/, ''),
+    baseUrl: (process.env.CATALOG_API_BASE || 'https://catalog.unset.invalid').replace(/\/+$/, ''),
     targetMarket: process.env.T3777_TARGET_MARKET || '528',
     cacheTtlS: parseInt(process.env.T3777_CACHE_TTL_S || '86400', 10),
   };

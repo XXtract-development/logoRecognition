@@ -49,6 +49,6 @@ cat >> "$summary" <<EOF
 
 **Controle na deze run** (de workflow wacht niet op Coolify):
 1. Coolify toont een webhook-uitrol van tak \`acc-deploy\` op commit \`$DEPLOY_SHA\`.
-2. Op Vanilla tonen app én ml-service \`org.opencontainers.image.revision\` = \`$DEPLOY_SHA\` (zie docs/04-deployment/ci-bouwstraat.md).
+2. Op ACC-server tonen app én ml-service \`org.opencontainers.image.revision\` = \`$DEPLOY_SHA\` (zie docs/04-deployment/ci-bouwstraat.md).
 3. Geen uitrol gestart? Dan kwam de webhook niet aan: klik Redeploy in Coolify; dat pakt de kop van \`acc-deploy\`, dus deze commit.
 EOF

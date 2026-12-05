@@ -68,7 +68,7 @@ declaration-provider interface from 8-3O. Frozen design decisions 0–5 honoured
 - fetch `GET {CATALOG_API_BASE}/api/tradeitemxml/{gln}-{gtin}-{tm}` with header
   `X-API-Key: process.env.CATALOG_API_KEY` (no default in code), `tm` from
   `T3777_TARGET_MARKET` (default 528), base from `CATALOG_API_BASE`
-  (default `https://catalog.acc.xxtract.com`). All env read lazily inside the
+  (default `https://catalog.acc.example.com`). All env read lazily inside the
   function (no import-time side-effects; tests can set process.env first).
 - Namespace-agnostic parse on local-name via
   `/<(?:[\w.-]+:)?packagingMarkedLabelAccreditationCode[^>]*>([^<]+)</g` — union
@@ -127,7 +127,7 @@ Prerequisite already on infra level: gln-sourcing + backfill are deployed, so
    catalog key (the ACC key is in the team CLAUDE.md under "TradeItem XML
    ophalen" — `a2lbgWkGrykA6QyUmpHiurmc5BNzIKlT`; do NOT hardcode it, set it as a
    Coolify env var). Optionally set `T3777_TARGET_MARKET` (default 528) and
-   `CATALOG_API_BASE` (default `https://catalog.acc.xxtract.com`). Restart the
+   `CATALOG_API_BASE` (default `https://catalog.acc.example.com`). Restart the
    service AFTER explicit confirmation (Coolify restart policy).
 2. **Confirm provider install** in the startup log: expect
    `Catalog T3777 declaration provider installed` (NOT the

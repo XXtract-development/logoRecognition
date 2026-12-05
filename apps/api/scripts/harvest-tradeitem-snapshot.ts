@@ -360,7 +360,7 @@ async function main(): Promise<void> {
         // omgevingen ooit een Redis, dan oogst een blinde `marks:*`-scan ze door
         // elkaar. Filter dus op de omgeving die bij deze catalogus-basis hoort.
         const envTag = envTagFromCatalogBase(
-          (process.env.CATALOG_API_BASE || 'https://catalog.acc.xxtract.com').replace(/\/+$/, '')
+          (process.env.CATALOG_API_BASE || 'https://catalog.unset.invalid').replace(/\/+$/, '')
         );
         logger.info(`Oogst uitsluitend cachesleutels van omgeving '${envTag}'.`);
         const ids: string[] = [];

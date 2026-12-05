@@ -1,7 +1,7 @@
 # Investigation — RGBA gold-set-crop breekt regression-eval (vliegwiel-promotie geblokkeerd)
 
 **Datum:** 2026-07-21 · **Status:** afgerond, fixrichting bepaald → BMAD-story · **Ernst:** hoog (vliegwiel promoveert niets) · **Type:** ml-service embedding-robustheid + data
-**Aanleiding:** direct ná deploy van story 13.7 (uuid=text-fix) bleek batch `12e27fbc` niet gepromoveerd maar **fail-closed gequarantaineerd** op een systeem-fout. Read-only gediagnosticeerd op ACC (`ssh vanilla`, containers `app-`/`ml-service-qsookwow8koko0kwg00g0cwk-*`).
+**Aanleiding:** direct ná deploy van story 13.7 (uuid=text-fix) bleek batch `12e27fbc` niet gepromoveerd maar **fail-closed gequarantaineerd** op een systeem-fout. Read-only gediagnosticeerd op ACC (`ssh ACC-server`, containers `app-`/`ml-service-<app-id>-*`).
 
 ## Symptoom (exact)
 

@@ -17,7 +17,7 @@ Bewijs: lege discovery-test op verse GTIN; `MARK_FIELDS` = 3 velden; `Result_4.x
 
 - **Epic-impact:** geen bestaande (done) epic wijzigt. Epic 18 ontsloot de brandstoftank maar liet de eigenlijke voeding bewust open. → **Nieuwe Epic 19** toegevoegd; 13-18 ongemoeid.
 - **PRD:** nieuwe **FR-22** (gerichte, gebalanceerde brandstofselectie via declaraties + 5/5-velddekking). MVP (het vliegwiel) blijft geleverd; dit is brandstof-optimalisatie erbovenop. Addendum §1 aangevuld.
-- **Architectuur:** puur additief — parser-uitbreiding (`t3777-declarations.ts`), een index/sampler-service, en media-toegang (Route B = resterende DB-replicatie index+tradeItems→Cherry, want de bestanden staan er al). Volgt ARCH-4 (idempotente handmatige scripts, droge-run) en Constraint 1 (migraties/DB-schrijf met toestemming). Geen nieuwe patronen.
+- **Architectuur:** puur additief — parser-uitbreiding (`t3777-declarations.ts`), een index/sampler-service, en media-toegang (Route B = resterende DB-replicatie index+tradeItems→ACC-DB-server, want de bestanden staan er al). Volgt ARCH-4 (idempotente handmatige scripts, droge-run) en Constraint 1 (migraties/DB-schrijf met toestemming). Geen nieuwe patronen.
 - **UX:** nauwelijks — backend/ops; eventueel later een dashboard-paneel "dekking per keurmerk" (niet vereist).
 - **Technisch/infra:** twee ACC-DB-schrijven (media-index + tradeItems) bij Route B — beide vereisen expliciete toestemming per geval.
 

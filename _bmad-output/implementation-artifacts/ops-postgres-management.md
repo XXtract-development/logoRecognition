@@ -3,16 +3,16 @@
 Datum 2026-06-10. Vastgelegd na de migratie 0010 (`field_type` → GS1-codelijstnamen).
 
 ## Probleem
-De ACC-Postgres draait op **cherry** (`91.99.178.223` / intern `10.0.0.6:5432`, db
-`logo_recognition`). Directe SSH naar cherry is **VPN-afhankelijk en flaky** — DDL via
-`ssh cherry "sudo -u postgres psql ..."` werkt alleen als de VPN net aan staat. Dat is geen
+De ACC-Postgres draait op **ACC-DB-server** (`<server-ip>` / intern `<intern-ip>:5432`, db
+`logo_recognition`). Directe SSH naar de ACC-DB-server is **VPN-afhankelijk en flaky** — DDL via
+`ssh ACC-DB-server "sudo -u postgres psql ..."` werkt alleen als de VPN net aan staat. Dat is geen
 betrouwbare migratieroute.
 
 ## Oplossing (gekozen & uitgevoerd)
 De app-rol **`logorecognition`** is **owner** gemaakt van alle 24 tabellen in `public`
-(eenmalige `DO`-block via `sudo -u postgres` op cherry, toen de VPN aan stond). Daardoor kan
-DDL voortaan via de **stabiele TCP-verbinding vanuit de app-container** (vanilla `10.0.0.5`
-→ `postgres:5432` interne netwerk) — **geen cherry-SSH en geen VPN meer nodig**.
+(eenmalige `DO`-block via `sudo -u postgres` op de ACC-DB-server, toen de VPN aan stond). Daardoor kan
+DDL voortaan via de **stabiele TCP-verbinding vanuit de app-container** (ACC-server `<intern-ip>`
+→ `postgres:5432` interne netwerk) — **geen ACC-DB-server-SSH en geen VPN meer nodig**.
 
 Geverifieerd: `ALTER` op een owned table + `CREATE/DROP` werken via de app-rol over TCP.
 
@@ -24,7 +24,7 @@ Geverifieerd: `ALTER` op een owned table + `CREATE/DROP` werken via de app-rol o
 2. Pas dezelfde wijziging toe in `apps/api/prisma/schema.prisma`.
 3. Voer de SQL uit **vanuit de app-container** met de app-rol over TCP, bijv. via een
    `node`-script dat `prisma.$executeRawUnsafe(...)` draait, ge-`docker cp`'d naar de
-   container (vermijdt geneste SSH-quoting-problemen). Dit raakt cherry-SSH/VPN niet.
+   container (vermijdt geneste SSH-quoting-problemen). Dit raakt ACC-DB-server-SSH/VPN niet.
 4. Commit schema + migratie + scripts samen; push naar `acc` (auto-deploy ~5–10 min,
    nieuwe Prisma-client komt mee in de image).
 5. Verifieer na deploy: lees terug via de nieuwe client + check dat de review-queue
@@ -37,5 +37,5 @@ Geverifieerd: `ALTER` op een owned table + `CREATE/DROP` werken via de app-rol o
   schema.prisma is leidend.
 - Eigenaarschap is nu app-rol; vermijd alsnog destructieve DDL zonder expliciete
   toestemming (zie de DB-veiligheidsregels in de globale CLAUDE.md).
-- Cherry-SSH blijft de fallback wanneer je `sudo`/`postgres`-superuser nodig hebt
+- ACC-DB-server-SSH blijft de fallback wanneer je `sudo`/`postgres`-superuser nodig hebt
   (bijv. extensies, rollen) — dat kan de app-rol niet.

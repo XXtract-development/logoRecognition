@@ -23,8 +23,8 @@ schakelaar weer uit.
 
 | Onderdeel | Gemeten | Bron |
 |---|---|---|
-| logoRecognition app + ml-service | image `fa10bc6` (alleen spec-tekst boven op `f8317fc`); route `k4aa`; BRUIKBAAR = BETER_LEVEN_1_STER, FOREST_STEWARDSHIP_COUNCIL_MIX, MARINE_STEWARDSHIP_COUNCIL_LABEL, RAINFOREST_ALLIANCE_PEOPLE_NATURE, WEIDEMELK | VERIFIED: `docker exec ml-service-qsookwow8koko0kwg00g0cwk-… python -c 'from app.services.k4aa import BRUIKBAAR…'`; `git diff --stat f8317fc fa10bc6` = 2 spec-bestanden |
-| aiService ACC | image `b3c396a`, `NODE_ENV=acceptance` | VERIFIED: `docker inspect` op `ai-service-rkgoo0c0wcsgsww0w8s0cwk4-203026543731` |
+| logoRecognition app + ml-service | image `fa10bc6` (alleen spec-tekst boven op `f8317fc`); route `k4aa`; BRUIKBAAR = BETER_LEVEN_1_STER, FOREST_STEWARDSHIP_COUNCIL_MIX, MARINE_STEWARDSHIP_COUNCIL_LABEL, RAINFOREST_ALLIANCE_PEOPLE_NATURE, WEIDEMELK | VERIFIED: `docker exec ml-service-<app-id>-… python -c 'from app.services.k4aa import BRUIKBAAR…'`; `git diff --stat f8317fc fa10bc6` = 2 spec-bestanden |
+| aiService ACC | image `b3c396a`, `NODE_ENV=acceptance` | VERIFIED: `docker inspect` op `ai-service-<app-id>-203026543731` |
 | Schakelaar `ACCREDITATION_FROM_LOGO_ENABLED` | afwezig = uit | VERIFIED: `printenv` in de container |
 | Schakelaar `NUTRISCORE_FROM_LOGO_ENABLED` | `true` | VERIFIED: `printenv` in de container |
 | SyncTradeItemXml ACC | `357d4bf` (#93), bevat `08029fe` (CAP-6) | VERIFIED: `git merge-base --is-ancestor 08029fe 357d4bf` |
@@ -131,10 +131,10 @@ ORDER BY id DESC LIMIT 2;
 ```
 
 Hoe gedraaid: `ro.js` (mysql2 uit de container, `DB_URI` uit de containeromgeving, nooit geprint) via
-`ssh vanilla "docker exec -i -e Q=<base64 {sql,params}> ai-service-rkgoo0c0wcsgsww0w8s0cwk4-<id> node -"`.
+`ssh ACC-server "docker exec -i -e Q=<base64 {sql,params}> ai-service-<app-id>-<id> node -"`.
 Kopie: scratchpad `q/ro.js` en `q/run.sh`.
 
-XML lezen (tweede methode naast Mongo; alleen GET), in de SyncTradeItemXml-container `p4wsk4sws00kkwo8sscgo40w-…`:
+XML lezen (tweede methode naast Mongo; alleen GET), in de SyncTradeItemXml-container `<app-id>-…`:
 
 ```php
 // php artisan tinker <bestand>
@@ -175,7 +175,7 @@ Gemeten `meta.generatedAt` vooraf: 069995 = `2026-04-01T11:11:49+02:00`; 088286 
 
 ### Stap 2 — Schakelaar aan
 
-- **Wat / waar:** Coolify, app `rkgoo0c0wcsgsww0w8s0cwk4` (aiService ACC).
+- **Wat / waar:** Coolify, app `<app-id>` (aiService ACC).
 - **Letterlijk:** omgevingsvariabele `ACCREDITATION_FROM_LOGO_ENABLED=true` toevoegen (geen buildtime), daarna uitrol. Container-actie: akkoord Friso nodig.
 - **Verwachte terugmelding:** nieuwe container draait image `b3c396a`, `printenv ACCREDITATION_FROM_LOGO_ENABLED` = `true`, `NUTRISCORE_FROM_LOGO_ENABLED` nog `true`, container healthy.
 - **Terugdraaien:** variabele verwijderen en opnieuw uitrollen (= stap 7).
@@ -229,7 +229,7 @@ Gemeten `meta.generatedAt` vooraf: 069995 = `2026-04-01T11:11:49+02:00`; 088286 
 
 ### Stap 7 — Schakelaar uit (standaard, tenzij Friso anders besluit)
 
-- **Wat / waar:** Coolify, app `rkgoo0c0wcsgsww0w8s0cwk4`.
+- **Wat / waar:** Coolify, app `<app-id>`.
 - **Letterlijk:** `ACCREDITATION_FROM_LOGO_ENABLED` verwijderen, opnieuw uitrollen (container-actie, akkoord).
 - **Verwachte terugmelding:** `printenv ACCREDITATION_FROM_LOGO_ENABLED` leeg; image `b3c396a`; healthy. Een extra klik op een product geeft dan 402 met `ACCREDITATION_SWITCH_OFF` (optioneel, schrijft weer naar ACC).
 - **Terugdraaien:** stap 2 opnieuw.
@@ -244,7 +244,7 @@ Gemeten `meta.generatedAt` vooraf: 069995 = `2026-04-01T11:11:49+02:00`; 088286 
 6. Schakelaar na afloop weer uit (standaard).
 
 > [!warning] Versies opnieuw meten vóór stap 2
-> Sinds het opstellen draaien op ACC nieuwere versies (andere sessie, afhankelijkheden bijgewerkt): aiService `e35deaf` (bevat `c935ca1`, vervolg CAP-9: logcodes `ACCREDITATION_MODULE_SHAPE` en altijd `ACCREDITATION_NOT_ALLOWED`) en logoRecognition `c89dd45` (bevat `f8317fc`). VERIFIED 1-12 via `docker ps` op vanilla. Schakelaar nog afwezig. De verwachte image in stap 2 is dus de dan draaiende versie, niet `b3c396a`.
+> Sinds het opstellen draaien op ACC nieuwere versies (andere sessie, afhankelijkheden bijgewerkt): aiService `e35deaf` (bevat `c935ca1`, vervolg CAP-9: logcodes `ACCREDITATION_MODULE_SHAPE` en altijd `ACCREDITATION_NOT_ALLOWED`) en logoRecognition `c89dd45` (bevat `f8317fc`). VERIFIED 1-12 via `docker ps` op de ACC-server. Schakelaar nog afwezig. De verwachte image in stap 2 is dus de dan draaiende versie, niet `b3c396a`.
 
 ## Niet geverifieerd
 
@@ -260,7 +260,7 @@ Gemeten `meta.generatedAt` vooraf: 069995 = `2026-04-01T11:11:49+02:00`; 088286 
 | 1 reserve `8710624010003-08718989088286-528` | 09:08–09:11 | **Goed.** Plat veld `WEIDEMELK`; schaduw `twijfel:false`, 0,973; logo `ok`, 2 items; geneste veld leeg; `pending`. Nutri-Score A (0,933) gaat mee. | VERIFIED: Q1; Q2 371414/371415/371416 |
 | 1 Groene Punt `…801442` en `…240633` | 09:15 | Niet uitvoerbaar: de mediaserver heeft op ACC geen actief beeld ("No active media found"). Geen enkel ACC-record heeft GREEN_DOT in `_shadow` (1.194 rijen doorzocht). | VERIFIED: trigger-uitvoer; `JSON_SEARCH(_shadow,'GREEN_DOT')` = 0 rijen |
 | 3b vóór (schakelaar uit) | 09:13 | Testproduct: genest `["EU_ORGANIC_FARMING"]`. Reserve: geen keurmerk in het bericht. | VERIFIED: `scratchpad/q/px-voor.txt` |
-| 2 schakelaar aan | 09:13–09:14 | Env toegevoegd (uuid `ogskcw4ggs84sg40c08s0o0o`), uitrol `ncows0kcw8soowk8sossw0sc`. Container `…091349010516`, image e35deaf, healthy, `ACCREDITATION_FROM_LOGO_ENABLED=true`, `NUTRISCORE_FROM_LOGO_ENABLED=true`. | VERIFIED: `docker inspect` + `printenv` |
+| 2 schakelaar aan | 09:13–09:14 | Env toegevoegd (uuid `<app-id>`), uitrol `<app-id>`. Container `…091349010516`, image e35deaf, healthy, `ACCREDITATION_FROM_LOGO_ENABLED=true`, `NUTRISCORE_FROM_LOGO_ENABLED=true`. | VERIFIED: `docker inspect` + `printenv` |
 | 3b na (schakelaar aan) | 09:15 | Testproduct: genest byte-gelijk. Reserve: `packagingMarkingModule…AccreditationCode=[{"value":"WEIDEMELK"}]`. | VERIFIED: `px-na.txt`, `diff` leeg |
 | Groene Punt vervanger | 09:17 | Opgeslagen reserve-json + ingevoegde schaduwrij `GREEN_DOT` (0,99, `twijfel:false`) via `processExtraction`: uitvoer alleen WEIDEMELK. De poort laat GREEN_DOT vallen op de toegestane lijst, niet op twijfel. Schrijft niets. | VERIFIED: `px-gp.txt` |
 | Startstand klikproduct | 09:18 | XML md5 `0769c11a6db4b8414d16ddfc5789dae8`, geen keurmerkcode. Mongo `packagingMarkedLabelAccreditationCode` leeg, `meta.generatedAt 2026-09-10T12:08:15+02:00`. Laatste Q2-id 371416. | VERIFIED: tinker `CatalogService::getXmlContent`; Mongo `find({_id})` |
@@ -279,6 +279,6 @@ Klikproduct voor stap 4–5 wordt daarmee `8710624010003-08718989088286-528` (ni
 | 4 hertest klik (Friso) | 11:25:29 | **Goed.** 203 (371449) `packagingMarkedLabelAccreditationCode:["WEIDEMELK"]`, 1×; 204 (371450) success. XML md5 `c3b2015dcd7c23dca2ffb5ed852e5395`, codes = `WEIDEMELK`, 1×. Mongo: veld `value: "WEIDEMELK"` (één rij), `meta.generatedAt 2026-12-01T12:25:29+01:00`. | VERIFIED: Q2/Q7; tinker; Mongo `find({_id})` |
 | 5 tweede klik (Friso) | 11:28:29–30 | **Goed, geen dubbele.** 203 (371466) + 204 (371467) success; processStatus `processed`. XML md5 ongewijzigd `c3b2015dcd7c23dca2ffb5ed852e5395`, WEIDEMELK 1×. Mongo: één rij `value: "WEIDEMELK"`, `generatedAt 2026-12-01T12:28:30+01:00`. | VERIFIED: Q2; tinker; Mongo `find({_id})` |
 | 6 tekstpad | 11:30 | Testproduct `9999999999999-00000000009998-528` opgeslagen genest nog steeds `["EU_ORGANIC_FARMING"]` (updated_at 2026-06-21, onaangeroerd). | VERIFIED: Q1 |
-| 7 schakelaar uit | 11:29–11:30 | Env `ACCREDITATION_FROM_LOGO_ENABLED` verwijderd (gewoon `ogskcw4ggs84sg40c08s0o0o` + preview `u048scokw0kw8kogs88ck8c0`), deploy `pooosk40gsokwsw44kg8gg8o`. Container `…112949825392` healthy, image `7b310da` (= b51c595 + alleen roadmap.md, #315), `printenv` leeg, Nutri-Score-schakelaar onveranderd `true`. `processExtraction`: testproduct `["EU_ORGANIC_FARMING"]` gelijk; klikproduct geen keurmerk-sleutel (= gedrag vóór stap 2). | VERIFIED: `docker inspect`/`printenv`; `git show --stat 7b310da`; px |
+| 7 schakelaar uit | 11:29–11:30 | Env `ACCREDITATION_FROM_LOGO_ENABLED` verwijderd (gewoon `<app-id>` + preview `<app-id>`), deploy `<app-id>`. Container `…112949825392` healthy, image `7b310da` (= b51c595 + alleen roadmap.md, #315), `printenv` leeg, Nutri-Score-schakelaar onveranderd `true`. `processExtraction`: testproduct `["EU_ORGANIC_FARMING"]` gelijk; klikproduct geen keurmerk-sleutel (= gedrag vóór stap 2). | VERIFIED: `docker inspect`/`printenv`; `git show --stat 7b310da`; px |
 
 **Uitkomst CAP-7:** keten werkt op ACC na herstel AI-Service #314 (`b51c595`): Weidemelk komt precies één keer in productbestand en MongoDB, tweede klik maakt geen dubbele, tekstpad ongemoeid, GREEN_DOT wordt geweerd, schakelaar uit = oud gedrag. Voorwaarde voor CAP-8: AI-Service `b51c595` (of later) op productie vóór de schakelaar daar aangaat.

@@ -69,7 +69,7 @@ in versie 2 omheen staan kloppen niet meer.
 
 ```bash
 # 1. De 442 sleutels uit de ACC-declaratiecache (alleen SCAN + MGET, niets geschreven)
-ssh vanilla "docker exec app-qsookwow8koko0kwg00g0cwk-134318329338 node -e '<ioredis: SCAN marks:* -> MGET -> groepeer op .reason>'"
+ssh ACC-server "docker exec app-<app-id>-134318329338 node -e '<ioredis: SCAN marks:* -> MGET -> groepeer op .reason>'"
 # uitkomst 2026-08-19: ok=848  geen-tradeitem-bestand=442  lege-declaratie=429  404-mogelijk-TM-mismatch=144  (1863 totaal)
 # sleutelvorm marks:{env}:{gln}:{gtin}:{tm}, env = "stage", tm = 528 voor alle 442
 

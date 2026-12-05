@@ -4,8 +4,8 @@
 - **Story:** `_bmad-output/implementation-artifacts/20-18-verouderde-gln-blokkeert-oogst.md` (status `draft`)
 - **Achtergrond:** `_bmad-output/planning-artifacts/research/oogstbron-uitgeput-of-geblokkeerd-2026-08-18.md`
 - **Code-basis:** branch `acc`, HEAD `5e29c05`
-- **Meetomgeving:** ACC-api-container `app-qsookwow8koko0kwg00g0cwk-134318329338`, read-only.
-  `CATALOG_API_BASE=https://catalog.stage.xxtract.com`, `T3777_TARGET_MARKET` niet gezet → `'528'`.
+- **Meetomgeving:** ACC-api-container `app-<app-id>-134318329338`, read-only.
+  `CATALOG_API_BASE=https://catalog.stage.example.com`, `T3777_TARGET_MARKET` niet gezet → `'528'`.
 - **Scope:** de SPEC getoetst tegen de echte code en tegen live metingen; er is niets geïmplementeerd.
 
 ```

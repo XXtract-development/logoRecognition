@@ -60,7 +60,7 @@ XML-bestand ontbreekt in zijn opslag**. Dat sluit aan op een eerder vastgelegde 
 endpoint meldt een ontbrekend bestand met een 500, niet met een 404.
 
 `VERIFIED` — de acceptatie-omgeving haalt declaraties op bij **stage**:
-`CATALOG_API_BASE=https://catalog.stage.xxtract.com`, en de index draagt dat ook als bron
+`CATALOG_API_BASE=https://catalog.stage.example.com`, en de index draagt dat ook als bron
 (`declarationSource: "stage"`).
 
 ## 3. Wat dat betekent
@@ -81,8 +81,8 @@ ontbreken.
 ## 5. Twee hypotheses getoetst en verworpen (18 augustus)
 
 **"Het ligt aan de omgeving."** De acceptatie-omgeving vraagt zijn declaraties aan **stage**
-(`CATALOG_API_BASE=https://catalog.stage.xxtract.com`), terwijl de code als standaard
-`catalog.acc.xxtract.com` heeft — iemand heeft dat bewust omgezet. Voor de hand liggende
+(`CATALOG_API_BASE=https://catalog.stage.example.com`), terwijl de code als standaard
+`catalog.acc.example.com` heeft — iemand heeft dat bewust omgezet. Voor de hand liggende
 gedachte: wijs hem naar acceptatie en de bestanden zijn er wel.
 
 `VERIFIED` — dezelfde aanvraag langs beide omgevingen geeft een **identieke** fout:

@@ -12,7 +12,7 @@
 2. `MINIO_ENDPOINT` semantiek-conflict Node (host) vs Python (host:poort) → poort-fallback in storage.py (`b456c91`)
 3. `transformers` ongepind → 4.57 brak torch 2.1 (`register_pytree_node`) → gepind 4.38.2 (`d62e4ad`)
 4. Mediaserver `mediaId` is int, schema verwacht string → genormaliseerd op client-grens (`d578d33`)
-5. sshd `MaxStartups`-verzadiging op Vanilla (bots + Coolify-bursts) → 60:30:200 (host-config, akkoord Friso)
+5. sshd `MaxStartups`-verzadiging op de ACC-server (bots + Coolify-bursts) → 60:30:200 (host-config, akkoord Friso)
 
 ## Open bevindingen (remediatie/kalibratie nodig — Epic 8-nazorg)
 1. **🔴 8.3 single-scale matching:** `match_templates` claimt multi-scale (docstring) maar matcht alleen op originele templategrootte; het localize-endpoint schaalt templates niet → met realistische referentiegroottes (512px+) wordt op 512px-tegels ÁLLES geskipt ("Template larger than tile"). Productie-detectie vond daardoor 0 keurmerken. Workaround in ketenscript: caller levert geschaalde template-varianten.

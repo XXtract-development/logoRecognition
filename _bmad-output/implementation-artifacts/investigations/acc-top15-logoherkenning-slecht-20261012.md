@@ -27,7 +27,7 @@ Daarnaast: de steekproef liep (anders dan de overdracht zei) op 12-10 06:00–09
 
 ## Case Info
 
-- **Omgeving:** ACC (vanilla, 78.47.244.169), app-container `app-qsookwow8koko0kwg00g0cwk-*`, ml-service poort 8011, Postgres `logo_recognition`.
+- **Omgeving:** ACC (ACC-server, <server-ip>), app-container `app-<app-id>-*`, ml-service poort 8011, Postgres `logo_recognition`.
 - **Stand code:** `acc` op 31ff627 (live sinds 12-10-2026).
 - **Methode:** steekproef 195 etiketten via ACC API (11/12-10), vergelijking met GS1-declaraties, lees-queries op ACC-database en -containers, code-lezing op `acc`.
 - **Schrijfacties uitgevoerd:** één, na goedkeuring van Friso (12-10-2026): referentie `f1a85af9` op ACC gedeactiveerd; zie sectie Uitvoering.
@@ -51,12 +51,12 @@ Daarnaast: de steekproef liep (anders dan de overdracht zei) op 12-10 06:00–09
 | E10 | idem | gemist-zonder-item (78 top-15-paren) gesplitst | 13 op een etiket met 0 detecties; 65 op een etiket waar wél vakjes gevonden zijn, maar met een andere code (meest RECYCLABLE, VEGAN, EU_ORGANIC, UNKNOWN). |
 | E11 | idem | zekerheidsdecielen | gedeclareerde items (n=73): 0,42 / 0,58 / 0,69 / 0,78 / 0,94 / 1,0…; niet-gedeclareerde (n=390): 0,32 / 0,38 / 0,44 / 0,49 / 0,55 / 0,60 / 0,65 / 0,71 / 0,86. Boven 0,80: 42 gedeclareerd, 48 niet-gedeclareerd (26 zonder de RECYCLABLE-1,0-gevallen). |
 | E12 | idem | `processingTimeMs`, `zoekruimte` | mediaan 14,6 s, p90 38,5 s, max 82,9 s; zoekruimte altijd `{aantalSoorten: 70, beperkt: false}` (categoriefilter stond dus niet aan). |
-| E13 | vanilla `docker inspect`; ACC `logo_scans` | `docker inspect --format '{{.State.StartedAt}}'`; `select date_trunc('hour', created_at), status, count(*) from logo_scans where created_at >= '2026-10-10' group by 1,2` | Beide containers aangemaakt 2026-10-12T07:33Z (image 31ff627). **Correctie op de overdracht:** de steekproef draaide niet op 11-10 's avonds maar op **12-10 tussen 06:xx en 09:13Z** (12 scans in het uur 06Z, 115 in 08Z, 75 in 09Z; lokale kopieën 08:38–09:13Z). De 9 mislukte scans vielen om 08:44–09:07Z, allemaal ná de uitrol van 31ff627. Containerlogs van dit venster bestaan dus wél. |
+| E13 | ACC-server `docker inspect`; ACC `logo_scans` | `docker inspect --format '{{.State.StartedAt}}'`; `select date_trunc('hour', created_at), status, count(*) from logo_scans where created_at >= '2026-10-10' group by 1,2` | Beide containers aangemaakt 2026-10-12T07:33Z (image 31ff627). **Correctie op de overdracht:** de steekproef draaide niet op 11-10 's avonds maar op **12-10 tussen 06:xx en 09:13Z** (12 scans in het uur 06Z, 115 in 08Z, 75 in 09Z; lokale kopieën 08:38–09:13Z). De 9 mislukte scans vielen om 08:44–09:07Z, allemaal ná de uitrol van 31ff627. Containerlogs van dit venster bestaan dus wél. |
 | E14 | `git log origin/acc -- apps/ml-service` | | Laatste ml-service-wijzigingen: 19995af (06-10, "reject blank references … blank production artwork was accepted as a recycling reference and caused nine false matches"), f247881 (06-10, "real trained models"), a364d85 (11-10, JSON-parser), 31ff627 (12-10, box-clip). |
 | E15 | Eerdere stap-1-meting (scratchpad `gold/evalueer-localisatie.py`) | kop van het script | Die meting riep OpenRouter rechtstreeks aan met een eigen prompt en `--max-px 1600` (beeld verkleind tot 1600 px) op 83 bronbeelden/91 crops uit "oogst-run + prod-media, high-confidence ≥0,5". Dat is níet de ACC-pijplijnroute. |
 
-| E16 | Coolify `list_deployments_by_application qsookwow8koko0kwg00g0cwk` | | Uitrollen: 608df91 06-10 21:45Z · 48bc29e 07-10 · 52636c6 07-10 en 11-10 19:34Z · **a364d85 11-10 20:30Z** · 31ff627 12-10 07:33Z. De steekproef (11-10 ±22:00–23:30Z) draaide dus op a364d85 (#22), niet op 31ff627 (#23, box-clip aan de beeldrand). |
-| E17 | ACC Postgres `logo_recognition` (native op cherry 10.0.0.6) via agent, `ssh cherry sudo -u postgres psql` | `select count(*), count(*) filter (where is_active) from model_versions` + `pg_stat_user_tables` | **0 rijen** in `model_versions` en `model_activation_logs` (twee routes). |
+| E16 | Coolify `list_deployments_by_application <app-id>` | | Uitrollen: 608df91 06-10 21:45Z · 48bc29e 07-10 · 52636c6 07-10 en 11-10 19:34Z · **a364d85 11-10 20:30Z** · 31ff627 12-10 07:33Z. De steekproef (11-10 ±22:00–23:30Z) draaide dus op a364d85 (#22), niet op 31ff627 (#23, box-clip aan de beeldrand). |
+| E17 | ACC Postgres `logo_recognition` (native op de ACC-DB-server <intern-ip>) via agent, `ssh ACC-DB-server sudo -u postgres psql` | `select count(*), count(*) filter (where is_active) from model_versions` + `pg_stat_user_tables` | **0 rijen** in `model_versions` en `model_activation_logs` (twee routes). |
 | E18 | idem, ml-service-container | `find / -maxdepth 8 \( -name '*.pt' -o -name '*.pth' -o -name '*.onnx' -o -name '*.safetensors' \) -not -path '*/site-packages/*'` | Precies één gewichtbestand: `/app/models/torch/hub/checkpoints/efficientnet_b0_rwightman-7f5810bc.pth` (21 MB, mtime = containerstart 07:33). Geen volume-mounts (`.Mounts` leeg). Dit is het standaard ImageNet-backbone van torchvision. |
 | E19 | idem | `select r.t3777_code, count(*), count(*) filter (where r.active), count(e.id), string_agg(distinct r.source, ',') … from reference_logos r left join reference_embeddings e … where r.t3777_code in (top 15) group by 1` | Elke top-15-soort heeft 11–39 actieve referenties mét embedding (bron vrijwel altijd `review-confirmed`, 1 `gs1-packaging-label-guide`, enkele `realref-live-poc`). RECYCLABLE: 67 rijen, 39 actief, **26 `realref-live-poc` allemaal inactief zonder embedding**. Nutri-Score A/B/C: 12/15/11 actief. Nieuwste referentie van deze 15 soorten: 26-08-2026. |
 | E20 | idem | `select label, count(*), count(*) filter (where active), count(*) filter (where holdout) … from training_data where label in (top 15) group by 1` | 20–86 gevalideerde trainingscrops per soort (totaal ±740), `holdout` overal 0, geen split- of modelversiekolom. |
@@ -136,18 +136,18 @@ Daarnaast: de steekproef liep (anders dan de overdracht zei) op 12-10 06:00–09
 
 ## Opruiming
 
-Op vanilla: `/tmp/haal-refs.py` en `/tmp/refs-uit` verwijderd (gecontroleerd met `ls`: niet aanwezig). In de ml-service-container: `/tmp/refs-uit` en `/tmp/haal-refs.py` verwijderd. Lokaal staan de 10 referentieplaatjes en de steekproefbeelden alleen in de scratchpad.
+Op ACC-server: `/tmp/haal-refs.py` en `/tmp/refs-uit` verwijderd (gecontroleerd met `ls`: niet aanwezig). In de ml-service-container: `/tmp/refs-uit` en `/tmp/haal-refs.py` verwijderd. Lokaal staan de 10 referentieplaatjes en de steekproefbeelden alleen in de scratchpad.
 
 ## Uitvoering (12-10-2026, 10:38Z, goedgekeurd door Friso: alleen manifest-actie 1)
 
 | Stap | Commando / query | Uitkomst |
 |---|---|---|
-| Deactiveren | vanilla: `curl -X PATCH http://127.0.0.1:8010/api/v1/reference-logos/f1a85af9-c845-49a9-8ce3-90457da6e759/deactivate` | HTTP 200, antwoord `{"id":"f1a85af9-…","t3777Code":"RECYCLABLE_GENERAL_CLAIM","variantLabel":"auto-788eeea6-4","active":false}` |
-| Controle rij | cherry: `select id, active from reference_logos where id='f1a85af9-c845-49a9-8ce3-90457da6e759'` | `active = f` |
+| Deactiveren | ACC-server: `curl -X PATCH http://127.0.0.1:8010/api/v1/reference-logos/f1a85af9-c845-49a9-8ce3-90457da6e759/deactivate` | HTTP 200, antwoord `{"id":"f1a85af9-…","t3777Code":"RECYCLABLE_GENERAL_CLAIM","variantLabel":"auto-788eeea6-4","active":false}` |
+| Controle rij | ACC-DB-server: `select id, active from reference_logos where id='f1a85af9-c845-49a9-8ce3-90457da6e759'` | `active = f` |
 | Controle set | `select count(*) filter (where active), count(*) from reference_logos` | 541 actief van 604 (was 542); actieve referenties met embedding: 541 |
 | Bijwerking | `select value from system_settings where key='flywheel.baselineStale'` | `{"stale": true, "reason": "reference-curatie", "at": "2026-10-12T10:38:04Z"}` (stond al op stale sinds 26-08) |
 | Logs | app: "Reference logo deactivated", "Baseline gemarkeerd als verouderd"; ml-service: "Reference-template cache invalidated via reload-templates", `POST /ml/artwork/reload-templates 200` | geslaagd |
 
-**Terugdraaien:** op cherry `update reference_logos set active = true where id = 'f1a85af9-c845-49a9-8ce3-90457da6e759';` (de app heeft geen activeer-route). De embedding-rij `3b22e43e-d5a7-4a7f-af78-c115c664178a` is niet verwijderd en wordt bij de volgende rebuild (containerstart) vanzelf opgeruimd omdat alleen actieve referenties worden ingebed.
+**Terugdraaien:** op de ACC-DB-server `update reference_logos set active = true where id = 'f1a85af9-c845-49a9-8ce3-90457da6e759';` (de app heeft geen activeer-route). De embedding-rij `3b22e43e-d5a7-4a7f-af78-c115c664178a` is niet verwijderd en wordt bij de volgende rebuild (containerstart) vanzelf opgeruimd omdat alleen actieve referenties worden ingebed.
 
 **Niet uitgevoerd:** manifest-actie 2 (controlescan) — niet goedgekeurd. De `reference_pool_version` in `logo_scans` wordt vanaf nu `541:…`, dus eerdere scans worden niet meer als duplicaat hergebruikt (bedoeld effect).

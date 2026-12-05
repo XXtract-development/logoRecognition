@@ -1,6 +1,7 @@
 """Public repository: comments and test titles name no database or environment host."""
 import ast
 import io
+import ipaddress
 import re
 import subprocess
 import tokenize
@@ -82,6 +83,108 @@ def hits():
             continue
         found += [f"{name}: {match}" for part in comments(name, text) for match in HOSTS.findall(part)]
     return found
+
+
+# No tracked file at all names these, code values included.
+# Shapes only, so nothing real is listed here.
+INTERNAL = {
+    "environment host": re.compile(
+        r"(?<![\w.-])(?:[a-z0-9-]+\.)+(?:acc|stage)\.(?!example\.com\b)[a-z0-9-]+\.(?:com|nl|net|org|io|dev|eu)\b",
+        re.I),
+    "platform app identifier": re.compile(r"(?<![a-z0-9])[a-z][cgkosw048]{23}(?![a-z0-9])"),
+    # One casing per name (lower, Capitalised or UPPER): any mix would also match random base64.
+    "database server name": re.compile(
+        r"\b(?!(?i:maria|mongo|influx|couch|rocks|level|dynamo|arango|cockroach|example)(?i:db))"
+        r"(?:[A-Z]?[a-z]+(?:db|DB)|[A-Z]+DB)\d{2}\b"),
+    "storage mount path": re.compile(r"/mnt/[\w-]*storage[\w-]*", re.I),
+}
+IPV4 = re.compile(r"(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d.])")
+# Well-known resolvers and examples, and four-part version numbers that look like addresses.
+NOT_SERVERS = {"1.1.1.1", "8.8.8.8", "1.2.3.4", "3.1.37.1", "4.8.1.78", "4.9.0.80"}
+# Left out on purpose, with the reason.
+EXCEPTIONS = {
+    "docker-compose.acc.yml": "route host and mount path are values Compose needs",
+    "docker-compose.prod.yml": "mount path is a value Compose needs",
+    ".github/tests/fixtures/acc-minio-service.yml": "mirrors the ACC compose service",
+    "scripts/deployment/production/": "production tooling checks exact production values",
+    "apps/ml-service/app/assets/ghs/specialist/model.json": "released artifact: its checksum is the model's identity",
+    "apps/ml-service/app/assets/ghs/specialist/manifest.json": "released artifact metadata: its checksum is recorded in evaluation and release evidence",
+}
+SKIPPED = {"pnpm-lock.yaml"}
+
+
+def public_addresses(text):
+    found = []
+    for match in IPV4.findall(text):
+        try:
+            address = ipaddress.ip_address(match)
+        except ValueError:
+            continue
+        if address.is_global and not address.is_multicast and match not in NOT_SERVERS:
+            found.append(match)
+    return found
+
+
+def internal_names(text):
+    found = [(kind, m.group(0)) for kind, shape in INTERNAL.items() for m in shape.finditer(text)]
+    return found + [("public server address", a) for a in public_addresses(text)]
+
+
+def tracked_files():
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True,
+                            text=True).stdout.split("\0")
+    for name in filter(None, listed):
+        if Path(name).name in SKIPPED or any(
+                name == e or (e.endswith("/") and name.startswith(e)) for e in EXCEPTIONS):
+            continue
+        try:
+            yield name, (ROOT / name).read_text()
+        except (UnicodeDecodeError, FileNotFoundError, IsADirectoryError):
+            continue
+
+
+class InternalNames(unittest.TestCase):
+    def test_every_shape_is_seen(self):
+        # Built from parts so that this file does not match its own check.
+        for kind, text in {
+            "environment host": "https://api." + "acc.somecompany.com/x",
+            "platform app identifier": "app-" + "q" + "sw0k" * 5 + "cgo" + "-1",
+            "database server name": "on somecompany" + "db07.",
+            "storage mount path": "- /mnt/" + "some-storage-home/x:/data",
+            "public server address": "ssh root@" + ".".join(["93", "184", "216", "34"]),
+        }.items():
+            with self.subTest(kind):
+                self.assertIn(kind, [k for k, _ in internal_names(text)])
+
+    def test_database_name_in_any_usual_casing(self):
+        for name in ("somecompany" + "db07", "Somecompany" + "DB07", "SOMECOMPANY" + "DB07"):
+            with self.subTest(name):
+                self.assertEqual([k for k, _ in internal_names(name)], ["database server name"])
+
+    def test_neutral_values_pass(self):
+        for text in ("https://catalog.acc.example.com", "https://media.unset.invalid", "exampledb01 mariadb10 MariaDB10",
+                     "10.0.0.1 192.168.1.1 192.0.2.1 8.8.8.8 3.1.37.1 127.0.0.1", "/mnt/<storage>/x",
+                     "<app-id>", "pipeline.stage.status.ok"):
+            with self.subTest(text):
+                self.assertEqual(internal_names(text), [])
+
+    def test_no_tracked_file_names_them(self):
+        found = sorted({f"{name}: {kind}: {match}" for name, text in tracked_files()
+                        for kind, match in internal_names(text)})
+        self.assertEqual(found, [], f"{len(found)} hits")
+
+
+class NeutralDefaults(unittest.TestCase):
+    def test_service_defaults_are_unresolvable(self):
+        api = ROOT / "apps/api"
+        for path, expected in {
+            "src/services/t3777-declarations.ts": "https://catalog.unset.invalid",
+            "src/scripts/build-keurmerk-index.ts": "https://catalog.unset.invalid",
+            "scripts/harvest-tradeitem-snapshot.ts": "https://catalog.unset.invalid",
+            "src/services/mediaserver-client.ts": "https://media.unset.invalid",
+        }.items():
+            with self.subTest(path):
+                self.assertIn(expected, (api / path).read_text())
 
 
 class CommentHosts(unittest.TestCase):

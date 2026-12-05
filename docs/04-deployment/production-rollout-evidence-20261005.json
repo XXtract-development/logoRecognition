@@ -405,7 +405,7 @@
     }
   },
   "runtime_deployment": {
-    "uuid": "fsc8swwkw0oksow4cgocwwwk",
+    "uuid": "<app-id>",
     "status": "finished",
     "configuration_commit": "be70430b8b9b0268ef09c3f26d10c67025407257",
     "actual_runtime_code_revision": "2c5bdab23c6d66f40183391a10bbb24ba1481601"

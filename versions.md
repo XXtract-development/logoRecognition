@@ -2,6 +2,9 @@
 
 ## 5 december 2026
 
+**Veiliger uitrollen naar de testomgeving**
+- Een nieuwe versie gaat pas live nadat de belangrijkste automatische tests van dezelfde versie zijn geslaagd; voor gebruikers verandert er niets.
+
 **Betere controle op inloggen**
 - Elke wijziging wordt nu automatisch gecontroleerd op of inloggen nog werkt; voor gebruikers verandert er niets.
 

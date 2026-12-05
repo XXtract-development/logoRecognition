@@ -42,7 +42,7 @@ beforeEach(() => {
   redisStore.clear();
   resetMarksCacheStats();
   process.env.CATALOG_API_KEY = 'k';
-  process.env.CATALOG_API_BASE = 'https://catalog.stage.xxtract.com';
+  process.env.CATALOG_API_BASE = 'https://catalog.stage.example.com';
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -51,13 +51,13 @@ afterEach(() => {
 
 describe('AC8 — omgevingsdimensie in de cachesleutel (ECHTE functie, niet gemockt)', () => {
   it('leidt de tag af uit de host', () => {
-    expect(catalogEnvTag('https://catalog.stage.xxtract.com')).toBe('stage');
-    expect(catalogEnvTag('https://catalog.acc.xxtract.com')).toBe('acc');
+    expect(catalogEnvTag('https://catalog.stage.example.com')).toBe('stage');
+    expect(catalogEnvTag('https://catalog.acc.example.com')).toBe('acc');
   });
 
   it('stage en acc krijgen VERSCHILLENDE tags — geen botsing', () => {
-    expect(catalogEnvTag('https://catalog.stage.xxtract.com')).not.toBe(
-      catalogEnvTag('https://catalog.acc.xxtract.com')
+    expect(catalogEnvTag('https://catalog.stage.example.com')).not.toBe(
+      catalogEnvTag('https://catalog.acc.example.com')
     );
   });
 
@@ -77,7 +77,7 @@ describe('AC8 — omgevingsdimensie in de cachesleutel (ECHTE functie, niet gemo
     const stageKeys = [...redisStore.keys()];
     expect(stageKeys.some((k) => k.includes(':stage:'))).toBe(true);
 
-    process.env.CATALOG_API_BASE = 'https://catalog.acc.xxtract.com';
+    process.env.CATALOG_API_BASE = 'https://catalog.acc.example.com';
     await resolveDeclaredMarks('00000000000001', '8712345000000');
     const accKeys = [...redisStore.keys()].filter((k) => k.includes(':acc:'));
     expect(accKeys.length).toBe(1);

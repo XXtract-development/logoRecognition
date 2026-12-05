@@ -437,6 +437,9 @@ describe('AC7 — de aandrijving is uitvoerbaar, niet alleen opgeschreven', () =
   const mapScript = resolve(repoRoot, 'scripts/deployment/build-declared-harvest-map.sh');
   const harvestScript = resolve(repoRoot, 'scripts/deployment/declared-harvest.sh');
 
+  const ML_IMAGE = 'ghcr.io/example/logo-recognition-ml:abc123';
+  const APP_IMAGE = 'ghcr.io/example/logo-recognition-app:abc123';
+
   /**
    * Draait een startscript ECHT, met een NAGEMAAKTE `docker` vóór in `PATH`.
    *
@@ -454,13 +457,15 @@ describe('AC7 — de aandrijving is uitvoerbaar, niet alleen opgeschreven', () =
     script: string,
     opties: {
       containers?: string[];
+      images?: Record<string, string>;
       werkExitcode?: number;
       logbestand?: 'schrijfbaar' | 'onschrijfbaar';
       env?: Record<string, string>;
     } = {}
   ): { code: number; uitvoer: string; execArgs: string } {
     const {
-      containers = ['ml-service-qsookwow8koko0kwg00g0cwk-203251989081'],
+      containers = ['ml-service-exampleappid-203251989081'],
+      images = {},
       werkExitcode = 0,
       logbestand = 'schrijfbaar',
       env = {},
@@ -470,14 +475,19 @@ describe('AC7 — de aandrijving is uitvoerbaar, niet alleen opgeschreven', () =
     const binmap = join(werkmap, 'bin');
     mkdirSync(binmap);
     const argvBestand = join(werkmap, 'exec-argv');
+    const eigen = script === mapScript ? APP_IMAGE : ML_IMAGE;
     const namen = containers.map((n) => `'${n}'`).join(' ');
+    const metImage = containers.map((n) => `'${n} ${images[n] ?? eigen}'`).join(' ');
     const nepDocker = join(binmap, 'docker');
     writeFileSync(
       nepDocker,
       [
         '#!/usr/bin/env bash',
         'if [ "$1" = "ps" ]; then',
-        containers.length ? `  printf '%s\n' ${namen}` : '  :',
+        // Net als echte docker: het image staat er alleen bij als erom gevraagd is.
+        containers.length
+          ? `  case "$*" in *'{{.Image}}'*) printf '%s\\n' ${metImage};; *) printf '%s\\n' ${namen};; esac`
+          : '  :',
         '  exit 0',
         'fi',
         'if [ "$1" = "exec" ]; then',
@@ -627,13 +637,13 @@ describe('AC7 — de aandrijving is uitvoerbaar, niet alleen opgeschreven', () =
     const prefix = bron.match(/API_CONTAINER_PREFIX:-([^}"]+)/)?.[1];
     expect(prefix, 'het script moet een prefix als standaardwaarde hebben').toBeTruthy();
     for (const gemeten of [
-      'app-qsookwow8koko0kwg00g0cwk-134318329338',
-      'app-qsookwow8koko0kwg00g0cwk-165822722086',
+      'app-exampleappid-134318329338',
+      'app-exampleappid-165822722086',
     ]) {
       expect(gemeten.startsWith(prefix!), `${gemeten} valt buiten de prefix`).toBe(true);
     }
     // En hij mag de ML-container niet vangen: die draait een ander commando.
-    expect('ml-service-qsookwow8koko0kwg00g0cwk-203251989081'.startsWith(prefix!)).toBe(false);
+    expect('ml-service-exampleappid-203251989081'.startsWith(prefix!)).toBe(false);
   });
 
   it('stopt allebei de scripts bij MEER DAN EEN treffer in plaats van er een te gokken', () => {
@@ -660,6 +670,50 @@ describe('AC7 — de aandrijving is uitvoerbaar, niet alleen opgeschreven', () =
       expect(geen.code).toBe(1);
       expect(geen.uitvoer).toMatch(/GEEN (ml|api)-container gevonden/);
       expect(geen.execArgs).toBe('');
+    }
+  });
+
+  it('kiest alleen de container met het eigen image, niet elke container met het voorvoegsel', () => {
+    // Het voorvoegsel is algemeen (`app-`, `ml-service-`): op dezelfde server
+    // draaien andere projecten met dezelfde naamvorm.
+    for (const [pad, voorvoegsel, naam] of [
+      [mapScript, 'app-', 'logo-recognition-app'],
+      [harvestScript, 'ml-service-', 'logo-recognition-ml'],
+    ]) {
+      expect(readFileSync(pad, 'utf8')).toContain(`CONTAINER_PREFIX:-${voorvoegsel}}`);
+      const ons = `${voorvoegsel}ons-1`;
+      const vreemd = `${voorvoegsel}vreemd-2`;
+      const vreemdImage = `ghcr.io/example/other:${naam}`;
+
+      for (const eigenImage of [`ghcr.io/example/${naam}:v1`, `ghcr.io/example/${naam}@sha256:ab`]) {
+        const run = draaiScript(pad, {
+          containers: [vreemd, ons],
+          images: { [vreemd]: vreemdImage, [ons]: eigenImage },
+        });
+        expect(run.code, run.uitvoer).toBe(0);
+        expect(run.execArgs).toContain(ons);
+        expect(run.execArgs).not.toContain(vreemd);
+      }
+
+      for (const image of [vreemdImage, `ghcr.io/example/${naam}-old:v1`]) {
+        const alleenVreemd = draaiScript(pad, {
+          containers: [vreemd],
+          images: { [vreemd]: image },
+        });
+        expect(alleenVreemd.code, image).toBe(1);
+        expect(alleenVreemd.uitvoer).toMatch(/GEEN (ml|api)-container gevonden/);
+        expect(alleenVreemd.execArgs).toBe('');
+      }
+
+      // Een mens die er een aanwijst, wordt niet door het image tegengehouden.
+      const env = { [pad === mapScript ? 'API_CONTAINER' : 'ML_CONTAINER']: vreemd };
+      const gewezen = draaiScript(pad, {
+        containers: [vreemd],
+        images: { [vreemd]: vreemdImage },
+        env,
+      });
+      expect(gewezen.code).toBe(0);
+      expect(gewezen.execArgs).toContain(vreemd);
     }
   });
 
@@ -911,8 +965,8 @@ describe('AC7 — ook het OOGST-script moet zijn container kunnen vinden', () =>
     const bron = uitvoerbaar();
     const prefix = bron.match(/ML_CONTAINER_PREFIX:-([^}"]+)/)?.[1];
     expect(prefix, 'het script moet een prefix als standaardwaarde hebben').toBeTruthy();
-    expect('ml-service-qsookwow8koko0kwg00g0cwk-203251989081'.startsWith(prefix!)).toBe(true);
-    expect('app-qsookwow8koko0kwg00g0cwk-172947820858'.startsWith(prefix!)).toBe(false);
+    expect('ml-service-exampleappid-203251989081'.startsWith(prefix!)).toBe(true);
+    expect('app-exampleappid-172947820858'.startsWith(prefix!)).toBe(false);
   });
 });
 

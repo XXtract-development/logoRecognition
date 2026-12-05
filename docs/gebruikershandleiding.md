@@ -2,7 +2,7 @@
 
 **Versie:** 1.0
 **Datum:** 2026-04-05
-**URL:** https://logo-detection.acc.xxtract.com
+**URL:** https://logo-detection.acc.example.com
 
 ---
 

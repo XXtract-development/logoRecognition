@@ -104,7 +104,7 @@ _Code-review 2026-07-11 (3 adversariële lagen: Blind Hunter, Edge Case Hunter, 
 
 ### ACC-ops (read-only verificatie)
 
-- ML-service PORT=8011; Postgres `10.0.0.6` db `logo_recognition`; app-container: `docker ps | grep qsookwow8koko0kwg00g0cwk`.
+- ML-service PORT=8011; Postgres `<intern-ip>` db `logo_recognition`; app-container: `docker ps | grep <app-id>`.
 - Index-def opvragen: `SELECT indexdef FROM pg_indexes WHERE tablename='reference_embeddings' AND indexdef ILIKE '%ivfflat%'`.
 
 ## Dev Agent Record

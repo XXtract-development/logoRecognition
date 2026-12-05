@@ -1,6 +1,6 @@
 # Activering automatische beeldbeoordeling op ACC
 
-Doelapplicatie: Logorecognition, Coolify UUID qsookwow8koko0kwg00g0cwk, acc-branch, docker-compose.acc.yml. Read-only vastgesteld: gezond; beide services hebben bestaande PIPELINE_SERVICE_KEY; vier providerconfigsleutels ontbreken. De Coolify-envinventaris toont sleutelmetadata zonder geheime waarden, daarom is geheimaanwezigheid afzonderlijk uit de container gecontroleerd.
+Doelapplicatie: Logorecognition, Coolify UUID <app-id>, acc-branch, docker-compose.acc.yml. Read-only vastgesteld: gezond; beide services hebben bestaande PIPELINE_SERVICE_KEY; vier providerconfigsleutels ontbreken. De Coolify-envinventaris toont sleutelmetadata zonder geheime waarden, daarom is geheimaanwezigheid afzonderlijk uit de container gecontroleerd.
 
 ## Eén gevraagde configuratieactie
 

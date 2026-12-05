@@ -81,7 +81,7 @@ Op ACC (2026-07-11, read-only geverifieerd):
 
 ### ACC-ops
 
-- ML-service PORT=8011; Postgres `10.0.0.6` db `logo_recognition`; app-container `docker ps | grep qsookwow8koko0kwg00g0cwk`; crop-store MinIO (`artwork-crops/{gtin}/...`).
+- ML-service PORT=8011; Postgres `<intern-ip>` db `logo_recognition`; app-container `docker ps | grep <app-id>`; crop-store MinIO (`artwork-crops/{gtin}/...`).
 
 ### Review Findings
 

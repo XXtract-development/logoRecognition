@@ -6,7 +6,7 @@
   `_bmad-output/implementation-artifacts/20-18-verouderde-gln-blokkeert-oogst.md` (afgekeurd),
   `_bmad-output/implementation-artifacts/review-20-18.md`
 - **Code-basis:** branch `acc`, HEAD `5e29c05`
-- **Meetomgeving:** ACC-api-container `app-qsookwow8koko0kwg00g0cwk-134318329338` (read-only),
+- **Meetomgeving:** ACC-api-container `app-<app-id>-134318329338` (read-only),
   productie-MongoDB `application.tradeItems` via de MCP-server `mongodb-prod` (alleen `find`/`aggregate`/`explain`).
   Er is nergens iets weggeschreven.
 - **Scope:** de SPEC getoetst tegen de echte code en tegen live metingen; er is niets geïmplementeerd.
@@ -319,7 +319,7 @@ Cosmetisch, maar in dit dossier telt elk getal: de cache bevat nu 1863 `marks:`-
 | Premisse (r18-26) | 442 bestanden ontbreken echt; declaraties staan wél in de database | **BEVESTIGD, en nu becijferd** | 442/442 hebben een 528-document; 211 declareren ≥1 code |
 | Premisse (r28-30) | Eén op twee declareert; omvang niet aangetoond | **ACHTERHAALD** | Gemeten 211/442 = 47,7% — de schatting klopte toevallig, de onderbouwing niet |
 | Premisse (r31-32) | "Niet meetbaar zonder deze story" | **ONJUIST** | M1 — vandaag gemeten met read-only toegang |
-| Voorwaarden (r42-47) | Leesrechten + `TRADEITEM_MONGO_URI`; netwerkpad bestaat al | **DEELS** | Netwerkpad bevestigd (`10.0.0.8:27017` open vanuit de container). Maar: `TRADEITEMS_MONGO_URI` bestaat al (M2), driver ontbreekt (M3), governance-akkoord bestaat al (M2) |
+| Voorwaarden (r42-47) | Leesrechten + `TRADEITEM_MONGO_URI`; netwerkpad bestaat al | **DEELS** | Netwerkpad bevestigd (`<intern-ip>:27017` open vanuit de container). Maar: `TRADEITEMS_MONGO_URI` bestaat al (M2), driver ontbreekt (M3), governance-akkoord bestaat al (M2) |
 | AC1 | Alleen terugval; 848 werkende producten onaangeroerd | **DEELS** | Waar voor de 848, maar er zijn twee ingangen met eigen caches (M6) |
 | AC2 | Dezelfde uitkomstvorm | **NIET HAALBAAR met AC3** | H4 — 2 van 5 veldsoorten, geen fieldType-toewijzing |
 | AC3 | Boomdoorloop op `meta.gdsn` | **DEELS CORRECT, ONVOLLEDIG** | Doorloop werkt (zelf uitgevoerd, §4). Mist: 3 veldsoorten (H4), `value`/`oldValue` (M4), trim/upper/dedup (H4) |
@@ -377,7 +377,7 @@ Cosmetisch, maar in dit dossier telt elk getal: de cache bevat nu 1863 `marks:`-
 **De 442 sleutels** komen uit de declaratiecache van de ACC-api (geen nieuwe indexrun nodig):
 
 ```bash
-ssh vanilla "docker exec app-qsookwow8koko0kwg00g0cwk-134318329338 sh -lc '…'"
+ssh ACC-server "docker exec app-<app-id>-134318329338 sh -lc '…'"
 # node + ioredis: SCAN 'marks:*' → MGET → JSON.parse → groepeer op .reason
 # uitkomst 2026-08-18: ok=848  geen-tradeitem-bestand=442  lege-declaratie=429  404-mogelijk-TM-mismatch=144
 # sleutelvorm: marks:{env}:{gln}:{gtin}:{tm}

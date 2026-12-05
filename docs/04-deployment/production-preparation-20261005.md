@@ -6,7 +6,7 @@ Status op 6 oktober 2026: **productievoorziening en publieksomschakeling uitgevo
 
 De gebruiker heeft uitvoering expliciet toegestaan met: **“Ga verder totdat alles klaarvis in productie”**. De afgesproken productieovergang is uitgevoerd op de nieuwe eigen voorziening; de publieke route is omgeschakeld en met werkelijke verzoeken gecontroleerd. Geplande waarneming, eventuele aanvullende controles en latere uitfasering worden afzonderlijk bijgehouden. Het uitvoerakkoord is geen opdracht om de oude dienst of volumes te verwijderen.
 
-De nieuwe Coolifyvoorziening `f048gs04scoksggw0okw4oo0` op Banana draait met vijf gezonde onderdelen: app/webinterface, ML, PostgreSQL, MinIO en Redis. De bestaande publieke route `logo-detection.xxtract.com` wijst nu naar de nieuwe app; definitieve publieke gezondheid is gecontroleerd op 6 oktober om circa 00:25 UTC. De terugkeer is daadwerkelijk beproefd: de route wees tijdelijk weer naar de gezonde legacydienst met `model_loaded: true`, waarna uitsluitend het eigen routebestand opnieuw werd geplaatst voor de nieuwe dienst. De oude voorziening en cache zijn behouden.
+De nieuwe Coolifyvoorziening `<app-id-nieuw>` op de PROD-server draait met vijf gezonde onderdelen: app/webinterface, ML, PostgreSQL, MinIO en Redis. De bestaande publieke route `logo-detection.xxtract.com` wijst nu naar de nieuwe app; definitieve publieke gezondheid is gecontroleerd op 6 oktober om circa 00:25 UTC. De terugkeer is daadwerkelijk beproefd: de route wees tijdelijk weer naar de gezonde legacydienst met `model_loaded: true`, waarna uitsluitend het eigen routebestand opnieuw werd geplaatst voor de nieuwe dienst. De oude voorziening en cache zijn behouden.
 
 De **gegevensbron** blijft de gecontroleerde `814f6cd396f63dada95411d51dda5dfae3205a6a`-momentopname. Het daadwerkelijke **productiecodepaar** is `2c5bdab23c6d66f40183391a10bbb24ba1481601`: appdigest `5416ce7ae7f9576bea3e67dd8041102a407d63372941bdeeefd95ba45bf54aef` en ML-digest `99c08f57e0742d51122245db93120c06f4423f089db84e619042d74c187c2fa2`. De eerdere codevrijgave `f247881` en configuratie-PR10 `be70430b8b9b0268ef09c3f26d10c67025407257` zijn geschiedenis; zij worden niet als de huidige toepassingsimages gepresenteerd. Image-identiteiten, revisies, gezondheid, nul herstarts en geen geheugenuitval zijn werkelijk gecontroleerd.
 
@@ -41,15 +41,15 @@ De onderstaande oorspronkelijke plannen, broninventaris en lokale proeven zijn b
 
 ## Gekozen inrichting
 
-Maak één **nieuwe** Coolify Docker Compose-applicatie op Banana, los van de bestaande `Logo detection` (`kc4w4400wgwcg8sc4cwgw8s8`, andere repository). Gebruik de nieuwe productiecompose uit deze werkmap. PostgreSQL, Redis en MinIO krijgen een eigen privé-netwerk zonder gepubliceerde hostpoorten; alleen de app mag aan het bestaande Coolify-proxynetwerk worden gekoppeld. De ML-dienst wordt niet publiek toegankelijk. De oude productiedienst blijft bereikbaar.
+Maak één **nieuwe** Coolify Docker Compose-applicatie op de PROD-server, los van de bestaande `Logo detection` (`<app-id-bestaand>`, andere repository). Gebruik de nieuwe productiecompose uit deze werkmap. PostgreSQL, Redis en MinIO krijgen een eigen privé-netwerk zonder gepubliceerde hostpoorten; alleen de app mag aan het bestaande Coolify-proxynetwerk worden gekoppeld. De ML-dienst wordt niet publiek toegankelijk. De oude productiedienst blijft bereikbaar.
 
 Dedicated PostgreSQL16 met pgvector0.6 draait in deze nieuwe voorziening met een eigen persistent databasevolume. Daarmee hangt de nieuwe applicatie niet af van een veronderstelde PostgreSQL-server op de bestaande MySQL/Mongo-host. Alleen PostgreSQL-data op lokale duurzame schijf; objectbestanden via `MINIO_DATA_PATH` in een eigen subdirectory van de bevestigde productie-Storage Box-mount. Maak en controleer deze directory expliciet vóór start; een ontbrekende mount mag niet als gewone lokale directory worden gebruikt. Een permanent volume is geen backup: externe logische backups en bewezen herstel blijven verplicht.
 
-De huidige Banana-controle bevestigt `coolify` als bridgenetwerk en een gemounte Storage Box met circa 268 GiB vrije ruimte. Geheugen beschikbaar op het meetmoment: circa 14,5 GiB. Dit is een momentopname, geen capaciteitsgarantie: meet CPU, geheugen en schijf opnieuw vóór uitvoering en onder proefbelasting.
+De huidige controle op de PROD-server bevestigt `coolify` als bridgenetwerk en een gemounte Storage Box met circa 268 GiB vrije ruimte. Geheugen beschikbaar op het meetmoment: circa 14,5 GiB. Dit is een momentopname, geen capaciteitsgarantie: meet CPU, geheugen en schijf opnieuw vóór uitvoering en onder proefbelasting.
 
 ## Bevroren bronversie en modellen
 
-Bron: ACC-merge `814f6cd396f63dada95411d51dda5dfae3205a6a`. Beide containerrevisies en digests read-only geverifieerd op Vanilla op 5 oktober 2026. Images worden op inhoudsdigest gebruikt, niet op een veranderlijke `acc` of `main`-tag.
+Bron: ACC-merge `814f6cd396f63dada95411d51dda5dfae3205a6a`. Beide containerrevisies en digests read-only geverifieerd op de ACC-server op 5 oktober 2026. Images worden op inhoudsdigest gebruikt, niet op een veranderlijke `acc` of `main`-tag.
 
 | Onderdeel | Exacte bron |
 |---|---|
@@ -57,7 +57,7 @@ Bron: ACC-merge `814f6cd396f63dada95411d51dda5dfae3205a6a`. Beide containerrevis
 | ML | `ghcr.io/xxtract-development/logo-recognition-ml@sha256:bfd7f50e2b10e6dc4286d0ce0e0333f680bb78971f9fa348764691c462a82a2e` |
 | MinIO | `minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e` |
 | Redis | `redis@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99` |
-| PostgreSQL/vector voor Banana AMD64 | `pgvector/pgvector@sha256:d88687938e7336e1ecd1d8c2f29a750e6ab033e511b04a57a1f2d6d2219a0435` — platformmanifest uit `0.6.0-pg16` |
+| PostgreSQL/vector voor de PROD-server AMD64 | `pgvector/pgvector@sha256:d88687938e7336e1ecd1d8c2f29a750e6ab033e511b04a57a1f2d6d2219a0435` — platformmanifest uit `0.6.0-pg16` |
 | Dezelfde PostgreSQL/vector voor lokale ARM64-proef | `pgvector/pgvector@sha256:b81748da2ec31adb8af4b22e471a78087ee89cce2612bc5aecc9450302652cce` |
 | GHS-specialist in ML-image | `ghs-glyph-v1-58a1db6819e8`; bestand-SHA256 `68b9ce1488150d32722bb116790fcd065a89d53525fa43dfd48c3148f63d8974` |
 | EfficientNet-gewichten uit werkende ACC-cache | `efficientnet_b0_rwightman-7f5810bc.pth`; 21.444.401 bytes; SHA256 `7f5810bc96def8f7552d5b7e68d53c4786f81167d28291b21c0d90e1fca14934` |

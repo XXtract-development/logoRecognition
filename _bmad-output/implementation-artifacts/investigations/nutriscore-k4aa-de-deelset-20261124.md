@@ -32,4 +32,4 @@ Bron: `~/logo-meetset-20261018/nutriscore-k4aa-de-20261124/deelset-rapport.md`, 
 
 # ACC teruggezet
 
-LOGO_SCAN_ROUTE (gewoon + preview) en LOGO_PIPELINE_KEYS_EXTRA (gewoon + preview) verwijderd; redeploy mwg484k0sc4oo80okc08g8cg; Coolify opnieuw uitgelezen: geen van beide variabelen meer. VERIFIED: /health 200; oude testsleutel → 401. Niet gedaan: testscan met modelVersion (geen geldige sleutel meer; route is uit omdat de variabele weg is). n8n-credential MSD1Anilm4mpTywX en flow AxwHAa2jGL9SkvNb blijven; Keychain-item LOGO_PIPELINE_KEYS_EXTRA/acc staat nog lokaal.
+LOGO_SCAN_ROUTE (gewoon + preview) en LOGO_PIPELINE_KEYS_EXTRA (gewoon + preview) verwijderd; redeploy <app-id>; Coolify opnieuw uitgelezen: geen van beide variabelen meer. VERIFIED: /health 200; oude testsleutel → 401. Niet gedaan: testscan met modelVersion (geen geldige sleutel meer; route is uit omdat de variabele weg is). n8n-credential MSD1Anilm4mpTywX en flow AxwHAa2jGL9SkvNb blijven; Keychain-item LOGO_PIPELINE_KEYS_EXTRA/acc staat nog lokaal.

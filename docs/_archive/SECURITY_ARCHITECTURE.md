@@ -225,7 +225,7 @@ Permissions-Policy: geolocation=(), microphone=(), camera=()
   "event_type": "authentication_success",
   "user_id": "usr_123",
   "session_id": "sess_456",
-  "ip_address": "192.168.1.100",
+  "ip_address": "<intern-ip>",
   "user_agent": "Mozilla/5.0...",
   "risk_score": 0.2,
   "mfa_used": true,

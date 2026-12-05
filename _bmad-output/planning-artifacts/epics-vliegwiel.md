@@ -824,7 +824,7 @@ So that de bouwstories op een bewezen toegangsroute en echte dekkingscijfers rus
 
 **Given** de twee toegangsroutes
 **When** de spike de route bepaalt
-**Then** wordt gekozen tussen Route A (ACC-env `MEDIASERVER_DOMAIN`/`CATALOG_API_BASE`→prod, mits de prod-media-503 verklaard/opgelost is) en Route B (resterende DB-replicatie: prod media-index → ACC Cherry MySQL `xxtractdbmedia`, en prod `tradeItems` → ACC Cherry MongoDB `application`; de artwork-bestanden staan al gesynct)
+**Then** wordt gekozen tussen Route A (ACC-env `MEDIASERVER_DOMAIN`/`CATALOG_API_BASE`→prod, mits de prod-media-503 verklaard/opgelost is) en Route B (resterende DB-replicatie: prod media-index → ACC ACC-DB-server MySQL `xxtractdbmedia`, en prod `tradeItems` → ACC ACC-DB-server MongoDB `application`; de artwork-bestanden staan al gesynct)
 **And** wordt voor elke ACC-DB-schrijf en containerherstart eerst expliciete toestemming gevraagd (Constraint 1 / database-veiligheid).
 
 **Given** de gekozen route (proof-of-access)

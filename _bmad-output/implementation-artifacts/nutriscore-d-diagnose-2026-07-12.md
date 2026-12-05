@@ -1,6 +1,6 @@
 # NUTRISCORE_D-diagnose — kleinste route naar "NutriScore-categorie af"
 
-Datum: 2026-07-12 · **read-only op ACC** (alleen `SELECT` + één MinIO-read). Geen mutaties. Gedeployde ml-container, image-tag `6bf5fad`, DB `logo_recognition` (Cherry). Query op `t3777_code` (NIET op `field_type`). `REAL_CROP_SOURCES = ('review-confirmed','realref-live-poc','flywheel-promotion')`. k=3.
+Datum: 2026-07-12 · **read-only op ACC** (alleen `SELECT` + één MinIO-read). Geen mutaties. Gedeployde ml-container, image-tag `6bf5fad`, DB `logo_recognition` (ACC-DB-server). Query op `t3777_code` (NIET op `field_type`). `REAL_CROP_SOURCES = ('review-confirmed','realref-live-poc','flywheel-promotion')`. k=3.
 
 **Conclusie vooraf:** NutriScore is 4/5 klaar; **NUTRISCORE_D hangt op 2 echte refs — en die 2 zijn twijfelachtig** (het zijn crops die als NUTRISCORE_**B** en _**C** geoogst zijn). Er staan **0 open review-items** voor D, en D is **niet gericht harvestbaar** (producten declareren geen NUTRISCORE_D, alleen het generieke `GENERAL_FOODS`). De kleinste route is daarom **geen simpele wachtrij-bevestiging** maar een **label-integriteitscheck** van D's bestaande crops; een schone gerichte harvest is geblokkeerd.
 

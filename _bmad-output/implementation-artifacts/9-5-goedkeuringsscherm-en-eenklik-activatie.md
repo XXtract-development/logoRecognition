@@ -27,7 +27,7 @@ so that mijn enige handeling per modelversie een geïnformeerde goedkeuring is (
 - [ ] Task 1: Datamodel `ModelActivationLog` (AC: 4, 6)
   - [ ] Prisma-model: id, modelVersionId (FK → ModelVersion), userId (FK → User), activatedAt (DateTime @default(now())), triggeredBy (String — 'manual-approval' | toekomstig 'auto-rollback'), batchId (optioneel, voor traceabiliteit naar training-batch)
   - [ ] **Migratie `0008_add_model_activation_log`** + `infrastructure/docker/postgres/init.sql` synchroon bijwerken
-  - [ ] **GRANT:** `GRANT SELECT, INSERT ON TABLE model_activation_logs TO logorecognition;` — deploy-les Epic 7 (migratie-historie ÉN init.sql allebei; handmatig op Cherry na merge)
+  - [ ] **GRANT:** `GRANT SELECT, INSERT ON TABLE model_activation_logs TO logorecognition;` — deploy-les Epic 7 (migratie-historie ÉN init.sql allebei; handmatig op de ACC-DB-server na merge)
   - [ ] **Testcorrectie `model-approval.routes.test.ts`:** de bestaande test asserteert op `mockPrisma.auditLog?.create ?? mockPrisma.modelActivationLog?.create` — beide `undefined` bij ontbrekende Prisma-modellen → `expect(undefined).toHaveBeenCalledWith(...)` crasht hard. Correctie conform het **8.2-precedent**: vervang de `??`-constructie door directe mock op het gekozen model (`mockPrisma.modelActivationLog.create` of expliciete vi.spyOn na schema-definitie). Intentie behouden: test verifieert dat logging plaatsvindt met `userId`. **Documenteer de correctie in de Completion Notes.**
 
 - [ ] Task 2: Approval-queue endpoint `GET /api/v1/models/approval-queue` (AC: 1, 2)
@@ -67,7 +67,7 @@ so that mijn enige handeling per modelversie een geïnformeerde goedkeuring is (
 ### ⚠️ Epic 8-learnings (verplicht toepassen)
 
 1. **Dubbele schema-bron:** Prisma-schema ÉN `infrastructure/docker/postgres/init.sql` beide bijwerken — de ML-service leest via asyncpg raw SQL. GRANT niet vergeten (les Epic 7: deployment faalde eerst door ontbrekende GRANT).
-2. **Deploy-realiteit:** Docker-build draait `prisma generate` + `tsc` — lokale gates missen dat zonder gegenereerde client. Na merge: migratie handmatig op Cherry + GRANT.
+2. **Deploy-realiteit:** Docker-build draait `prisma generate` + `tsc` — lokale gates missen dat zonder gegenereerde client. Na merge: migratie handmatig op de ACC-DB-server + GRANT.
 3. **Monorepo-worktrees:** node_modules root + per-app symlinken.
 4. **ML-service blijft REST:** activatieflow (hot-reload) is al geïmplementeerd op de Node/API-kant.
 5. **ATDD = contract:** response-shapes exact; testcorrectie is noodzakelijk vóór de tests groen kunnen worden.

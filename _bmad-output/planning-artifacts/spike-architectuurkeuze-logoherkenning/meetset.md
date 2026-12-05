@@ -22,13 +22,13 @@ VERIFIED (scripts en tussenbestanden in `~/logo-meetset-20261018/`; zie §4):
 | eruit: 23 "zonder"-etiketten (vaste pseudo-willekeurige volgorde; er blijven 50 negatief-kandidaten naast 102 "met") | 23 |
 | aanvulling 1 (schaarse keurmerken uit de productiepool, ≤2 per merk) + 12 alcoholproducten voor de zwangerschapswaarschuwing (op productnaam, GPC alcohol) | 85 |
 | aanvulling 2 (keurmerken die na bouwen onder ±16 gedeclareerde bleven) | 40 |
-| **opgehaald** (alleen-lezen: replica-SELECT + rsync van banana `/media/Xmedia`) | 277 |
+| **opgehaald** (alleen-lezen: replica-SELECT + rsync van de PROD-server `/media/Xmedia`) | 277 |
 | eruit: lagen ontbreken op schijf (9) of geen lagen (1) | 10 |
 | eruit: gecombineerd beeld boven 80 MP (de pijplijn weigert dat) | 24 |
 | **meetset** | **243 etiketten, 62 merken** |
 
 - Uitsluitquery (alleen SELECT, ACC `logo_recognition`): GTIN's uit `training_data.crop_path`, `training_data.provenance->>'sourceFile'`, `reference_logos.storage_path`, `reference_candidates`, `gold_set_records`, `hard_negatives`, `declared_harvest_checks` → 940 unieke GTIN's.
-- Bronhash: de 742 opgehaalde lagen zijn tegen de 999 hashes uit `sourceFile`-namen gelegd: 0 treffers. INFERENCE: het hashschema is niet hetzelfde als sha256 van de geconverteerde laag (3 steekproeven op banana kwamen niet overeen), dus deze controle zegt weinig. Bijna-gelijke artwork van productvarianten is niet uitgesloten.
+- Bronhash: de 742 opgehaalde lagen zijn tegen de 999 hashes uit `sourceFile`-namen gelegd: 0 treffers. INFERENCE: het hashschema is niet hetzelfde als sha256 van de geconverteerde laag (3 steekproeven op de PROD-server kwamen niet overeen), dus deze controle zegt weinig. Bijna-gelijke artwork van productvarianten is niet uitgesloten.
 - Beeld = nabouw van de mediaserver (alle actieve geconverteerde lagen onder elkaar; lagen > 4096 px of > 20 MB verkleind; > 10 MB PNG verkleind), met Pillow in plaats van ImageMagick. De sha256 per etiket staat in [meetset.tsv](meetset.tsv); elke variant krijgt precies die bytes.
 
 ## 2. Per keurmerk (AI-voorbeoordeling, nog niet bevestigd)

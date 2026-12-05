@@ -21,7 +21,7 @@ COPY packages/shared/package.json ./packages/shared/
 COPY packages/ui/package.json ./packages/ui/
 
 # Install ALL dependencies including devDependencies (needed for build)
-RUN NODE_ENV=development pnpm install --no-frozen-lockfile
+RUN NODE_ENV=development pnpm install --frozen-lockfile
 
 # Copy source code
 COPY apps/web/ ./apps/web/
@@ -49,7 +49,7 @@ COPY packages/shared/package.json ./packages/shared/
 COPY packages/ui/package.json ./packages/ui/
 
 # Install ALL dependencies including devDependencies (needed for build)
-RUN NODE_ENV=development pnpm install --no-frozen-lockfile
+RUN NODE_ENV=development pnpm install --frozen-lockfile
 
 # Copy source and prisma schema
 COPY apps/api/src/ ./apps/api/src/

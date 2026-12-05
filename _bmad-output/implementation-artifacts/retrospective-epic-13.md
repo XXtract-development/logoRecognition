@@ -5,7 +5,7 @@
 
 ## Wat ging goed
 
-- **Lokale-DB-gating werkte veilig.** Alle vier de migraties (0012–0015) draaiden uitsluitend tegen de geïsoleerde `pgvector/pg16`-container op localhost:5432, vóór elke `prisma`-actie geverifieerd op de host-string. Geen enkele actie raakte ACC/prod (Cherry 10.0.0.6). De databaseveiligheidsregel is door de hele run gehandhaafd.
+- **Lokale-DB-gating werkte veilig.** Alle vier de migraties (0012–0015) draaiden uitsluitend tegen de geïsoleerde `pgvector/pg16`-container op localhost:5432, vóór elke `prisma`-actie geverifieerd op de host-string. Geen enkele actie raakte ACC/prod (ACC-DB-server <intern-ip>). De databaseveiligheidsregel is door de hele run gehandhaafd.
 - **Per-story worktree-discipline + onafhankelijke git-verificatie.** Elke story kreeg status-lock-step (story-`.md` + sprint-status), meegecommit met de code; de orchestrator verifieerde elke `done` met een verse `git show` + zelf-gedraaide vitest — nooit op de self-report vertrouwd. De testtelling klopte elke keer.
 - **De adversarial gate ving twee echte gaten** die de story-agenten misten: een te brede AD-14-guardtest die de epic-groene-claim ondermijnde (H1), en een versie-guard-livelock (M1: `flywheel-reembed`-job zonder handler → kandidaten met verouderde modelversie werden eeuwig teruggezet, nooit her-geëmbed). Beide zijn gedicht en getest. Zonder de epic-brede review waren beide pas in productie zichtbaar geworden.
 - **De baseline-abstractie ontkoppelde 13.5 en 13.6 netjes** (13.5 leest de stale-marker, 13.6 levert de schrijfkant + `system_settings`-bron), zodat de stories sequentieel maar onafhankelijk gebouwd konden worden.

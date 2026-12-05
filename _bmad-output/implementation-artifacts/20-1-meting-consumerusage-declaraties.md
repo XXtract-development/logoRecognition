@@ -4,7 +4,7 @@ Datum: 2026-07-16 · Read-only · Bron: prod-MongoDB `application.tradeItems` (b
 
 ## Waarom prod-Mongo en niet de ACC-catalog-API
 
-Eerste meetpoging via `catalog.acc.xxtract.com/api/tradeitemxml` haalde maar 267/1.870 producten op (404 = product niet in ACC-catalog/TM-mismatch; 500 = bekend upstream-gat). Dit verklaart met terugwerkende kracht ook waarom de 12.15-declaratiekaart "slechts" 142/1.862 resolved rapporteerde: dat was ACC-catalog-dekking, geen declaratie-dekking. Prod-Mongo bevat de volledige set.
+Eerste meetpoging via `catalog.acc.example.com/api/tradeitemxml` haalde maar 267/1.870 producten op (404 = product niet in ACC-catalog/TM-mismatch; 500 = bekend upstream-gat). Dit verklaart met terugwerkende kracht ook waarom de 12.15-declaratiekaart "slechts" 142/1.862 resolved rapporteerde: dat was ACC-catalog-dekking, geen declaratie-dekking. Prod-Mongo bevat de volledige set.
 
 ## Resultaat: 193 producten declareren gebruiksinfo-logo's
 

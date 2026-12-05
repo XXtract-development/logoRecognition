@@ -45,7 +45,7 @@ so that overeenstemmende detecties automatisch geaccepteerd worden en alleen dis
 - **Dit is de veiligheidskern van Epic 8** — de asymmetrie is bewust: auto-accept vereist twee onafhankelijke bronnen (visuele detectie ÉN GS1-declaratie). Versoepel dit nooit "voor het gemak"
 - **Vereist 8.1 (gtin-context) conceptueel; testbaar zonder** — alle 4 ATDD-tests voeden detections/declared via de body
 - **Zelfde route-bestand als 8.1** (artwork-pipeline.ts) — registratie al gedaan; volg de daar gevestigde error-conventie
-- **Migratie-les (Epic 7):** 0006 → Prisma + init.sql + handmatig op Cherry + GRANT voor `logorecognition`
+- **Migratie-les (Epic 7):** 0006 → Prisma + init.sql + handmatig op de ACC-DB-server + GRANT voor `logorecognition`
 - **i18n-les (Epic 7 review-finding):** géén hardcoded Nederlands in nieuwe UI-componenten — t() met defaults zoals ModelsPage/TrainingPage; de API-reason-strings matchen de ATDD-regexen (NL mag dáár, dat is het testcontract)
 
 ### Bestaande code als referentie

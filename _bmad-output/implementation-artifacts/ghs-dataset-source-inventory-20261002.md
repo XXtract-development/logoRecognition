@@ -25,7 +25,7 @@ Concrete bestaande originele bronverwijzingen, **zonder GHS-bewijs**:
 
 ## ACC alleen-lezen inventaris
 
-SSH-registry vooraf gelezen: `/Users/frisovanweelden/.codex/worktrees/claude-team-config-forbid-migrate-fresh/claude/ssh-registry.md` (root bevestigde resolved copy; oorspronkelijke `~/.Codex/ssh-registry.md` ontbreekt). Huidige ML-container met `docker ps --format '{{.Names}}'` geverifieerd: `ml-service-qsookwow8koko0kwg00g0cwk-185603363370` op alias vanilla. Databasecredentials uitsluitend uit bestaande containeromgeving gelezen, niet getoond. `asyncpg` met expliciete `transaction(readonly=True)`; server `logo_recognition`, `10.0.0.6/32`, `transaction_read_only=on`. Geen remote bestanden gemaakt.
+SSH-registry vooraf gelezen: `/Users/frisovanweelden/.codex/worktrees/claude-team-config-forbid-migrate-fresh/claude/ssh-registry.md` (root bevestigde resolved copy; oorspronkelijke `~/.Codex/ssh-registry.md` ontbreekt). Huidige ML-container met `docker ps --format '{{.Names}}'` geverifieerd: `ml-service-<app-id>-185603363370` op alias ACC-server. Databasecredentials uitsluitend uit bestaande containeromgeving gelezen, niet getoond. `asyncpg` met expliciete `transaction(readonly=True)`; server `logo_recognition`, `<intern-ip>/32`, `transaction_read_only=on`. Geen remote bestanden gemaakt.
 
 **VERIFIED:** 3502 importrecords, 1874 verschillende GTINs en 133 niet-null GLNs. Alle reviewrecords op de negen canonieke codes en GHS01–09: nul. Bestandsnamenfilter `ghs|hazard|clean|detergent|bleach|schoon|zeep|wasmiddel|ontvet|corros|spray`: geen matches. Dit bewijst uitsluitend geen match in die velden, niet dat de 3502 beelden geen GHS bevatten.
 
@@ -92,7 +92,7 @@ Hieronder bestaat elke storagepath uit `artwork/{GTIN}/{bestandsnaam}`; geen cro
 | 08721516201157 | 8719189416008 | 591a1177cebe3ef188f1f18782338eb03494f6e99793424cfa4606343da1a6db_converted-0.png | 200 / EXCLAMATION_MARK |
 | 08858702401265 | 8718868145000 | 132b0a97399bc07a194d1514e11a81e41ffb9a960458a27c6521155d3a81c90c_converted-0.png | 200 / geen GHS-tag |
 
-**VERIFIED:** 14 read-only catalog-GETs, vier tegelijk, 12 seconden timeout per request; 13 HTTP200, één HTTP500 (08720326045470). Zes GTINs bij twee GLNs declareren EXCLAMATION_MARK. Exact requestvorm: `https://catalog.stage.xxtract.com/api/tradeitemxml/{GLN}-{GTIN}-528`, bestaande API-key uitsluitend uit appcontaineromgeving; geen credential opgeslagen. XML-body niet opgeslagen; exact local-name `gHSSymbolDescriptionCode` met namespaces/taggrens gelezen. Geen-GHS-tag is geen beeldnegatief; één 500 is onbekend, niet afwezig.
+**VERIFIED:** 14 read-only catalog-GETs, vier tegelijk, 12 seconden timeout per request; 13 HTTP200, één HTTP500 (08720326045470). Zes GTINs bij twee GLNs declareren EXCLAMATION_MARK. Exact requestvorm: `https://catalog.stage.example.com/api/tradeitemxml/{GLN}-{GTIN}-528`, bestaande API-key uitsluitend uit appcontaineromgeving; geen credential opgeslagen. XML-body niet opgeslagen; exact local-name `gHSSymbolDescriptionCode` met namespaces/taggrens gelezen. Geen-GHS-tag is geen beeldnegatief; één 500 is onbekend, niet afwezig.
 
 **VERIFIED:** de opgeslagen volledige 654-samplemeting is opnieuw via `resultaat.samples` uitgelezen: geen canonieke GHS-code of nummeralias. De eerdere 91/74 lokale tellingen zijn daarmee geen volledige corpusclaim.
 
@@ -126,7 +126,7 @@ Concrete GHS-declaratiepositieve PDF-herkomst; combineer onderstaande map met be
 
 ## Behouden originele bronbestanden buiten git
 
-**VERIFIED:** alle acht PDF-bronbestanden van de zes GHS-declaratiepositieve GTINs zijn via bestaande `https://media.stage.xxtract.com` bronpaden gedownload: 8/8 HTTP200, iedere PDF begint met `%PDF`, berekende SHA256 matcht exact de volledige hash in de originele importbronbestandsnaam, en de lokaal teruggelezen bytes matchen dezelfde hash. Geen transportcredentials nodig. Bestanden liggen uitsluitend onder `/tmp/logo-ghs-source-pilot-20261002`; 16574208 bytes totaal. Geen import, referentie of training uitgevoerd. Gebruik is interne ontwikkelverkenning op bestaande projecttoegang; dit geeft geen nieuw extern hergebruikrecht.
+**VERIFIED:** alle acht PDF-bronbestanden van de zes GHS-declaratiepositieve GTINs zijn via bestaande `https://media.stage.example.com` bronpaden gedownload: 8/8 HTTP200, iedere PDF begint met `%PDF`, berekende SHA256 matcht exact de volledige hash in de originele importbronbestandsnaam, en de lokaal teruggelezen bytes matchen dezelfde hash. Geen transportcredentials nodig. Bestanden liggen uitsluitend onder `/tmp/logo-ghs-source-pilot-20261002`; 16574208 bytes totaal. Geen import, referentie of training uitgevoerd. Gebruik is interne ontwikkelverkenning op bestaande projecttoegang; dit geeft geen nieuw extern hergebruikrecht.
 
 | Lokaal bestand onder genoemde scratchmap | Bytes | Pagina’s | SHA256 |
 |---|---:|---:|---|

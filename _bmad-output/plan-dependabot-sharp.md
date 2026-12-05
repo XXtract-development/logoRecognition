@@ -39,7 +39,7 @@ Route gate: intent gaps none; irreversibles none (revert PR restores; stored has
 - `limitInputChannels` defaults to 5: images with more than 5 channels (e.g. CMYK TIFF with alpha and spot colours) are now refused cleanly (`InvalidImageError` / `LegacyImageError`) instead of processed. Kept as the safer default. How many real artworks have more than 5 channels is UNVERIFIED.
 - `removeAlpha` now removes every alpha channel (`artwork-pipeline.ts`, `reference-content.ts`): matters only with more than one alpha channel.
 - `rotate()` without angle now means `autoOrient()`: same behaviour; EXIF sample pixel-identical.
-- x86-64-v2 CPU required: checked read-only on 2026-12-01, vanilla (ACC) and banana (prod) have it.
+- x86-64-v2 CPU required: checked read-only on 2026-12-01, ACC-server (ACC) and PROD-server (prod) have it.
 - Removed APIs (`failOnError`, `paletteBitDepth`, old `sharpen` options, `jp2k`) are not used; GIF no-loop default is irrelevant (no GIF output).
 - Comparison 0.33.5 vs 0.35.5 (libvips 8.15.3 -> 8.18.7), synthetic images: JPEG, RGBA, grey, palette, 16-bit, EXIF-rotated, webp, TIFF, GIF: identical dimensions and pixels (normalized PNG size differs by under 100 bytes, far below `MAX_NORMALIZED_BYTES`).
 - CMYK JPEG (with and without ICC profile) converts to sRGB differently: mean about 1.7/255, max 24-33, 5.5% of bytes differ by more than 8. A borderline CMYK reference could flip in `assertReferenceContent` (range > 8) and parity with `reference_content.py` shifts for CMYK input. Not measured on real artwork.

@@ -8,7 +8,7 @@ opgesteld: 2026-08-20
 # De aandrijving van de declaratie-oogst
 
 > [!warning] Niets in dit document is uitgevoerd.
-> Het plaatsen van een periodieke start op `vanilla` schrijft op de
+> Het plaatsen van een periodieke start op `ACC-server` schrijft op de
 > acceptatie-omgeving en wacht op expliciete toestemming (AC11). Dit bestand legt
 > alleen vast wát er zou moeten staan, zodat de handeling later een kwestie van
 > kopiëren is en niet van opnieuw bedenken.
@@ -22,8 +22,8 @@ Daarom twee verschillende dingen:
 | | wie start | hoe vaak | tijdsbudget |
 |---|---|---|---|
 | **Inhalen** | een mens, met de hand, éénmalig | één keer | `DECLARED_HARVEST_MAX_SECONDS=36000` (10 uur; het werk is ~8,5 uur). Het slot vervalt automatisch pas ná dat budget — zie hieronder. |
-| **Bijhouden** | `cron` op `vanilla` | elke nacht | `DECLARED_HARVEST_MAX_SECONDS=1000` (de standaard) |
-| **De kaart herbouwen** | `cron` op `vanilla` | elke zondagnacht | geen eigen budget; de bouwer is klaar in seconden |
+| **Bijhouden** | `cron` op `ACC-server` | elke nacht | `DECLARED_HARVEST_MAX_SECONDS=1000` (de standaard) |
+| **De kaart herbouwen** | `cron` op `ACC-server` | elke zondagnacht | geen eigen budget; de bouwer is klaar in seconden |
 
 Bijhouden hoeft na het inhalen alleen nog het verschil te doen. Dat verschil is
 klein — dat is precies de winst van AC4: de oogst onthoudt nu wát hij nakeek, dus
@@ -55,11 +55,11 @@ op zijn eigen zes-uursgrens.
 > dezelfde 8 GiB-container — precies het OOM-recept dat AC8 moet uitsluiten, en
 > met de zwaarste run als slachtoffer.
 
-### 2. Bijhouden — elke nacht op `vanilla`
+### 2. Bijhouden — elke nacht op `ACC-server`
 
 Het script staat in de repository als
 [`scripts/deployment/declared-harvest.sh`](../../scripts/deployment/declared-harvest.sh);
-het wordt op `vanilla` naast het bestaande `keurmerk-harvest.sh` geplaatst.
+het wordt op `ACC-server` naast het bestaande `keurmerk-harvest.sh` geplaatst.
 
 ```cron
 # bestaand — de VOLUME-oogst (queue_harvest), niet aankomen
