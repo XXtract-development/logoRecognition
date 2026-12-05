@@ -27,7 +27,7 @@ Actual:   [████████████████████░░░
 ### Stap 1: Verify Completion
 
 ```bash
-cd /Users/frisovanweelden/Documents/projects/logoRecognition/backend
+cd ~/Documents/projects/logoRecognition/backend
 
 # Check Phase 1 (27/31 passing - 87%)
 python -m pytest tests/test_training_pipeline.py -v --tb=no -q

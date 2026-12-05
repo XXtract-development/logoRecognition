@@ -6,7 +6,7 @@
     "container": "logo-release-rehearsal-9f6ed041",
     "image": "pgvector/pgvector@sha256:b81748da2ec31adb8af4b22e471a78087ee89cce2612bc5aecc9450302652cce",
     "status": "passed",
-    "docker_endpoint": "unix:///Users/frisovanweelden/.orbstack/run/docker.sock",
+    "docker_endpoint": "unix://~/.orbstack/run/docker.sock",
     "database_manifest_sha256": "60b0b9992ca8b55a800746ae089410689d0dd860386aa8ae073379bb1ecb91b8",
     "archive_sha256": "b6632056d264be6a7a2ecce7e0d001fd2518079e5457db8460c5860eee4c72b0",
     "rows_sha256": "7d17673341d4d078db5cd36f9874325684e244c333456155ec799552848c7ff4",
@@ -70,7 +70,7 @@
     "Reference embeddings rebuild and endpoint parity",
     "Source revalidation before production cutover"
   ],
-  "private_package_path": "/Users/frisovanweelden/.codex/production-release-cache/logoRecognition/20261005/transfer-package",
+  "private_package_path": "~/.codex/production-release-cache/logoRecognition/20261005/transfer-package",
   "guard_followup": "Reviewed failure guards corrected; fresh isolated local filled restore and second backup restore passed, source objects revalidated offline without re-download.",
   "target_provisioning_helpers": "Prepared locally only; no target execution or container starts by this agent"
 }

@@ -91,7 +91,7 @@ def hits():
 # Shapes only, so nothing real is listed here.
 INTERNAL = {
     "environment host": re.compile(
-        r"(?<![\w.-])(?:[a-z0-9-]+\.)+(?:acc|stage)\.(?!example\.com\b)[a-z0-9-]+\.(?:com|nl|net|org|io|dev|eu)\b",
+        r"(?<![\w.-])(?:(?:[a-z0-9-]+\.)+|\.)(?:acc|stage)\.(?!example\.com\b)[a-z0-9-]+\.(?:com|nl|net|org|io|dev|eu)\b",
         re.I),
     "platform app identifier": re.compile(r"(?<![a-z0-9])[a-z][cgkosw048]{23}(?![a-z0-9])"),
     # One casing per name (lower, Capitalised or UPPER): any mix would also match random base64.
@@ -116,9 +116,18 @@ EXCEPTIONS = {
 }
 SKIPPED = {"pnpm-lock.yaml"}
 # A home directory names a person, apart from the usual container and shared folders.
-PERSONAL_HOME = re.compile(r"(?<![\w.-])/(?:Users|home)/(?!(?:node|runner|appuser|Shared)(?![\w.-]))[A-Za-z][\w.-]*")
+# Separators: a slash, a JSON-escaped slash, or one or two Windows backslashes.
+SEPARATOR = r"(?:\\?/|\\{1,2})"
+NOT_A_PERSON = r"(?!(?:node|runner|appuser|Shared)(?![\w.-]))"
+PERSONAL_HOME = re.compile(
+    rf"{SEPARATOR}Users{SEPARATOR}{NOT_A_PERSON}[A-Za-z][\w.-]*"
+    rf"|(?<![\w-]){SEPARATOR}home{SEPARATOR}{NOT_A_PERSON}[A-Za-z][\w.-]*")
 # The same name inside a folder name made from a path, or in a temporary test folder.
-DERIVED_HOME = re.compile(r"-Users-[a-z][a-z0-9]*-Documents-|pytest-of-(?!user(?![a-z0-9]))[a-z][a-z0-9]*", re.I)
+DERIVED_HOME = re.compile(
+    r"-(?:Users|home)-[a-z][a-z0-9._]*-(?:Documents|Desktop|Downloads|[Pp]rojects|work|code)(?![a-z])"
+    r"|pytest-of-(?!user(?![a-z0-9]))[a-z][a-z0-9._-]*", re.I)
+# A per-account temporary folder of the operating system.
+TEMP_FOLDER = re.compile(r"/var/folders/[a-z0-9_]{2}/[a-z0-9_]{20,}")
 HINT = "use ~/ or a path relative to the repository"
 # One row of the old file list: a converted artwork folder followed by a dated file name.
 LIST_ROW = re.compile(r'"[0-9a-f]{40,}_converted","[0-9]{14}-')
@@ -146,8 +155,8 @@ def tracked_files(exempt=True):
     listed = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True,
                             text=True).stdout.split("\0")
     for name in filter(None, listed):
-        if Path(name).name in SKIPPED or exempt and any(
-                name == e or (e.endswith("/") and name.startswith(e)) for e in EXCEPTIONS):
+        if exempt and (Path(name).name in SKIPPED or any(
+                name == e or (e.endswith("/") and name.startswith(e)) for e in EXCEPTIONS)):
             continue
         try:
             yield name, (ROOT / name).read_text()
@@ -170,6 +179,11 @@ class InternalNames(unittest.TestCase):
             with self.subTest(kind):
                 self.assertIn(kind, [k for k, _ in internal_names(text)])
 
+    def test_bare_environment_host_is_seen(self):
+        for text in ("host " + "." + "stage." + "somecompany.com", "ENV=" + "." + "acc." + "somecompany.com"):
+            with self.subTest(text):
+                self.assertIn("environment host", [k for k, _ in internal_names(text)])
+
     def test_database_name_in_any_usual_casing(self):
         for name in ("somecompany" + "db07", "Somecompany" + "DB07", "SOMECOMPANY" + "DB07"):
             with self.subTest(name):
@@ -191,23 +205,31 @@ class InternalNames(unittest.TestCase):
 
 class PersonalPaths(unittest.TestCase):
     def test_personal_home_is_seen_and_container_folders_pass(self):
-        for text in ("/Users/" + "somebody/code/x", '"/home/' + 'somebody/x"'):
+        for text in ("/Users/" + "somebody/code/x", '"/home/' + 'somebody/x"', "../../Users/" + "somebody/x",
+                     ".../Users/" + "somebody", "x-/Users/" + "somebody", "\\/Users\\/" + "somebody",
+                     "C:\\Users\\" + "somebody", "../home/" + "somebody/x"):
             with self.subTest(text):
                 self.assertTrue(PERSONAL_HOME.search(text))
         for text in ("/home/node/app", "/home/runner/work", "/home/appuser/.cache", "/Users/Shared/x",
                      "/api/users/me", "src/home/page", "~/Documents/x"):
             with self.subTest(text):
                 self.assertIsNone(PERSONAL_HOME.search(text))
-        for text in ("/tmp/-Users-" + "somebody-Documents-x", "/T/pytest-of-" + "somebody/pytest-1"):
+        for text in ("/tmp/-Users-" + "somebody-Documents-x", "/T/pytest-of-" + "somebody/pytest-1",
+                     "/tmp/-Users-" + "some.body-Documents-x", "/tmp/-Users-" + "somebody-projects-x",
+                     "/tmp/-home-" + "somebody-work-x"):
             with self.subTest(text):
                 self.assertTrue(DERIVED_HOME.search(text))
         for text in ("/T/pytest-of-user/pytest-1", "the-Users-list", "-Users-x"):
             with self.subTest(text):
                 self.assertIsNone(DERIVED_HOME.search(text))
 
+    def test_temporary_account_folder_is_seen(self):
+        self.assertTrue(TEMP_FOLDER.search("/var/folders/" + "ab/" + "0123456789abcdefghij/T"))
+        self.assertIsNone(TEMP_FOLDER.search("/var/folders/xx/tmp"))
+
     def test_ac1_no_tracked_file_names_a_personal_home(self):
         found = sorted(name for name, text in tracked_files(exempt=False)
-                       if PERSONAL_HOME.search(text) or DERIVED_HOME.search(text))
+                       if PERSONAL_HOME.search(text) or DERIVED_HOME.search(text) or TEMP_FOLDER.search(text))
         self.assertEqual(found, [], f"{len(found)} files: {HINT}")
 
 
@@ -223,6 +245,8 @@ PYTHON_SCRIPTS = {"tests/validation/test_category_endpoint.py": "parents[2]",
                   INVESTIGATIONS + "cmp.py": "parents[3]", INVESTIGATIONS + "gate_old.py": "parents[3]"}
 NODE_SCRIPTS = ["tests/validation/complete_frontend_test.js", "tests/validation/test_automatic_training.js"]
 SINGLE_QUOTED = re.compile(r"""(?m)(?:^|[\s=(\[,])'[^'\n]*\$\{?REPO_ROOT[^'\n]*'""")
+UNQUOTED_ROOT = re.compile(r"(?m)(?:^|[\s=])\$\{?REPO_ROOT")
+QUOTED_HEREDOC = re.compile(r"<<-?\s*['\"](\w+)['\"][^\n]*\n(.*?)^\1$", re.M | re.S)
 
 
 class RelocatedScripts(unittest.TestCase):
@@ -233,6 +257,8 @@ class RelocatedScripts(unittest.TestCase):
                 self.assertIn(SHELL_ROOT, text)
                 self.assertLess(text.index(SHELL_ROOT), text.index("$REPO_ROOT"))
                 self.assertIsNone(SINGLE_QUOTED.search(text))
+                self.assertIsNone(UNQUOTED_ROOT.search(text))
+                self.assertFalse(any("REPO_ROOT" in m.group(2) for m in QUOTED_HEREDOC.finditer(text)))
                 subprocess.run(["bash", "-n", str(ROOT / name)], check=True)
         for name, parent in PYTHON_SCRIPTS.items():
             with self.subTest(name):
@@ -281,17 +307,49 @@ NEUTRAL_FAMILY = re.compile(r"production-gtin:\d+|PROVISIONAL_SOURCE_PRODUCT_COM
                             r"|ccohs-official-ghs-[a-z_]+|supplier-group-\d{2}-provisional")
 
 
+UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
+
+
+def walk_links(value, official=False):
+    """Every string holding '://', with whether it sits inside an officialReference source."""
+    if isinstance(value, dict):
+        official = official or bool(value.get("officialReference"))
+        for child in value.values():
+            yield from walk_links(child, official)
+    elif isinstance(value, list):
+        for child in value:
+            yield from walk_links(child, official)
+    elif isinstance(value, str) and "://" in value:
+        yield official, value
+
+
 class ModelProvenance(unittest.TestCase):
-    def sources(self):
+    def documents(self):
         for name in ("model.json", "manifest.json"):
-            for source in json.loads((SPECIALIST / name).read_text())["provenance"]["sources"]:
+            yield name, json.loads((SPECIALIST / name).read_text())
+
+    def sources(self):
+        for name, document in self.documents():
+            for source in document["provenance"]["sources"]:
                 yield name, source
 
     def test_ac3_only_the_public_reference_keeps_its_address(self):
-        found = [(name, source["id"], key) for name, source in self.sources()
-                 if not source.get("officialReference")
-                 for key, value in strings(source) if "://" in value and not NEUTRAL_LINK.fullmatch(value)]
+        found = []
+        for name, document in self.documents():
+            for official, value in walk_links(document):
+                ok = value.startswith("https://www.ccohs.ca/") if official else NEUTRAL_LINK.fullmatch(value)
+                if not ok:
+                    found.append(name)
         self.assertEqual(found, [], f"{len(found)} addresses")
+
+    def test_ac3_no_uuid_shaped_string_in_either_file(self):
+        for name in ("model.json", "manifest.json"):
+            with self.subTest(name):
+                self.assertEqual(UUID.findall((SPECIALIST / name).read_text()), [])
+
+    def test_ac3_provenance_is_the_same_in_both_files(self):
+        model, manifest = (json.loads((SPECIALIST / name).read_text()) for name in ("model.json", "manifest.json"))
+        self.assertEqual(model["provenance"], manifest["provenance"])
 
     def test_ac3_reviewers_are_numbered_and_still_distinct(self):
         lists = []
@@ -309,8 +367,9 @@ class ModelProvenance(unittest.TestCase):
             collect(source)
         self.assertTrue(lists)
         for ids in lists:
+            self.assertTrue(ids, "empty reviewer list")
             self.assertTrue(all(re.fullmatch(r"reviewer-\d{2}", i) for i in ids), "reviewer id is not numbered")
-            self.assertEqual((len(ids), len(set(ids))), (2, 2))
+            self.assertEqual(len(set(ids)), len(ids), "duplicate reviewer")
 
     def test_ac3_family_names_carry_no_brand(self):
         found = [(name, source["id"]) for name, source in self.sources()

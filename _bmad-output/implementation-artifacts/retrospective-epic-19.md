@@ -3,7 +3,7 @@
 Epic ontstaan via correct-course; 4 stories in één implement-sprint-run.
 
 ## Wat ging goed
-- **Spike vóór bouw betaalde zich uit.** 19.1 ontkrachtte een blokkade-aanname (de prod-media-503 was een rode haring — de echte endpoints draaien op `.stage.xxtract.com`). Route A bleek config-only (2 env-vars), zonder de zwaardere DB-replicatie van Route B. Zonder de spike waren 19.3/19.4 op verkeerde aannames gebouwd.
+- **Spike vóór bouw betaalde zich uit.** 19.1 ontkrachtte een blokkade-aanname (de prod-media-503 was een rode haring — de echte endpoints draaien op `.stage.example.com`). Route A bleek config-only (2 env-vars), zonder de zwaardere DB-replicatie van Route B. Zonder de spike waren 19.3/19.4 op verkeerde aannames gebouwd.
 - **De review ving een echt datadefect.** 19.2's fieldType was aanvankelijk `ConsumerUsageLabelCode`; de adversarial review wees op de canonieke `EU_consumerUsageLabelCodeList` (anders koppelen de marks nooit aan een logo). Onafhankelijke blik = waarde.
 - **Dekkingsmeting stuurde het ontwerp.** De 40%-mét-keurmerk + sterke scheefheid bevestigden empirisch waarom 19.4's balancering nodig is — geen speculatie.
 - **Veilige defaults.** De sampler is puur flag-gated (uit = plan-only, geen writes) en heeft bewust geen self-runner → onmogelijk om per ongeluk live te draaien.

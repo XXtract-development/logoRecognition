@@ -36,7 +36,7 @@ zodat **de bouwstories (19.2-19.4) op een bewezen toegangsroute en echte dekking
 
 ## Tasks / Subtasks
 
-- [ ] 1. **Prod-media-503 verklaren (AC: 1)** — uitzoeken waarom `https://media.xxtract.com/uploaded` 503 geeft (Apache-proxy down? allowlist? interne route via <intern-ip>?). Uitkomst bepaalt of Route A leefbaar is.
+- [ ] 1. **Prod-media-503 verklaren (AC: 1)** — uitzoeken waarom `https://media.unset.invalid/uploaded` 503 geeft (Apache-proxy down? allowlist? interne route via <intern-ip>?). Uitkomst bepaalt of Route A leefbaar is.
 - [ ] 2. **Route-afweging documenteren (AC: 1)** — A vs B tegen elkaar: reachability, prod-load/governance, versheid, benodigde ACC-schrijven. Aanbeveling + besluit vastleggen. Bij Route B: exact welke rijen/documenten gerepliceerd worden (prod `xxtractdbmedia.media` voor de gesyncte corpus → ACC-DB-server; prod `application.tradeItems` voor de corpus-GTINs → ACC-DB-server).
 - [ ] 3. **Proof-of-access (AC: 2)** — met de gekozen route een handvol GTINs end-to-end: discovery (`mediaServerClient.discoverArtwork`) → download → crosscheck (`t3777-declarations` + `artwork-crosscheck`) → aantoonbare dubbele bevestiging. Read-only op prod; ACC-schrijf alleen na akkoord.
 - [ ] 4. **Dekkingsmeting (AC: 3)** — over de artwork-GTINs de declaraties lezen (catalog-XML, betrouwbare lezer) en tellen per keurmerkcode tegen het 951-universum (`~/Documents/Result_4.xlsx`, 5 GS1-codelijsten). Rapport: per code #producten-met-etiket, scheefheid, lege klassen. Let op: gebruik de **5/5-velddekking** (leun op 19.2 of neem de 2 extra velden tijdelijk mee in het meetscript).
@@ -65,7 +65,7 @@ _(in te vullen bij uitvoering)_
 
 ### Spike-bevindingen deel 1 — ROUTEBESLUIT (2026-07-04, read-only)
 
-**Route A is haalbaar en aanbevolen.** De prod-media-503 was een rode haring: `media.xxtract.com` (503) en `catalog.xxtract.com` (000) zijn dode legacy-hosts. De **echte werkende prod-endpoints draaien op `.stage.xxtract.com`** (ondanks "stage" draaien ze op de PROD-server en serveren de echte `/media/Xmedia`-corpus; traefik-Host = `media.stage.example.com`):
+**Route A is haalbaar en aanbevolen.** De prod-media-503 was een rode haring: `media.unset.invalid` (503) en `catalog.xxtract.com` (000) zijn dode legacy-hosts. De **echte werkende prod-endpoints draaien op `.stage.example.com`** (ondanks "stage" draaien ze op de PROD-server en serveren de echte `/media/Xmedia`-corpus; traefik-Host = `media.stage.example.com`):
 
 - `https://media.stage.example.com/uploaded?gtin=…` → **HTTP 200 met echte artwork** (geverifieerd op 3 GTINs met bekende artwork: active-arrays met previewUrl/fileName/thumbnailUrl).
 - `https://catalog.stage.example.com/api/tradeitemxml/…` → **HTTP 401** (host werkt, alleen prod-key nodig).

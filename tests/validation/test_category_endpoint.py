@@ -2,7 +2,8 @@
 """Test the category endpoint to find the error"""
 
 import sys
-sys.path.insert(0, '/Users/frisovanweelden/Documents/projects/logoRecognition/backend')
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'backend'))
 
 import os
 os.environ['DATABASE_URL'] = 'postgresql://postgres:postgres@localhost:5432/logorecognition'

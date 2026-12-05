@@ -55,7 +55,7 @@ docs/production-readiness/
 # archive-old-docs.sh
 
 # Set base directory
-BASE_DIR="/Users/frisovanweelden/Documents/projects/logoRecognition/docs/production-readiness"
+BASE_DIR="$HOME/Documents/projects/logoRecognition/docs/production-readiness"
 ARCHIVE_DATE=$(date +%Y-%m-%d)
 ARCHIVE_DIR="$BASE_DIR/ARCHIVED-$ARCHIVE_DATE"
 

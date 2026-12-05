@@ -3,6 +3,9 @@
  * Tests all aspects of the running application
  */
 
+const path = require('path');
+const REPO_ROOT = path.resolve(__dirname, '..', '..');
+
 console.log("\n🧪 COMPLETE FRONTEND SYSTEM TEST");
 console.log("=====================================\n");
 
@@ -93,7 +96,7 @@ async function runAllTests() {
   console.log("--------------------");
 
   const fs = require('fs');
-  const componentPath = '/Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/components/training/TrainingReadinessOverview/TrainingReadinessOverview.js';
+  const componentPath = path.join(REPO_ROOT, 'frontend/src/components/training/TrainingReadinessOverview/TrainingReadinessOverview.js');
 
   await runTest("TrainingReadinessOverview component exists", async () => {
     return fs.existsSync(componentPath);
@@ -127,7 +130,7 @@ async function runAllTests() {
   console.log("\n5️⃣  INTEGRATION");
   console.log("-----------------");
 
-  const appPath = '/Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/App.js';
+  const appPath = path.join(REPO_ROOT, 'frontend/src/App.js');
 
   await runTest("Component imported in App.js", async () => {
     const content = fs.readFileSync(appPath, 'utf8');

@@ -1,5 +1,6 @@
 import json,glob,os,sys,collections
-sys.path.insert(0,'/Users/frisovanweelden/Documents/projects/logoRecognition/skua/scripts')
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[3] / 'scripts'))
 import nutriscore_measure as nm
 B=os.path.expanduser('~/logo-meetset-20261018/')
 truth=nm.load_truth(B+'nutriscore-k4aa-de-20261124/truth-deelset.json')

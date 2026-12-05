@@ -2,7 +2,7 @@
   "repository_type": "monorepo",
   "total_parts": 5,
   "generated_date": "2025-11-03T16:45:00.000Z",
-  "project_root": "/Users/frisovanweelden/Documents/projects/logoRecognition",
+  "project_root": "~/Documents/projects/logoRecognition",
   "parts": [
     {
       "part_id": "web",

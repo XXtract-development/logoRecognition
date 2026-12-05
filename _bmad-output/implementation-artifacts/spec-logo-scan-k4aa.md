@@ -7,8 +7,8 @@ route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: '36220150fb73b4245d475fc50b02063d9e512d30'
 context:
-  - '/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/logo-k4aa/_bmad-output/specs/spec-logo-scan-k4aa/SPEC.md'
-  - '/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/logo-k4aa/_bmad-output/specs/spec-logo-scan-k4aa/ontwerp.md'
+  - '~/Documents/projects/logoRecognition/.claude/worktrees/logo-k4aa/_bmad-output/specs/spec-logo-scan-k4aa/SPEC.md'
+  - '~/Documents/projects/logoRecognition/.claude/worktrees/logo-k4aa/_bmad-output/specs/spec-logo-scan-k4aa/ontwerp.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -17,7 +17,7 @@ context:
 
 **Problem:** De huidige logo-scan vindt ±12% van de top-15-keurmerken; de spike wees K4-aa (Gemini 3.8 Flash vindt en benoemt, SigLIP 2 top-3-poort) aan als beste opzet, maar die bestaat alleen als spikecode.
 
-**Werkmap:** alle paden in deze spec zijn relatief aan de worktree `/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/logo-k4aa` (tak `feat/logo-scan-k4aa`); niets in de hoofdmap aanraken. Niet committen.
+**Werkmap:** alle paden in deze spec zijn relatief aan de worktree `~/Documents/projects/logoRecognition/.claude/worktrees/logo-k4aa` (tak `feat/logo-scan-k4aa`); niets in de hoofdmap aanraken. Niet committen.
 
 **Approach:** Nieuwe route naast de bestaande, gekozen met `LOGO_SCAN_ROUTE` (standaard `legacy`): het hele K4-aa-pad draait in de ml-service als nieuw strict-runtime-endpoint; de API kiest de route bij de aanvraag, mapt de detecties naar het ongewijzigde `logoResults.v1` en houdt hergebruik per route gescheiden. Het volledige contract staat in SPEC.md + ontwerp.md (context) — die gaan vóór deze samenvatting.
 

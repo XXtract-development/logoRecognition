@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Gebruik: ./shrink_pngs.sh /Users/frisovanweelden/Documents/projects/logoRecognition/exampleLabels /Users/frisovanweelden/Documents/projects/logoRecognition/exampleLabels/png
+# Gebruik: ./shrink_pngs.sh <bronmap> <doelmap>
 SOURCE="$1"
 TARGET="$2"
 

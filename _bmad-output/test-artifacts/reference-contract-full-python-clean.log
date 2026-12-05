@@ -12,7 +12,7 @@ client = <starlette.testclient.TestClient object at 0x116f5aa50>
 >       resp = client.post("/ml/phash", json={"image_b64": _b64_image()})
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_flywheel_phash_endpoint.py:40:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_flywheel_phash_endpoint.py:40:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 logo-reference-contract-venv/lib/python3.14/site-packages/httpx/_client.py:1144: in post
     return self.request(
@@ -90,7 +90,7 @@ logo-reference-contract-venv/lib/python3.14/site-packages/fastapi/routing.py:727
 logo-reference-contract-venv/lib/python3.14/site-packages/fastapi/routing.py:360: in run_endpoint_function
     return await dependant.call(**values)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/app/api/flywheel.py:116: in compute_phash
+~/Documents/projects/logoRecognition/apps/ml-service/app/api/flywheel.py:116: in compute_phash
     phash=phash_service.perceptual_hash(image),
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
@@ -107,7 +107,7 @@ image = <PIL.PngImagePlugin.PngImageFile image mode=RGB size=48x48 at 0x1170F5D3
 >       import imagehash
 E       ModuleNotFoundError: No module named 'imagehash'
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/app/services/phash.py:89: ModuleNotFoundError
+~/Documents/projects/logoRecognition/apps/ml-service/app/services/phash.py:89: ModuleNotFoundError
 __________________ test_13_1_ac2_endpoint_is_deterministisch ___________________
 
 client = <starlette.testclient.TestClient object at 0x117125810>
@@ -117,7 +117,7 @@ client = <starlette.testclient.TestClient object at 0x117125810>
 >       first = client.post("/ml/phash", json=payload).json()
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_flywheel_phash_endpoint.py:55:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_flywheel_phash_endpoint.py:55:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 logo-reference-contract-venv/lib/python3.14/site-packages/httpx/_client.py:1144: in post
     return self.request(
@@ -195,7 +195,7 @@ logo-reference-contract-venv/lib/python3.14/site-packages/fastapi/routing.py:727
 logo-reference-contract-venv/lib/python3.14/site-packages/fastapi/routing.py:360: in run_endpoint_function
     return await dependant.call(**values)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/app/api/flywheel.py:116: in compute_phash
+~/Documents/projects/logoRecognition/apps/ml-service/app/api/flywheel.py:116: in compute_phash
     phash=phash_service.perceptual_hash(image),
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
@@ -212,7 +212,7 @@ image = <PIL.PngImagePlugin.PngImageFile image mode=RGB size=48x48 at 0x1171B419
 >       import imagehash
 E       ModuleNotFoundError: No module named 'imagehash'
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/app/services/phash.py:89: ModuleNotFoundError
+~/Documents/projects/logoRecognition/apps/ml-service/app/services/phash.py:89: ModuleNotFoundError
 ______________ test_13_1_ac1_crop_path_laadt_via_storage_service _______________
 
 client = <starlette.testclient.TestClient object at 0x1171b4f50>
@@ -228,7 +228,7 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x117b7e9e0>
 >       resp = client.post("/ml/phash", json={"crop_path": "crops/abc.png"})
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_flywheel_phash_endpoint.py:72:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_flywheel_phash_endpoint.py:72:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 logo-reference-contract-venv/lib/python3.14/site-packages/httpx/_client.py:1144: in post
     return self.request(
@@ -306,7 +306,7 @@ logo-reference-contract-venv/lib/python3.14/site-packages/fastapi/routing.py:727
 logo-reference-contract-venv/lib/python3.14/site-packages/fastapi/routing.py:360: in run_endpoint_function
     return await dependant.call(**values)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/app/api/flywheel.py:116: in compute_phash
+~/Documents/projects/logoRecognition/apps/ml-service/app/api/flywheel.py:116: in compute_phash
     phash=phash_service.perceptual_hash(image),
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
@@ -323,7 +323,7 @@ image = <PIL.PngImagePlugin.PngImageFile image mode=RGB size=48x48 at 0x1171B739
 >       import imagehash
 E       ModuleNotFoundError: No module named 'imagehash'
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/app/services/phash.py:89: ModuleNotFoundError
+~/Documents/projects/logoRecognition/apps/ml-service/app/services/phash.py:89: ModuleNotFoundError
 ________________ test_ac_g_module_laadt_en_voldoet_aan_contract ________________
 
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x117177000>
@@ -337,7 +337,7 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x117177000>
                 "models/nutriscore-a2/v1/a2_meta.json": meta,
             }
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_a2_12_25.py:310:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_a2_12_25.py:310:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
     def _make_state_dict_bytes():
@@ -345,7 +345,7 @@ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 >       import torch
 E       ModuleNotFoundError: No module named 'torch'
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_a2_12_25.py:259: ModuleNotFoundError
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_a2_12_25.py:259: ModuleNotFoundError
 _______________ test_review_l5_min_conf_clamp_in_de_echte_module _______________
 
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x117584280>
@@ -359,7 +359,7 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x117584280>
                 "models/nutriscore-a2/v1/a2_meta.json": meta,
             }
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_a2_12_25.py:369:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_a2_12_25.py:369:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
     def _make_state_dict_bytes():
@@ -367,7 +367,7 @@ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 >       import torch
 E       ModuleNotFoundError: No module named 'torch'
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_a2_12_25.py:259: ModuleNotFoundError
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_a2_12_25.py:259: ModuleNotFoundError
 _________________ test_ac5a_leest_de_juiste_letter[variant1-A] _________________
 
 letter = 'A', hues = {'A': 57, 'B': 45, 'C': 25, 'D': 10, ...}
@@ -381,7 +381,7 @@ letter = 'A', hues = {'A': 57, 'B': 45, 'C': 25, 'D': 10, ...}
 E       AssertionError: verwacht A, kreeg None ({'reason': 'massief vlak zonder letter-glyph (vul 0.97)', 'heights': {'A': 117.0, 'B': 85.0, 'C': 84.0, 'D': 84.0, 'E': 84.0}})
 E       assert None == 'A'
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_reader_12_22.py:132: AssertionError
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_reader_12_22.py:132: AssertionError
 _________________ test_ac5a_leest_de_juiste_letter[variant2-A] _________________
 
 letter = 'A', hues = {'A': 75, 'B': 42, 'C': 24, 'D': 16, ...}
@@ -395,7 +395,7 @@ letter = 'A', hues = {'A': 75, 'B': 42, 'C': 24, 'D': 16, ...}
 E       AssertionError: verwacht A, kreeg None ({'reason': 'massief vlak zonder letter-glyph (vul 0.97)', 'heights': {'A': 117.0, 'B': 85.0, 'C': 84.0, 'D': 84.0, 'E': 84.0}})
 E       assert None == 'A'
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_reader_12_22.py:132: AssertionError
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_reader_12_22.py:132: AssertionError
 _______________ test_13_1_ac2_perceptual_hash_is_deterministisch _______________
 
     def test_13_1_ac2_perceptual_hash_is_deterministisch():
@@ -406,7 +406,7 @@ _______________ test_13_1_ac2_perceptual_hash_is_deterministisch _______________
             img.copy()
         )
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_phash_service.py:59:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_phash_service.py:59:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 image = <PIL.Image.Image image mode=RGB size=64x48 at 0x11758FA10>
@@ -421,7 +421,7 @@ image = <PIL.Image.Image image mode=RGB size=64x48 at 0x11758FA10>
 >       import imagehash
 E       ModuleNotFoundError: No module named 'imagehash'
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/app/services/phash.py:89: ModuleNotFoundError
+~/Documents/projects/logoRecognition/apps/ml-service/app/services/phash.py:89: ModuleNotFoundError
 ___________________ test_crop_is_losgekoppeld_van_de_pagina ____________________
 
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x116ed29e0>
@@ -435,9 +435,9 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x116ed29e0>
 >       m = _load_module(monkeypatch)
             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:74:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:74:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
     spec.loader.exec_module(module)
 <frozen importlib._bootstrap_external>:755: in exec_module
     ???
@@ -461,9 +461,9 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11768ba80>
 >       m = _load_module(monkeypatch)
             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:85:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:85:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
     spec.loader.exec_module(module)
 <frozen importlib._bootstrap_external>:755: in exec_module
     ???
@@ -487,9 +487,9 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1171746e0>
 >       m = _load_module(monkeypatch)
             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:94:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:94:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
     spec.loader.exec_module(module)
 <frozen importlib._bootstrap_external>:755: in exec_module
     ???
@@ -507,15 +507,15 @@ E   FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/app/se
 ______________________ test_geheugendruk_leest_cgroup_v2 _______________________
 
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x117177690>
-tmp_path = PosixPath('/private/tmp/pytest-of-frisovanweelden/pytest-0/test_geheugendruk_leest_cgroup0')
+tmp_path = PosixPath('/private/tmp/pytest-of-user/pytest-0/test_geheugendruk_leest_cgroup0')
 
     def test_geheugendruk_leest_cgroup_v2(monkeypatch, tmp_path):
 >       m = _load_module(monkeypatch)
             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:106:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:106:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
     spec.loader.exec_module(module)
 <frozen importlib._bootstrap_external>:755: in exec_module
     ???
@@ -539,9 +539,9 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1179f5470>
 >       m = _load_module(monkeypatch)
             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:114:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:114:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
     spec.loader.exec_module(module)
 <frozen importlib._bootstrap_external>:755: in exec_module
     ???
@@ -564,9 +564,9 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1179f6430>
 >       m = _load_module(monkeypatch)
             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:120:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:120:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
     spec.loader.exec_module(module)
 <frozen importlib._bootstrap_external>:755: in exec_module
     ???
@@ -590,9 +590,9 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1179f6660>
 >       m = _load_module(monkeypatch)
             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:127:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:127:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
     spec.loader.exec_module(module)
 <frozen importlib._bootstrap_external>:755: in exec_module
     ???
@@ -616,9 +616,9 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1179f6ba0>
 >       m = _load_module(monkeypatch)
             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:144:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:144:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
     spec.loader.exec_module(module)
 <frozen importlib._bootstrap_external>:755: in exec_module
     ???
@@ -636,15 +636,15 @@ E   FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/app/se
 _____________________ test_read_int_hanteert_max_en_rommel _____________________
 
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1179f6cf0>
-tmp_path = PosixPath('/private/tmp/pytest-of-frisovanweelden/pytest-0/test_read_int_hanteert_max_en_0')
+tmp_path = PosixPath('/private/tmp/pytest-of-user/pytest-0/test_read_int_hanteert_max_en_0')
 
     def test_read_int_hanteert_max_en_rommel(monkeypatch, tmp_path):
 >       m = _load_module(monkeypatch)
             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:160:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:160:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
     spec.loader.exec_module(module)
 <frozen importlib._bootstrap_external>:755: in exec_module
     ???
@@ -673,9 +673,9 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1179f7230>
 >       m = _load_module(monkeypatch)
             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:200:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:200:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
     spec.loader.exec_module(module)
 <frozen importlib._bootstrap_external>:755: in exec_module
     ???
@@ -699,9 +699,9 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1179f74d0>
 >       m = _load_module(monkeypatch)
             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:210:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:210:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
     spec.loader.exec_module(module)
 <frozen importlib._bootstrap_external>:755: in exec_module
     ???
@@ -724,9 +724,9 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1179f7620>
 >       m = _load_module(monkeypatch)
             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:230:
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:230:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-/Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
+~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py:59: in _load_module
     spec.loader.exec_module(module)
 <frozen importlib._bootstrap_external>:755: in exec_module
     ???
@@ -748,24 +748,24 @@ logo-reference-contract-venv/lib/python3.14/site-packages/fastapi/testclient.py:
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_flywheel_phash_endpoint.py::test_13_1_ac1_endpoint_retourneert_content_hash_en_phash
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_flywheel_phash_endpoint.py::test_13_1_ac2_endpoint_is_deterministisch
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_flywheel_phash_endpoint.py::test_13_1_ac1_crop_path_laadt_via_storage_service
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_a2_12_25.py::test_ac_g_module_laadt_en_voldoet_aan_contract
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_a2_12_25.py::test_review_l5_min_conf_clamp_in_de_echte_module
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_reader_12_22.py::test_ac5a_leest_de_juiste_letter[variant1-A]
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_reader_12_22.py::test_ac5a_leest_de_juiste_letter[variant2-A]
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_phash_service.py::test_13_1_ac2_perceptual_hash_is_deterministisch
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_crop_is_losgekoppeld_van_de_pagina
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_crop_overleeft_het_vrijgeven_van_de_pagina
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_te_kleine_regio_blijft_none
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_geheugendruk_leest_cgroup_v2
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_geen_limiet_of_onleesbaar_geeft_geen_valse_stop
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_drempel_nul_schakelt_de_bewaking_uit
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_cgroup_v1_fallback
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_v1_zonder_limiet_telt_als_geen_limiet
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_read_int_hanteert_max_en_rommel
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_page_order_zet_de_groep_met_de_laagste_index_eerst
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_page_order_garandeert_voortgang_bij_vroege_afbreking
-FAILED ../../Users/frisovanweelden/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_page_order_is_deterministisch
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_flywheel_phash_endpoint.py::test_13_1_ac1_endpoint_retourneert_content_hash_en_phash
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_flywheel_phash_endpoint.py::test_13_1_ac2_endpoint_is_deterministisch
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_flywheel_phash_endpoint.py::test_13_1_ac1_crop_path_laadt_via_storage_service
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_a2_12_25.py::test_ac_g_module_laadt_en_voldoet_aan_contract
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_a2_12_25.py::test_review_l5_min_conf_clamp_in_de_echte_module
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_reader_12_22.py::test_ac5a_leest_de_juiste_letter[variant1-A]
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_nutriscore_reader_12_22.py::test_ac5a_leest_de_juiste_letter[variant2-A]
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_phash_service.py::test_13_1_ac2_perceptual_hash_is_deterministisch
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_crop_is_losgekoppeld_van_de_pagina
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_crop_overleeft_het_vrijgeven_van_de_pagina
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_te_kleine_regio_blijft_none
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_geheugendruk_leest_cgroup_v2
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_geen_limiet_of_onleesbaar_geeft_geen_valse_stop
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_drempel_nul_schakelt_de_bewaking_uit
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_cgroup_v1_fallback
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_v1_zonder_limiet_telt_als_geen_limiet
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_read_int_hanteert_max_en_rommel
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_page_order_zet_de_groep_met_de_laagste_index_eerst
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_page_order_garandeert_voortgang_bij_vroege_afbreking
+FAILED ~/Documents/projects/logoRecognition/apps/ml-service/tests/unit/test_queue_harvest_declared_20_11.py::test_page_order_is_deterministisch
 20 failed, 294 passed, 2 skipped, 1 warning in 43.49s

@@ -1,4 +1,5 @@
 #!/bin/bash
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 echo "========================================"
 echo "🔍 VERIFYING AUTOMATIC TRAINING TRIGGER"
@@ -13,28 +14,28 @@ echo "Checking implementation details..."
 echo ""
 
 # Check if shouldAutoStartTraining state is declared
-if grep -q "const \[shouldAutoStartTraining, setShouldAutoStartTraining\] = useState(false)" /Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/App.js; then
+if grep -q "const \[shouldAutoStartTraining, setShouldAutoStartTraining\] = useState(false)" "$REPO_ROOT/frontend/src/App.js"; then
     echo -e "${GREEN}✅ shouldAutoStartTraining state declared${NC}"
 else
     echo -e "${RED}❌ shouldAutoStartTraining state not found${NC}"
 fi
 
 # Check if flag is set when annotations complete
-if grep -q "setShouldAutoStartTraining(true)" /Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/App.js; then
+if grep -q "setShouldAutoStartTraining(true)" "$REPO_ROOT/frontend/src/App.js"; then
     echo -e "${GREEN}✅ Flag is set when annotations complete${NC}"
 else
     echo -e "${RED}❌ Flag setting not found${NC}"
 fi
 
 # Check if useEffect triggers with flag
-if grep -q "currentStep === 2 && !trainingJob && !isTrainingRequest && shouldAutoStartTraining" /Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/App.js; then
+if grep -q "currentStep === 2 && !trainingJob && !isTrainingRequest && shouldAutoStartTraining" "$REPO_ROOT/frontend/src/App.js"; then
     echo -e "${GREEN}✅ useEffect properly checks all conditions${NC}"
 else
     echo -e "${RED}❌ useEffect conditions incorrect${NC}"
 fi
 
 # Check if training API is called directly
-if grep -q "fetch('http://localhost:8000/api/v1/training/start'" /Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/App.js | head -5; then
+if grep -q "fetch('http://localhost:8000/api/v1/training/start'" "$REPO_ROOT/frontend/src/App.js" | head -5; then
     echo -e "${GREEN}✅ Direct training API call implemented${NC}"
 else
     echo -e "${RED}❌ Direct training API call not found${NC}"

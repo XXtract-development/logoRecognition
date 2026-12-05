@@ -27,7 +27,7 @@ Uit de veld-dictionary (`search_fields`) van het GS1-Benelux-datamodel:
 Hetzelfde product (`8719331259583-08710624768478-528`, nutritionalScore=E) draagt een `referencedFileDetailInformationModule` met:
 - `referencedFileTypeCode` = **PRODUCT_IMAGE**, `isPrimaryFile` = TRUE
 - `fileName` = `08710624768478_A1N1.tiff`, 2400×2400, RGBA, 300 PPI
-- **`uniformResourceIdentifier`** = directe media-URL (`https://gdsnprodwebstorage.blob.core.windows.net/gdsnprodnlwebfileblob/8719331259583/08710624768478/528/Media/40867100/08710624768478_A1N1.tiff`)
+- **`uniformResourceIdentifier`** = directe media-URL (`https://media.unset.invalid/source`)
 
 Dus per product met een gedeclareerde letter is het **packshot/etiket direct ophaalbaar** via de GDSN-media-URL in de tradeItem zelf (naast de bekende prod `/media/Xmedia`-opslag per GLN). Letter + etiket komen samen uit dezelfde tradeItem.
 

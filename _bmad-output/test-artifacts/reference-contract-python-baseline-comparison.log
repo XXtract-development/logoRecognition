@@ -503,7 +503,7 @@ E   FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/app/se
 ______________________ test_geheugendruk_leest_cgroup_v2 _______________________
 
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1175a83d0>
-tmp_path = PosixPath('/private/tmp/pytest-of-frisovanweelden/pytest-2/test_geheugendruk_leest_cgroup0')
+tmp_path = PosixPath('/private/tmp/pytest-of-user/pytest-2/test_geheugendruk_leest_cgroup0')
 
     def test_geheugendruk_leest_cgroup_v2(monkeypatch, tmp_path):
 >       m = _load_module(monkeypatch)
@@ -632,7 +632,7 @@ E   FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/app/se
 _____________________ test_read_int_hanteert_max_en_rommel _____________________
 
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x116f09160>
-tmp_path = PosixPath('/private/tmp/pytest-of-frisovanweelden/pytest-2/test_read_int_hanteert_max_en_0')
+tmp_path = PosixPath('/private/tmp/pytest-of-user/pytest-2/test_read_int_hanteert_max_en_0')
 
     def test_read_int_hanteert_max_en_rommel(monkeypatch, tmp_path):
 >       m = _load_module(monkeypatch)

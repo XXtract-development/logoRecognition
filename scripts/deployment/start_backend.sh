@@ -2,11 +2,12 @@
 # Backend startup script voor UAT
 
 set -e
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 echo "🚀 Starting Logo Recognition Backend..."
 
 # Navigate to backend directory
-cd /Users/frisovanweelden/Documents/projects/logoRecognition/backend
+cd "$REPO_ROOT/backend"
 
 # Set environment variables
 export DATABASE_URL="postgresql://postgres:test_password_123_IN_PRODUCTION@localhost:5432/logo_recognition"
@@ -18,7 +19,7 @@ export MINIO_ACCESS_KEY="minioadmin"
 export MINIO_SECRET_KEY="test_password_123_IN_PRODUCTION"
 export MINIO_BUCKET_NAME="logo-detection"
 export MINIO_USE_SSL="false"
-export PYTHONPATH="/Users/frisovanweelden/Documents/projects/logoRecognition/backend:$PYTHONPATH"
+export PYTHONPATH="$REPO_ROOT/backend:$PYTHONPATH"
 
 # Check if containers are running
 echo "📦 Checking Docker containers..."

@@ -7,7 +7,7 @@ route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: 'fc6730d243a52d4d05318c9565de213c6ec30b02'
 context:
-  - '/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/logo-k4aa/_bmad-output/specs/spec-logo-scan-k4aa/SPEC.md'
+  - '~/Documents/projects/logoRecognition/.claude/worktrees/logo-k4aa/_bmad-output/specs/spec-logo-scan-k4aa/SPEC.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

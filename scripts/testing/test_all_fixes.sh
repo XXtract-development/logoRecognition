@@ -1,4 +1,5 @@
 #!/bin/bash
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 echo "🔍 Testing all fixes for NS_ERROR_FAILURE and network issues..."
 echo ""
@@ -75,7 +76,7 @@ fi
 # Run startup validator
 echo ""
 echo "6. Running Startup Validator..."
-cd /Users/frisovanweelden/Documents/projects/logoRecognition/frontend
+cd "$REPO_ROOT/frontend"
 node -e "
 const StartupValidator = require('./src/utils/startupValidator.js').default;
 const validator = new StartupValidator();

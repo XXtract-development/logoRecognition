@@ -1,4 +1,5 @@
 #!/bin/bash
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 echo "🔍 COMPILATION ERROR DETECTION TEST"
 echo "===================================="
@@ -42,11 +43,11 @@ echo "------------------------------"
 
 # Check if mentioned files exist
 FILES_TO_CHECK=(
-    "/Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/components/training/TrainingReadinessOverview/index.js"
-    "/Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/components/training/TrainingReadinessOverview/index.ts"
-    "/Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/components/training/TrainingReadinessOverview/apiUtils.ts"
-    "/Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/components/training/TrainingReadinessOverview/utils.ts"
-    "/Users/frisovanweelden/Documents/projects/logoRecognition/frontend/src/components/training/TrainingReadinessOverview/api.ts"
+    "$REPO_ROOT/frontend/src/components/training/TrainingReadinessOverview/index.js"
+    "$REPO_ROOT/frontend/src/components/training/TrainingReadinessOverview/index.ts"
+    "$REPO_ROOT/frontend/src/components/training/TrainingReadinessOverview/apiUtils.ts"
+    "$REPO_ROOT/frontend/src/components/training/TrainingReadinessOverview/utils.ts"
+    "$REPO_ROOT/frontend/src/components/training/TrainingReadinessOverview/api.ts"
 )
 
 for file in "${FILES_TO_CHECK[@]}"; do

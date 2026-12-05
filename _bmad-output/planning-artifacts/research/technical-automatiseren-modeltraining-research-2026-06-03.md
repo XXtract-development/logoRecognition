@@ -559,7 +559,7 @@ Route 2 (weak supervision uit GS1-data) is **levensvatbaar op schaal**: ~30k ite
 
 ### Bevinding 4: bestandsnamen zijn deterministisch en direct ontsluitbaar
 
-- **GDSN-bronbestanden**: volledige URL's in tradeItems — `https://gdsnprodwebstorage.blob.core.windows.net/gdsnprodnlwebfileblob/{GLN}/{GTIN}/{TM}/Media/{fileId}/{GTIN}_{aanzichtcode}.{ext}` — GS1-naamconventie (C1N1=vooraanzicht, H1N1=hero, …), veelal **TIFF (drukwerk-kwaliteit, hoge resolutie)** — ideaal voor de tiling/detectie-aanpak
+- **GDSN-bronbestanden**: volledige URL's in tradeItems — `https://media.unset.invalid/source/{GLN}/{GTIN}/{TM}/Media/{fileId}/{GTIN}_{aanzichtcode}.{ext}` — GS1-naamconventie (C1N1=vooraanzicht, H1N1=hero, …), veelal **TIFF (drukwerk-kwaliteit, hoge resolutie)** — ideaal voor de tiling/detectie-aanpak
 - **Pilot-crops**: `/var/www/html/ai_logos/croppedOut/{GTIN}_{GLN}_{fileId}_{volgnr}.jpg`; fileId matcht het Media-ID in de GDSN-URL → crops zijn terugkoppelbaar aan bron (behalve records met placeholder `file_id: "xxxx"`)
 - **plus_images**: zelfde GS1-conventie (`{GTIN}_C1N1.tiff`)
 - Hele keten sleutelbaar op **GLN-GTIN-targetMarket** = de `_id`-conventie van tradeItems → pipeline kan zonder mapping-tabel: URL opbouwen → downloaden → tilen → detecteren → kruischecken met T3777

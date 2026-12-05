@@ -150,7 +150,7 @@ not ok 25 - AC-7 the extractor and the eval flow are byte for byte unchanged
   ---
   duration_ms: 4.179875
   type: 'test'
-  location: '/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/controle-flow.test.js:322:1'
+  location: '~/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/controle-flow.test.js:322:1'
   failureType: 'testCodeFailure'
   error: |-
     extractor changed
@@ -165,7 +165,7 @@ not ok 25 - AC-7 the extractor and the eval flow are byte for byte unchanged
   actual: 'c6a132ccda7560fe15f45008c20939b100216fccd7fa70aa504ae0f33709e5f1'
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/controle-flow.test.js:324:10)
+    TestContext.<anonymous> (~/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/controle-flow.test.js:324:10)
     Test.runInAsyncScope (node:async_hooks:214:14)
     Test.run (node:internal/test_runner/test:1047:25)
     Test.processPendingSubtests (node:internal/test_runner/test:744:18)
@@ -412,7 +412,7 @@ not ok 65 - SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item
   ---
   duration_ms: 6.706125
   type: 'test'
-  location: '/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:253:3'
+  location: '~/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:253:3'
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
@@ -425,7 +425,7 @@ not ok 65 - SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item
   actual: false
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:254:12)
+    TestContext.<anonymous> (~/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:254:12)
     async Test.run (node:internal/test_runner/test:1054:7)
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
@@ -434,7 +434,7 @@ not ok 66 - SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item
   ---
   duration_ms: 4.872417
   type: 'test'
-  location: '/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:253:3'
+  location: '~/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:253:3'
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
@@ -447,7 +447,7 @@ not ok 66 - SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item
   actual: false
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:254:12)
+    TestContext.<anonymous> (~/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:254:12)
     async Test.run (node:internal/test_runner/test:1054:7)
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
@@ -456,7 +456,7 @@ not ok 67 - SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item
   ---
   duration_ms: 4.783917
   type: 'test'
-  location: '/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:253:3'
+  location: '~/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:253:3'
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
@@ -469,7 +469,7 @@ not ok 67 - SPEC-triman-groene-punt CAP-4b: twijfel is true when a keurmerk item
   actual: false
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:254:12)
+    TestContext.<anonymous> (~/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:254:12)
     async Test.run (node:internal/test_runner/test:1054:7)
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
@@ -514,7 +514,7 @@ not ok 74 - SPEC-triman-groene-punt CAP-4b: a missing or invalid bewijs gives tw
   ---
   duration_ms: 24.108167
   type: 'test'
-  location: '/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:272:1'
+  location: '~/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:272:1'
   failureType: 'testCodeFailure'
   error: |-
     {"redenen":["versie_wijkt_af",42]}
@@ -527,7 +527,7 @@ not ok 74 - SPEC-triman-groene-punt CAP-4b: a missing or invalid bewijs gives tw
   actual: false
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:280:37)
+    TestContext.<anonymous> (~/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:280:37)
     async Test.run (node:internal/test_runner/test:1054:7)
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
@@ -542,7 +542,7 @@ not ok 76 - SPEC-triman-groene-punt CAP-4b: one item with onder_drempel makes tw
   ---
   duration_ms: 4.556666
   type: 'test'
-  location: '/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:292:1'
+  location: '~/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:292:1'
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
@@ -555,7 +555,7 @@ not ok 76 - SPEC-triman-groene-punt CAP-4b: one item with onder_drempel makes tw
   actual: false
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (/Users/frisovanweelden/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:293:10)
+    TestContext.<anonymous> (~/Documents/projects/n8n/.claude/worktrees/redcheck-4b/tests/logoherkenning-contract.test.js:293:10)
     async Test.run (node:internal/test_runner/test:1054:7)
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...

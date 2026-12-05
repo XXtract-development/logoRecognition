@@ -48,7 +48,7 @@ context:
 
 ## Code Map
 
-Werkmap: `/Users/frisovanweelden/Documents/projects/logoRecognition/.claude/worktrees/logo-scan-robustness` (tak `fix/logo-scan-robustness`). Raak de hoofdmap niet aan.
+Werkmap: `~/Documents/projects/logoRecognition/.claude/worktrees/logo-scan-robustness` (tak `fix/logo-scan-robustness`). Raak de hoofdmap niet aan.
 
 - `apps/ml-service/app/services/reference_content.py` -- `assert_reference_content(image)`: compositie op wit, centrale 80 %, `getextrema()` bereik > 8. Splits in `has_visible_content(image) -> bool` (zelfde regel) en laat `assert_reference_content` die aanroepen. Enige definitie van "leeg".
 - `apps/ml-service/app/api/artwork.py` --
@@ -144,7 +144,7 @@ Ronde 2 (12-10-2026, besluit productowner): AC-5.3 omgekeerd — Nutri-Score hou
 ## Verification
 
 **Commands** (vanuit de worktree):
-- `cd apps/ml-service && /private/tmp/claude-501/-Users-frisovanweelden-Documents-projects-logoRecognition/ddabd0a8-fd23-4297-9060-17b4da492a60/scratchpad/venv-ml/bin/python -m pytest tests/test_logo_scan_robustness_atdd.py tests/test_artwork_strict_runtime.py tests/test_artwork_proposals.py tests/test_artwork_template_refinement.py tests/unit/test_reference_content.py tests/unit/test_classify_gate_19_11.py tests/test_ghs_images.py tests/test_nutriscore_strict_corroboration.py tests/unit/test_nutriscore_a2_12_25.py -q` -- expected: alles groen (27 nieuwe + bestaande).
+- `cd apps/ml-service && /private/tmp/claude-501/-Users-<user>-Documents-projects-logoRecognition/ddabd0a8-fd23-4297-9060-17b4da492a60/scratchpad/venv-ml/bin/python -m pytest tests/test_logo_scan_robustness_atdd.py tests/test_artwork_strict_runtime.py tests/test_artwork_proposals.py tests/test_artwork_template_refinement.py tests/unit/test_reference_content.py tests/unit/test_classify_gate_19_11.py tests/test_ghs_images.py tests/test_nutriscore_strict_corroboration.py tests/unit/test_nutriscore_a2_12_25.py -q` -- expected: alles groen (27 nieuwe + bestaande).
 - `cd apps/ml-service && .../venv-ml/bin/python -m pytest tests -q -p no:cacheprovider` -- expected: geen nieuwe failures t.o.v. de baseline (noteer vooraf bestaande failures apart).
 - `cd apps/api && npx vitest run src/__tests__/services/gs1-block-robustness.atdd.test.ts src/__tests__/routes/logo-scans-stap1.atdd.test.ts src/__tests__/services/gs1-block.test.ts src/__tests__/services/gs1-mapping.test.ts src/__tests__/routes/logo-scans-flow.test.ts src/__tests__/routes/logo-scans-gs1.test.ts src/__tests__/routes/logo-scans-dedupe.test.ts src/__tests__/api/legacy-detect.test.ts` -- expected: alles groen (22 nieuwe + 124 bestaande + legacy).
 - `cd apps/api && npx vitest run` -- expected: geen nieuwe failures.
