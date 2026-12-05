@@ -26,6 +26,8 @@ export function getAuthPool(): mysql.Pool {
       queueLimit: 0,
       enableKeepAlive: true,
       keepAliveInitialDelay: 0,
+      // Keeps the sign-in behaviour of mysql2 3.20.
+      allowPublicKeyRetrieval: true,
     });
 
     logger.info('MySQL auth database pool created');
