@@ -211,6 +211,7 @@ class SpecialistArtifact(unittest.TestCase):
         notes = (ROOT / "apps/ml-service/scripts/ghs-specialist.md").read_text()
         self.assertIn(manifest["sha256"], notes)
         self.assertIn(manifest["version"], notes)
+        self.assertIn("de versie duidt de gewichten aan, de controlesom het bestand", notes)
 
 
 class OldFileList(unittest.TestCase):
