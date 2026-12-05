@@ -1,4 +1,28 @@
 import '@testing-library/jest-dom';
+import { act, cleanup } from '@testing-library/react';
+import { message, Modal } from 'antd';
+import { afterEach } from 'vitest';
+
+// antd's static message and Modal render outside the tree that testing-library
+// unmounts, so they survive the test. Clear them after every test.
+// The real setTimeout is captured at load: a test may use fake timers.
+const realSetTimeout = globalThis.setTimeout;
+
+const flush = () => act(() => new Promise<void>((resolve) => realSetTimeout(resolve, 0)));
+
+afterEach(async () => {
+  // Unmount first (this hook runs before testing-library's own cleanup), so a mounted
+  // component cannot raise a new message after the destroy below.
+  cleanup();
+  await flush();
+  // message.destroy() creates a holder when none exists, so only call it when one is there.
+  if (document.querySelector('.ant-message')) {
+    act(() => message.destroy());
+  }
+  act(() => Modal.destroyAll());
+  // In jsdom the confirm dialog leaves the DOM only after its close timer, so flush once more.
+  await flush();
+});
 
 // Mock matchMedia for Ant Design components
 // Use a non-mock function to avoid being reset by vitest's mockReset

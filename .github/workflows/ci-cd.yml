@@ -92,8 +92,8 @@ jobs:
           JWT_SECRET: test-secret-key
           NODE_ENV: test
 
-      # Real Postgres: the script starts and removes its own throwaway container.
-      - name: Run API integration tests (Postgres)
+      # Real Postgres and MySQL (sign-in check): the script starts and removes its own throwaway containers.
+      - name: Run API integration tests (Postgres, MySQL)
         run: pnpm --fail-if-no-match --filter @logo-recognition/api test:integration
 
       - name: Upload coverage reports

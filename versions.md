@@ -2,6 +2,9 @@
 
 ## 5 december 2026
 
+**Betere controle op inloggen**
+- Elke wijziging wordt nu automatisch gecontroleerd op of inloggen nog werkt; voor gebruikers verandert er niets.
+
 **Inloggen na de update gewaarborgd**
 - Na het bijwerken van de onderliggende software blijft inloggen werken zoals voorheen.
 

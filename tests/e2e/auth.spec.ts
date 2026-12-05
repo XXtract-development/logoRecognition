@@ -9,9 +9,9 @@
  * All tests are tagged @auth for selective execution:
  *   npx playwright test --grep @auth
  *
- * Environment: ACC (BASE_URL=https://logo-detection.acc.xxtract.com)
+ * Environment: ACC (BASE_URL set to the acceptance front end)
  *
- * Note: Auth routes depend on xxtractdb03 MySQL being configured.
+ * Note: Auth routes depend on the MySQL user database being configured.
  * When the auth backend is not available, tests skip gracefully.
  */
 
@@ -38,7 +38,7 @@ async function isApiReachable(request: APIRequestContext): Promise<boolean> {
 
 /**
  * Check whether the auth backend is functional.
- * Auth routes depend on MySQL (xxtractdb03). When the database is not
+ * Auth routes depend on MySQL (the user database). When the database is not
  * configured, all auth endpoints return 500 INTERNAL_ERROR. We probe the
  * logout endpoint (which should always return 200 when auth is working)
  * to determine availability.

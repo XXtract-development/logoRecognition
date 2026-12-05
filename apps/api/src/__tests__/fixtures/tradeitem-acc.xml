@@ -2,7 +2,7 @@
 <!--
   Story 8-3D test fixture: a realistic, heavily-namespaced GS1-style trade-item
   document as returned by the catalog endpoint
-    GET https://catalog.acc.xxtract.com/api/tradeitemxml/{gln}-{gtin}-{tm}
+    GET <acceptance catalogue>/api/tradeitemxml/{gln}-{gtin}-{tm}
 
   The structure is MODELLED on the GS1 trade-item / packaging-marking shape
   (multiple packaging layers, each carrying its own

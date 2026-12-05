@@ -162,7 +162,7 @@ def validate_env(env):
     for key in ("CATALOG_API_BASE", "GHS_REVIEW_BASE_URL", "MEDIASERVER_DOMAIN"):
         try:
             url = urlsplit(env[key])
-            # Existing production media identity verified on Banana by the coordinator.
+            # Existing production media identity, verified on the production server by the coordinator.
             # This historical hostname exception applies to this exact input only.
             approved_media = key == "MEDIASERVER_DOMAIN" and env[key] == "https://media.stage.xxtract.com"
             approved_catalog = key == "CATALOG_API_BASE" and env[key] == "https://catalog.stage.xxtract.com"

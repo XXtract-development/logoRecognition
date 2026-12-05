@@ -15,7 +15,7 @@
 Reproduceerbaar AC4-script (story 8-3R). Draait IN de ml-service-container
 tegen de echte ACC-data, ZONDER deploy:
 
-  # op de host (vanilla), vanuit de repo-checkout of via cat-pipe:
+  # op de host, vanuit de repo-checkout of via cat-pipe:
   docker exec <ml-container> mkdir -p /tmp/eight3r
   docker cp apps/ml-service/app/services/localization.py <ml>:/tmp/eight3r/localization.py
   docker cp apps/ml-service/scripts/remeasure_localization.py <ml>:/tmp/eight3r/remeasure_localization.py

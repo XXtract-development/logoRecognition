@@ -72,6 +72,24 @@ const harvestedItem: ArtworkReviewItem = {
   updatedAt: '2026-07-13T00:00:00Z',
 };
 
+// One paste instead of a keystroke per character: every keystroke redraws the
+// whole code list, which made this the slowest file in the suite.
+async function search(user: ReturnType<typeof userEvent.setup>, term: string) {
+  await user.click(await screen.findByTestId('deck-relabel-open'));
+  await user.click(await screen.findByPlaceholderText('Zoek keurmerk…'));
+  await user.paste(term);
+}
+
+async function pick(user: ReturnType<typeof userEvent.setup>, code: string) {
+  await search(user, code);
+  await user.click(await screen.findByText(code));
+}
+
+const itemFor = (letter: string): ArtworkReviewItem => ({
+  ...harvestedItem,
+  id: `ri-nutriscore-${letter}`,
+});
+
 describe('Story 12.12 — relabel-picker biedt de 5 Nutri-Score-letters', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -87,9 +105,7 @@ describe('Story 12.12 — relabel-picker biedt de 5 Nutri-Score-letters', () => 
     const user = userEvent.setup();
     render(<MobileReviewDeck items={[harvestedItem]} canMutate />);
 
-    await user.click(screen.getByTestId('deck-relabel-open'));
-    const search = await screen.findByPlaceholderText('Zoek keurmerk…');
-    await user.type(search, 'NUTRISCORE_');
+    await search(user, 'NUTRISCORE_');
 
     for (const letter of ['A', 'B', 'C', 'D', 'E']) {
       expect(await screen.findByText(`NUTRISCORE_${letter}`)).toBeInTheDocument();
@@ -100,42 +116,39 @@ describe('Story 12.12 — relabel-picker biedt de 5 Nutri-Score-letters', () => 
     const user = userEvent.setup();
     render(<MobileReviewDeck items={[harvestedItem]} canMutate />);
 
-    await user.click(screen.getByTestId('deck-relabel-open'));
-    const search = await screen.findByPlaceholderText('Zoek keurmerk…');
-    await user.type(search, 'NUTRISCORE_C');
-
-    const option = await screen.findByText('NUTRISCORE_C');
-    await user.click(option);
+    await pick(user, 'NUTRISCORE_C');
 
     await waitFor(() =>
       expect(acceptReviewItem).toHaveBeenCalledWith('ri-nutriscore-1', 'NUTRISCORE_C')
     );
   });
 
-  it('kiezen van elke andere letter (A, B, D, E) werkt evengoed', async () => {
-    // Vier losse geharveste kandidaten in de wachtrij — na elke relabel schuift
-    // de deck automatisch door naar de volgende (bestaand deck-gedrag), zodat
-    // dit ELKE letter op een verse, ongedecideerde kaart test.
-    const items = ['A', 'B', 'D', 'E'].map((letter) => ({
-      ...harvestedItem,
-      id: `ri-nutriscore-${letter}`,
-    }));
+  it.each(['A', 'B', 'D', 'E'])('kiezen van letter %s werkt evengoed', async (letter) => {
     const user = userEvent.setup();
-    render(<MobileReviewDeck items={items} canMutate />);
+    render(<MobileReviewDeck items={[itemFor(letter)]} canMutate />);
 
-    for (const letter of ['A', 'B', 'D', 'E']) {
-      await user.click(screen.getByTestId('deck-relabel-open'));
-      const search = await screen.findByPlaceholderText('Zoek keurmerk…');
-      await user.clear(search);
-      await user.type(search, `NUTRISCORE_${letter}`);
-      const option = await screen.findByText(`NUTRISCORE_${letter}`);
-      await user.click(option);
-    }
+    await pick(user, `NUTRISCORE_${letter}`);
 
+    await waitFor(() => expect(acceptReviewItem).toHaveBeenCalled());
+    expect(acceptReviewItem).toHaveBeenCalledTimes(1);
+    expect(acceptReviewItem).toHaveBeenCalledWith(`ri-nutriscore-${letter}`, `NUTRISCORE_${letter}`);
+  });
+
+  it('na een keuze schuift de deck door en werkt de picker op de volgende kaart', async () => {
+    const user = userEvent.setup();
+    render(<MobileReviewDeck items={[itemFor('A'), itemFor('B')]} canMutate />);
+
+    await pick(user, 'NUTRISCORE_A');
+    // The picker closes when the accept has been handled and the deck has moved on.
     await waitFor(() =>
-      expect(acceptReviewItem).toHaveBeenCalledTimes(4)
+      expect(screen.getByTestId('deck-relabel')).toHaveClass('ant-drawer-content-wrapper-hidden')
     );
-    const calledCodes = (acceptReviewItem as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[1]);
-    expect(calledCodes).toEqual(['NUTRISCORE_A', 'NUTRISCORE_B', 'NUTRISCORE_D', 'NUTRISCORE_E']);
+    await pick(user, 'NUTRISCORE_B');
+
+    await waitFor(() => expect(acceptReviewItem).toHaveBeenCalledTimes(2));
+    expect((acceptReviewItem as ReturnType<typeof vi.fn>).mock.calls).toEqual([
+      ['ri-nutriscore-A', 'NUTRISCORE_A'],
+      ['ri-nutriscore-B', 'NUTRISCORE_B'],
+    ]);
   });
 });

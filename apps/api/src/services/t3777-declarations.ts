@@ -503,7 +503,7 @@ export function parseDeclaredMarks(xml: string): DeclaredMark[] {
 
 /**
  * Story 19.16 (AC8) — de cachesleutel draagt een OMGEVINGSDIMENSIE, afgeleid van de
- * catalog-host. Zonder die dimensie schrijft een index-run tegen `catalog.stage…`
+ * catalog-host. Zonder die dimensie schrijft een index-run tegen de stage-catalogus
  * entries die de LIVE ACC-paden (review-prior in artwork-pipeline, bootstrap-
  * declaratieguard) daarna als ACC-waarheid teruglezen. Besluit 2026-07-25: we bouwen
  * de index op stage-declaraties, dus die scheiding is een harde voorwaarde.
@@ -514,7 +514,7 @@ export function parseDeclaredMarks(xml: string): DeclaredMark[] {
 export function catalogEnvTag(baseUrl: string): string {
   try {
     const host = new URL(baseUrl).hostname.toLowerCase();
-    // catalog.stage.xxtract.com -> stage ; catalog.acc.xxtract.com -> acc
+    // catalog.<omgeving>.<domein> -> <omgeving>
     const parts = host.split('.');
     return parts.length >= 3 ? parts[1] : host.replace(/[^a-z0-9]/g, '');
   } catch {

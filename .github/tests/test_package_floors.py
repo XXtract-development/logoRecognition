@@ -218,7 +218,8 @@ class TracingModule(unittest.TestCase):
 
 
 class OldSetupScripts(unittest.TestCase):
-    REMOVED = ["setup_complete_implementation.sh", "implement_us035_to_039.sh"]
+    REMOVED = ["setup_complete_implementation.sh", "implement_us035_to_039.sh",
+               "implement_us035_039_complete.sh"]
 
     def test_files_gone(self):
         self.assertEqual(tracked(*[f"scripts/setup/{name}" for name in self.REMOVED]), [])
@@ -227,6 +228,12 @@ class OldSetupScripts(unittest.TestCase):
         for path in ["scripts/README.md", "docs/RESTRUCTURE_MIGRATION.md"]:
             for name in self.REMOVED:
                 self.assertNotIn(name, read(path), path)
+
+    def test_docs_count_the_remaining_scripts(self):
+        left = len(tracked("scripts/setup/*.sh"))
+        doc = read("docs/RESTRUCTURE_MIGRATION.md")
+        self.assertIn(f"#### `/scripts/setup` ({left} bestanden)", doc)
+        self.assertIn(f"**Setup scripts:** {left} bestanden", doc)
 
     def test_no_script_names_the_removed_client(self):
         hits = [path for path in tracked("scripts") if "socket.io" in read(path)]

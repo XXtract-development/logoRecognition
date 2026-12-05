@@ -126,12 +126,11 @@ Verplaatste scripts:
 
 ---
 
-#### `/scripts/setup` (8 bestanden)
+#### `/scripts/setup` (5 bestanden)
 **Doel:** Setup en implementatie scripts
 
 Verplaatste bestanden:
 - ✅ `implement_complete_frontend.sh` - Frontend implementatie
-- ✅ `implement_us035_039_complete.sh` - User stories 35-39
 - ✅ `implement-a-plus-plus-grade.sh` - A++ features
 - ✅ `fix-sprint-1.sh` - Sprint 1 fixes
 - ✅ `fix-us-016-017-023.sh` - Specifieke fixes
@@ -405,11 +404,11 @@ bash scripts/deployment/start_backend.sh
 - **Development scripts:** 3 bestanden
 - **Testing scripts:** 12 bestanden
 - **QA scripts:** 4 scripts + 3 reports
-- **Setup scripts:** 8 bestanden
+- **Setup scripts:** 5 bestanden
 - **Archives:** 6 bestanden
 - **Test validation:** 9 bestanden
 
-**Totaal:** 53 bestanden gereorganiseerd
+**Totaal:** 50 bestanden gereorganiseerd
 
 ### Root Directory Reductie
 - **Voor:** 47+ scripts en utilities in root

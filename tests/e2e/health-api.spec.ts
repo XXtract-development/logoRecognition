@@ -7,7 +7,7 @@
  * - GET /health/live — Kubernetes liveness probe
  * - GET /health/detailed — detailed service status report
  *
- * Environment: ACC (BASE_URL=https://logo-detection.acc.xxtract.com)
+ * Environment: ACC (BASE_URL set to the acceptance front end)
  * All tests use Playwright's APIRequestContext — no browser navigation required.
  */
 

@@ -6,7 +6,7 @@
  * - Key UI elements (title, buttons, table/empty state)
  * - API endpoint validation
  *
- * Environment: ACC (BASE_URL=https://logo-detection.acc.xxtract.com)
+ * Environment: ACC (BASE_URL set to the acceptance front end)
  */
 
 import { test, expect, APIRequestContext, Page } from '@playwright/test';
