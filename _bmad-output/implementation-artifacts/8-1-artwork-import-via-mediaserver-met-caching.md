@@ -23,7 +23,7 @@ so that de detectie-pipeline een betrouwbare, eigen voorraad artwork heeft zonde
   - [ ] **GEVERIFIEERD CONTRACT (2026-06-04, live getest op acc):**
     - Discovery per GTIN: `GET {MEDIASERVER_DOMAIN}/uploaded?gtin={gtin}` → `{ gln, gtin, active: [{id, fileName, previewUrl, typeInfo, active, createdAt}], inactive: [...] }`; endpoint filtert intern op `service='LABEL'` — PACKAGING_ARTWORK-records hébben service LABEL, dus dit dekt onze use-case
     - Bestand: `GET {MEDIASERVER_DOMAIN}{previewUrl}` → het bestand (getest: 200, image/jpeg 5,9MB). previewUrl = sourceLocation-pad: `/{gln}/PACKAGING_ARTWORK/{ts}/.../{sha256}.{ext}`
-    - Domeinen: acc `https://media.acc.xxtract.com`, prod via env `MEDIASERVER_DOMAIN`
+    - Domeinen: acc `https://media.acc.example.com`, prod via env `MEDIASERVER_DOMAIN`
   - [ ] Voor bulk-GTIN-lijsten: lees de GTIN-set uit `xxtractdbmedia.media` (alleen-lezen MySQL, zie env `MEDIASERVER_URL`-conventie in mediaserver-repo) óf accepteer een aangeleverde GTIN-lijst in de request-body — implementeer het laatste eerst (geen extra DB-koppeling), documenteer het eerste als vervolgoptie
   - [ ] Filter response-items op `typeInfo === 'PACKAGING_ARTWORK'` (het endpoint geeft ook andere LABEL-typen terug)
 - [ ] Task 3: API-routes `apps/api/src/api/v1/artwork-pipeline.ts` (AC: 1, 2)
@@ -43,7 +43,7 @@ so that de detectie-pipeline een betrouwbare, eigen voorraad artwork heeft zonde
 ### ⚠️ Epic 7-learnings (verplicht toepassen)
 
 1. **Dubbele schema-bron:** Prisma-schema ÉN `infrastructure/docker/postgres/init.sql` beide bijwerken — de ML-service leest via asyncpg raw SQL
-2. **Deploy-les van 2026-06-04:** het deployproces draait GEEN Prisma-migraties. Na merge: migratie handmatig op Cherry (`ssh cherry, sudo -u postgres psql -d logo_recognition`) én **GRANT niet vergeten**: `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE artwork_imports TO logorecognition;` (Epic 7 faalde hier eerst op: "permission denied")
+2. **Deploy-les van 2026-06-04:** het deployproces draait GEEN Prisma-migraties. Na merge: migratie handmatig op ACC-DB-server (`ssh ACC-DB-server, sudo -u postgres psql -d logo_recognition`) én **GRANT niet vergeten**: `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE artwork_imports TO logorecognition;` (Epic 7 faalde hier eerst op: "permission denied")
 3. **JSONB:** altijd `json.dumps`/Prisma-Json — nooit `str()` (Epic 7 review-finding #1)
 4. **ATDD = contract:** response-shapes exact volgens artwork-pipeline.routes.test.ts; error-teksten route-level `{ error: '...' }`
 5. **Externe caller-conventie:** mediaserver-calls in een eigen service-module (`apps/api/src/services/mediaserver-client.ts`) met timeout + nette foutafhandeling — volg het ml-client.ts-patroon (axios, logging, MLServiceError-equivalent)
@@ -59,7 +59,7 @@ so that de detectie-pipeline een betrouwbare, eigen voorraad artwork heeft zonde
 
 ### Beveiliging & operations
 
-- `MEDIASERVER_DOMAIN` als env (acc-default `https://media.acc.xxtract.com`); /uploaded bleek zonder API-key bereikbaar — geen auth-handshake nodig, wel rate-bewust importeren (sequentieel per GTIN, configureerbare concurrency, default 3)
+- `MEDIASERVER_DOMAIN` als env (acc-default `https://media.acc.example.com`); /uploaded bleek zonder API-key bereikbaar — geen auth-handshake nodig, wel rate-bewust importeren (sequentieel per GTIN, configureerbare concurrency, default 3)
 - NFR7: na import is de pipeline MinIO-only; geen runtime-afhankelijkheid van de mediaserver
 
 ### Project Structure Notes

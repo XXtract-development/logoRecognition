@@ -6,7 +6,7 @@ Datum oorspronkelijke inventaris: 5 oktober 2026. Actuele status op 6 oktober: *
 
 De gebruiker heeft uitvoering expliciet toegestaan met: **“Ga verder totdat alles klaarvis in productie”**. De afgesproken productieovergang is uitgevoerd op de nieuwe eigen voorziening; de publieke route is omgeschakeld en met werkelijke verzoeken gecontroleerd. Geplande waarneming, eventuele aanvullende controles en latere uitfasering worden afzonderlijk bijgehouden. Het uitvoerakkoord is geen opdracht om de oude dienst of volumes te verwijderen.
 
-De nieuwe Coolifyvoorziening `f048gs04scoksggw0okw4oo0` op Banana draait met vijf gezonde onderdelen: app/webinterface, ML, PostgreSQL, MinIO en Redis. De bestaande publieke route `logo-detection.xxtract.com` wijst nu naar de nieuwe app; definitieve publieke gezondheid is gecontroleerd op 6 oktober om circa 00:25 UTC. De terugkeer is daadwerkelijk beproefd: de route wees tijdelijk weer naar de gezonde legacydienst met `model_loaded: true`, waarna uitsluitend het eigen routebestand opnieuw werd geplaatst voor de nieuwe dienst. De oude voorziening en cache zijn behouden.
+De nieuwe Coolifyvoorziening `<app-id>` op PROD-server draait met vijf gezonde onderdelen: app/webinterface, ML, PostgreSQL, MinIO en Redis. De bestaande publieke route `logo-detection.xxtract.com` wijst nu naar de nieuwe app; definitieve publieke gezondheid is gecontroleerd op 6 oktober om circa 00:25 UTC. De terugkeer is daadwerkelijk beproefd: de route wees tijdelijk weer naar de gezonde legacydienst met `model_loaded: true`, waarna uitsluitend het eigen routebestand opnieuw werd geplaatst voor de nieuwe dienst. De oude voorziening en cache zijn behouden.
 
 De **gegevensbron** blijft de gecontroleerde `814f6cd396f63dada95411d51dda5dfae3205a6a`-momentopname. Het daadwerkelijke **productiecodepaar** is `2c5bdab23c6d66f40183391a10bbb24ba1481601`: appdigest `5416ce7ae7f9576bea3e67dd8041102a407d63372941bdeeefd95ba45bf54aef` en ML-digest `99c08f57e0742d51122245db93120c06f4423f089db84e619042d74c187c2fa2`. De eerdere codevrijgave `f247881` en configuratie-PR10 `be70430b8b9b0268ef09c3f26d10c67025407257` zijn geschiedenis; zij worden niet als de huidige toepassingsimages gepresenteerd. Image-identiteiten, revisies, gezondheid, nul herstarts en geen geheugenuitval zijn werkelijk gecontroleerd.
 
@@ -49,24 +49,24 @@ Onderstaande waarnemingen zijn de historische read-only inventaris vóór uitvoe
 
 | Onderdeel | Vastgesteld | Gevolg |
 |---|---|---|
-| ACC Coolify | `qsookwow8koko0kwg00g0cwk`, Vanilla | Bronvoorziening; wijzig deze niet tijdens inventaris/export |
+| ACC Coolify | `<app-id>`, ACC-server | Bronvoorziening; wijzig deze niet tijdens inventaris/export |
 | ACC toepassingsversie | App en ML gebruiken GHCR-revisie `814f6cd396f63dada95411d51dda5dfae3205a6a`, beide gezond | Bevries deze versie en beide image-digests als bron |
 | ACC MinIO | Digest `14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e`, gezond | Exacte versie vastleggen, geen `latest` introduceren |
 | ACC Redis | Redis 7, gezond | Eigen productie-wachtrij maken; ACC-jobs niet kopiëren |
-| ACC database | PostgreSQL 16.15, host `10.0.0.6:5432`, database `logo_recognition` | Gecontroleerde bron; niet gebruiken als productiedatabase |
+| ACC database | PostgreSQL 16.15, host `<intern-ip>:5432`, database `logo_recognition` | Gecontroleerde bron; niet gebruiken als productiedatabase |
 | ACC schema | `public`; `search_path` is `"$user", public`; 35 tabellen inclusief `_prisma_migrations` | Alle 34 toepassingstabellen plus migratieregister aanwezig |
 | ACC bronmomentopname | Database 28.572.695 bytes (circa 27,25 MiB); logos 41; reference_logos 604; training_data 930; gold_set_records 900; model_versions 0; reference_embeddings 542 | Dit zijn waargenomen bronwaarden, geen vooraf goedgekeurde importaantallen; 604 referenties tegenover 542 vectoren vraagt actieve-setcontrole |
 | ACC aanvullende objecten | Geen views of materialized views in de live inventaris | Functies, triggers, rechten en eigenaren wel afzonderlijk vastleggen |
 | ACC extensies | vector 0.6.0; pg_trgm 1.6; btree_gin 1.3; btree_gist 1.7 | Compatibele extensies op productie vooraf aantonen |
 | ACC migraties | Alle 21 van `0001` tot `0021` afgerond, niet teruggedraaid | Bronhistorie compleet; niet als fictieve productiehistorie importeren |
-| Bestaande productievoorziening | `kc4w4400wgwcg8sc4cwgw8s8`, “Logo detection”, Banana | Bestaande dienst beschikbaar houden |
+| Bestaande productievoorziening | `<app-id>`, “Logo detection”, PROD-server | Bestaande dienst beschikbaar houden |
 | Bestaande productiebron | `XXtract-development/logo-detection-service`, `main`, `/docker-compose.prod.yaml` | Dit is een andere repository dan logoRecognition |
-| Bestaande productiecontainer | Eén gezonde Python-container, image `kc4w4400wgwcg8sc4cwgw8s8_logo-detection:437fd96266e2d24bc77249405f1ad8432f7baf3b` | Leg deze image vast als terugkeerdoel |
+| Bestaande productiecontainer | Eén gezonde Python-container, image `<app-id>_logo-detection:437fd96266e2d24bc77249405f1ad8432f7baf3b` | Leg deze image vast als terugkeerdoel |
 | Bestaande productieconfiguratie | Geen DATABASE_URL-, MinIO- of Redis-configuratiesleutels aangetroffen; volume `model-cache-prod` op `/home/appuser/.cache/groundingdino` | Geen bestaand nieuw databasesysteem veronderstellen; cache behouden |
 | Bestaande productieadres | `https://logo-detection.xxtract.com:8001` in Coolify | Werkelijke externe route, poort en afnemers nog contractmatig controleren |
-| Bekende productiedatabasehost | Op de onderzochte host geen PostgreSQL-listener op 5432, geen PostgreSQL-dienst/tooling; wel MySQL en MongoDB | Het in compose genoemde `10.0.0.8:5432` is geen bewezen werkend PostgreSQL-doel; inventarisatie bewijst niet dat elders geen PostgreSQL bestaat |
+| Bekende productiedatabasehost | Op de onderzochte host geen PostgreSQL-listener op 5432, geen PostgreSQL-dienst/tooling; wel MySQL en MongoDB | Het in compose genoemde `<intern-ip>:5432` is geen bewezen werkend PostgreSQL-doel; inventarisatie bewijst niet dat elders geen PostgreSQL bestaat |
 | Coolify database-/dienstenlijst | Geen passende logoRecognition/PostgreSQL-voorziening aangetroffen in begrensde zoekactie | Nieuwe dedicated PostgreSQL 16 met compatibele vector-extensie voorbereiden; locatie, eigenaar en backups nog bevestigen |
-| Productiepoorten | 8000 en 8001 op Banana bezet | Huidige productiecompose veroorzaakt poortconflict; netwerkplan aanpassen vóór uitvoering |
+| Productiepoorten | 8000 en 8001 op PROD-server bezet | Huidige productiecompose veroorzaakt poortconflict; netwerkplan aanpassen vóór uitvoering |
 | Publieke legacycheck | `/health` en `/openapi.json` geven 200; titel LogoDetectionService, versie 0.1.0; routes `/health` en `/detect` | `/detect`-contract vergelijken met de nieuwe API; eventuele adapter vóór cutover testen |
 | ACC publieke check | `/health` geeft 200; `/openapi.json` leverde HTML, geen OpenAPI-JSON | Geen automatisch beschikbare nieuwe OpenAPI-route veronderstellen |
 | Nieuwe productievoorziening | Niet gevonden in de onderzochte Coolify-toepassingslijst | Nieuwe parallelle voorziening voorbereiden |
@@ -92,7 +92,7 @@ De nieuwe voorziening bevat vier onderdelen: één app-container met webinterfac
 | Versie | Beide GHCR-image-digests, OCI-revisie, release-SHA, compose-checksum en goedgekeurde MinIO-digest |
 | Database | Eigen productie-DATABASE_URL, TLS, database/schema, runtime-rol, aparte DDL-rol, verbindingslimiet en extensies; eigenaar van `reference_embeddings` en bevoegdheid voor ML-herindexering expliciet vastleggen (§9) |
 | Opdrachtverwerking | Eigen Redis-adres/poort/namespace en volume; `PIPELINE_SERVICE_KEY`; gekozen werkercapaciteit en schema’s voor automatische taken |
-| Opslag | Productie-MinIO-endpoint/poort/TLS en beperkte eigen credentials; buckets; `/mnt/storagebox-home/prod/logo-recognition/minio-data` indien de mount daadwerkelijk is bevestigd |
+| Opslag | Productie-MinIO-endpoint/poort/TLS en beperkte eigen credentials; buckets; `/mnt/<storage>/prod/logo-recognition/minio-data` indien de mount daadwerkelijk is bevestigd |
 | Toegang | `AUTH_DATABASE_URL` en bijbehorende externe productiegebruikersdatabase afzonderlijk controleren naast `DATABASE_URL`; JWT/authenticatie-instellingen, productiegebruikers en rechten, API-sleutels, toegestane origins, interne dienstsleutels |
 | Brondiensten | Productiecatalogus/media-adressen en eigen API-sleutels; eventuele MongoDB alleen voor toegestane bronlezing |
 | Herkenning | Modelpad, ONNX-bestand indien gebruikt, embeddingmodel/gewichtencache, GPU-instelling indien werkelijk ondersteund, GHS-review-provider en twee modellen indien die functie wordt vrijgegeven |

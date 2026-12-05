@@ -1,6 +1,6 @@
 # Spike 19.1 — Dekkingsrapport keurmerken (2026-07-05)
 
-Meting via de nu-live Route A (ACC-app → `catalog.stage.xxtract.com`), 5/5-veld-parser (replica van Story 19.2). Steekproef: **400 willekeurige artwork-GTINs** uit ACC `artwork_imports` (gln+gtin gevuld, hadden artwork) — een sample van de corpus, extrapoleerbaar, geen volledige census.
+Meting via de nu-live Route A (ACC-app → `catalog.stage.example.com`), 5/5-veld-parser (replica van Story 19.2). Steekproef: **400 willekeurige artwork-GTINs** uit ACC `artwork_imports` (gln+gtin gevuld, hadden artwork) — een sample van de corpus, extrapoleerbaar, geen volledige census.
 
 ## Kerncijfers
 

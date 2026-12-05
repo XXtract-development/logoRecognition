@@ -139,7 +139,7 @@ bestaande endpoint op te lossen is.
 - [Source: apps/api/src/services/t3777-declarations.ts:295 — de `artworkImport.findFirst` die de gln levert]
 - [Source: apps/api/src/scripts/build-keurmerk-index.ts — indexbouwer, `--dry-run`, `KEURMERK_INDEX_LIMIT`]
 - [Source: catalogus-route `Route::apiResource('/tradeitemxml', TradeItemXmlController::class)`,
-  `index()` leest de `x-query`-header — bekeken in de draaiende container op banana]
+  `index()` leest de `x-query`-header — bekeken in de draaiende container op PROD-server]
 
 ## Change Log
 

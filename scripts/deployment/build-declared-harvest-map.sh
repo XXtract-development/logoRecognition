@@ -38,7 +38,7 @@ set -euo pipefail
 LOG_FILE="${DECLARED_HARVEST_MAP_LOG:-/var/log/declared-harvest-map.log}"
 mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || true
 
-CONTAINER_PREFIX="${API_CONTAINER_PREFIX:-app-qsookwow8koko0kwg00g0cwk-}"
+CONTAINER_PREFIX="${API_CONTAINER_PREFIX:-app-}"
 CONTAINER="${API_CONTAINER:-}"
 if [ -z "$CONTAINER" ]; then
   # Bewust NIET `head -n 1`. Tijdens een blauw/groen-uitrol draaien er twee
@@ -46,7 +46,10 @@ if [ -z "$CONTAINER" ]; then
   # dit werk mogelijk in de container die net wordt weggehaald. Twee treffers is
   # geen keuze maar een fout: stoppen en melden, en met API_CONTAINER kan een mens
   # er bewust één aanwijzen.
-  MATCHES="$(docker ps --filter "name=^${CONTAINER_PREFIX}" --format '{{.Names}}')"
+  # Op voorvoegsel EN image-repository: ACC taggt de images met de commit, dus een filter op
+  # image-tag vindt niets. `@digest` en `:tag` gaan eraf voordat de repository wordt vergeleken.
+  MATCHES="$(docker ps --filter "name=^${CONTAINER_PREFIX}" --format '{{.Names}} {{.Image}}' \
+    | awk -v repo='/logo-recognition-app$' '{ image = $2; sub(/@.*$/, "", image); sub(/:[^\/:]*$/, "", image); if (image ~ repo) print $1 }')"
   AANTAL="$(printf '%s' "$MATCHES" | grep -c . || true)"
   if [ "$AANTAL" -gt 1 ]; then
     echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] MEER DAN EEN api-container met prefix '${CONTAINER_PREFIX}' ($(echo "$MATCHES" | tr '\n' ' ')) — kaart NIET herbouwd. Wijs er een aan met API_CONTAINER=." \

@@ -1,6 +1,6 @@
 # Keurmerk-dekking per GS1-categorie — ACC-stand 2026-07-12
 
-Datum: 2026-07-12 · **read-only op ACC** (alleen `SELECT` op `reference_logos` + één MinIO-read van de volume-index). Geen writes. Gemeten via de gedeployde ml-container, base-image `ghcr.io/xxtract-development/logo-recognition-ml:6bf5fad`, DB Postgres `logo_recognition` (Cherry). Peil: actieve referenties (`active=true`).
+Datum: 2026-07-12 · **read-only op ACC** (alleen `SELECT` op `reference_logos` + één MinIO-read van de volume-index). Geen writes. Gemeten via de gedeployde ml-container, base-image `ghcr.io/xxtract-development/logo-recognition-ml:6bf5fad`, DB Postgres `logo_recognition` (ACC-DB-server). Peil: actieve referenties (`active=true`).
 
 `REAL_CROP_SOURCES = ('review-confirmed','realref-live-poc','flywheel-promotion')` = door mensen bevestigde ECHTE crops. Alle andere `source` (gids/wikimedia/synthetic/NULL) = gids/zaad. k-drempel conditie C = **3 actieve echte refs**.
 

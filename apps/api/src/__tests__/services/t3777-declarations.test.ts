@@ -75,7 +75,7 @@ describe('T3777 declaration provider (8-3D)', () => {
     vi.clearAllMocks();
 
     process.env.CATALOG_API_KEY = 'test-catalog-key';
-    process.env.CATALOG_API_BASE = 'https://catalog.acc.xxtract.com';
+    process.env.CATALOG_API_BASE = 'https://catalog.acc.example.com';
     process.env.T3777_TARGET_MARKET = '528';
     process.env.T3777_CACHE_TTL_S = '86400';
 
@@ -120,7 +120,7 @@ describe('T3777 declaration provider (8-3D)', () => {
       expect(fetchMock).toHaveBeenCalledOnce();
       const calledUrl = fetchMock.mock.calls[0][0] as string;
       expect(calledUrl).toBe(
-        'https://catalog.acc.xxtract.com/api/tradeitemxml/8718989000000-08718989912451-528'
+        'https://catalog.acc.example.com/api/tradeitemxml/8718989000000-08718989912451-528'
       );
       // the API key travels in the header, never in the URL
       const init = fetchMock.mock.calls[0][1] as { headers: Record<string, string> };

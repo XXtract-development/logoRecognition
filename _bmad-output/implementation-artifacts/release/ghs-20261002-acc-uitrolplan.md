@@ -12,7 +12,7 @@ Gebruiker autoriseert alle vervolgstappen tot implementatie. Push/merge ACC en b
 ## Effect en grenzen
 De gebundelde startreferenties worden samen met de beeldservice uitgerold; geen reference_logos-import, modelgewichtenwijziging of database-schemawijziging. De bestaande negen GHSnummerwaarden blijven extern behouden. Nieuwe GHSvoorstellen vragen menselijke beoordeling en worden niet automatisch trainingsmateriaal. Dit levert functionele herkenning plus meetinstrumenten; voldoende veldkwaliteit per pictogram vereist onafhankelijke echte verpakkingstests en wordt nooit afgeleid uit de negen officiële templates.
 
-Read-only preflight: Coolifyapp qsookwow8koko0kwg00g0cwk (Logorecognition), brancheacc, running:healthy bij preflight in deze fase (vastlegging 2026-10-02T20:41:47.941252+00:00). git_commit_sha=HEAD is geen bewijs van draaiende SHA; na uitrol containerlabels/bron inspecteren.
+Read-only preflight: Coolifyapp <app-id> (Logorecognition), brancheacc, running:healthy bij preflight in deze fase (vastlegging 2026-10-02T20:41:47.941252+00:00). git_commit_sha=HEAD is geen bewijs van draaiende SHA; na uitrol containerlabels/bron inspecteren.
 
 ## Terugdraaien
 Bij een regressie kan de code via een nieuwe gecontroleerde ACCcommit worden teruggedraaid. Er zijn geen geplande live DBmutaties die handmatig moeten worden teruggedraaid. Een falende check voorkomt de merge; onvolledig veldbewijs blijft als ontbrekendbewijs gerapporteerd.

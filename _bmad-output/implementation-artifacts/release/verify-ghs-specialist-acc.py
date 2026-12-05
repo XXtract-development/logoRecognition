@@ -213,7 +213,7 @@ print(json.dumps({'modelSha256':digest,'modelVersion':model_version,'health':hea
 remote = """
 import json,subprocess,sys
 p=json.loads(PAYLOAD)
-names=subprocess.check_output(['docker','ps','--filter','name=qsookwow8koko0kwg00g0cwk','--format','{{.Names}}'],text=True).splitlines()
+names=subprocess.check_output(['docker','ps','--filter','name=<app-id>','--format','{{.Names}}'],text=True).splitlines()
 containers=json.loads(subprocess.check_output(['docker','inspect',*names],text=True))
 services={c['Config']['Labels'].get('com.docker.compose.service'):c for c in containers}
 checks=[]
@@ -235,7 +235,7 @@ run = subprocess.run(
         "BatchMode=yes",
         "-o",
         "ConnectTimeout=15",
-        "vanilla",
+        "ACC-server",
         "python3",
         "-",
     ],

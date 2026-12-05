@@ -446,7 +446,7 @@ sleutels — dat bewijst dat de `scripts/`-val vermeden is.
 **Uitgerold en gemeten op 19 augustus 2026**, met toestemming van Friso.
 
 `VERIFIED` — de gecompileerde momentopname draait in de acceptatiecontainer
-(`app-qsookwow8koko0kwg00g0cwk-165822722086`): 442 sleutels, oogstdatum 2026-08-19, 238 met
+(`app-<app-id>-165822722086`): 442 sleutels, oogstdatum 2026-08-19, 238 met
 keurmerk. Daarmee is AC13's containerpunt afgedekt: een lokaal groene suite bewijst dit niet, dit
 wel.
 

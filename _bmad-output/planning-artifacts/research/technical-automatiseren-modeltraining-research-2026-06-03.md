@@ -183,7 +183,7 @@ _Bronnen: [Claude Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/
 
 ### Interoperabiliteit & beveiliging
 
-- Bestaande auth (xxtractdb03 MySQL-login) geldt voor de web-UI; geautomatiseerde callers (scheduler, agent) hebben een **service-account/API-key-pad** nodig op de trigger- en activatie-endpoints
+- Bestaande auth (<db-server> MySQL-login) geldt voor de web-UI; geautomatiseerde callers (scheduler, agent) hebben een **service-account/API-key-pad** nodig op de trigger- en activatie-endpoints
 - Activatie-endpoint is het gevoeligste integratiepunt: hier hoort de human-approval gate (en audit-logging van wie/wat activeerde)
 - Socket.IO blijft het notificatiekanaal richting UI; e-mail/Slack-notificatie is een kleine uitbreiding op dezelfde events
 _Confidence: hoog (volgt direct uit codebase-analyse + standaard practice)_
@@ -570,7 +570,7 @@ HEAD-verificatie (2026-06-03): GDSN-blob-URL's leveren zonder authenticatie HTTP
 
 ### Bevinding 6 (CORRECTIE op 4/5): de echte etiket-artwork zit in `xxtractdbmedia.media`, niet in GDSN
 
-_Correctie na feedback Friso: de GDSN-referenced-files (Bevinding 4/5) zijn **packshots** — productfoto's, ongeschikt als logo-databron. De artwork-referenties staan in MySQL `xxtractdbmedia.media` (prod: production-database-nbg1-1); bestanden op te halen via het **mediaserver-endpoint** (container op prod; definitie in repo `projects/mediaserver`)._
+_Correctie na feedback Friso: de GDSN-referenced-files (Bevinding 4/5) zijn **packshots** — productfoto's, ongeschikt als logo-databron. De artwork-referenties staan in MySQL `xxtractdbmedia.media` (prod: PROD-DB-server); bestanden op te halen via het **mediaserver-endpoint** (container op prod; definitie in repo `projects/mediaserver`)._
 
 Geverifieerd op prod-MySQL (2026-06-03):
 

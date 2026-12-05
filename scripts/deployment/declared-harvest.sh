@@ -25,7 +25,7 @@ set -euo pipefail
 # kaartherbouwscript vond, en die daar een week lang als "er gebeurt niets" zou
 # hebben gelezen. Zoek daarom op prefix, net als het bestaande
 # `/usr/local/bin/keurmerk-harvest.sh` op die server al doet.
-CONTAINER_PREFIX="${ML_CONTAINER_PREFIX:-ml-service-qsookwow8koko0kwg00g0cwk-}"
+CONTAINER_PREFIX="${ML_CONTAINER_PREFIX:-ml-service-}"
 CONTAINER="${ML_CONTAINER:-}"
 
 # Het cron-proces heeft geen terminal. AC6 wil dat een geblokkeerde krimp
@@ -43,7 +43,10 @@ if [ -z "$CONTAINER" ]; then
   # dit werk mogelijk in de container die net wordt weggehaald. Twee treffers is
   # geen keuze maar een fout: stoppen en melden, en met ML_CONTAINER kan een mens
   # er bewust één aanwijzen.
-  MATCHES="$(docker ps --filter "name=^${CONTAINER_PREFIX}" --format '{{.Names}}')"
+  # Op voorvoegsel EN image-repository: ACC taggt de images met de commit, dus een filter op
+  # image-tag vindt niets. `@digest` en `:tag` gaan eraf voordat de repository wordt vergeleken.
+  MATCHES="$(docker ps --filter "name=^${CONTAINER_PREFIX}" --format '{{.Names}} {{.Image}}' \
+    | awk -v repo='/logo-recognition-ml$' '{ image = $2; sub(/@.*$/, "", image); sub(/:[^\/:]*$/, "", image); if (image ~ repo) print $1 }')"
   AANTAL="$(printf '%s' "$MATCHES" | grep -c . || true)"
   if [ "$AANTAL" -gt 1 ]; then
     echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] MEER DAN EEN ml-container met prefix '${CONTAINER_PREFIX}' ($(echo "$MATCHES" | tr '\n' ' ')) — oogst NIET gedraaid. Wijs er een aan met ML_CONTAINER=." \

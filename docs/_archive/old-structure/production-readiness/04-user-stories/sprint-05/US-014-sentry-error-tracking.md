@@ -895,7 +895,7 @@ class TestSentryConfiguration:
             "user": {
                 "id": "123",
                 "email": "test@example.com",
-                "ip_address": "192.168.1.1"
+                "ip_address": "<intern-ip>"
             }
         }
 

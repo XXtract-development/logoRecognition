@@ -12,7 +12,7 @@
 aparte Nutri-Score-letterlezer; elke andere waarde of geen waarde kiest de oude route (`legacy`). Het
 antwoordformat (`logoResults.v1`) is gelijk; alleen `modelVersion` krijgt het achtervoegsel `/k4aa`.
 
-## ACC (Coolify-app `qsookwow8koko0kwg00g0cwk`, tak `acc-deploy`)
+## ACC (Coolify-app `<app-id>`, tak `acc-deploy`)
 
 - `LOGO_SCAN_ROUTE=k4aa` staat er als gewone (niet-preview) variabele, permanent. Besluit Friso 25-11-2026:
   "eerst standaard aan op ACC".

@@ -19,8 +19,8 @@ severity_count:
 > daardoor niet allebei groen zijn. Daarnaast onthoudt AC4 uitkomsten die **niet blijvend zijn**
 > ("onder de drempel", "cap"), wat de oogst tegen zijn eigen vliegwiel dichtzet.
 
-Alle metingen hieronder zijn op 19 augustus 2026 zelf gedaan, alleen-lezen: `ssh vanilla` +
-`docker exec` op `ml-service-qsookwow8koko0kwg00g0cwk`, en `ssh coolify-host` +
+Alle metingen hieronder zijn op 19 augustus 2026 zelf gedaan, alleen-lezen: `ssh ACC-server` +
+`docker exec` op `ml-service-<app-id>`, en `ssh coolify-host` +
 `docker exec coolify-db psql`. De gebruikte scripts staan onderaan.
 
 ---
@@ -249,7 +249,7 @@ ze hun eerste referentie krijgen.
 AC10 (`:142-144`) noemt drie schrijfacties: de kaart, de teller en de echte oogstrun. Het
 **installeren van een planning op de acceptatieserver** staat er niet bij, terwijl AC7 in deel A
 staat — het deel dat volgens de story zonder toestemming afgerond kan worden. Een cron-regel
-plaatsen op `vanilla` is een schrijfactie op acceptatie. Ofwel AC7 verhuist naar deel B, ofwel AC10
+plaatsen op `ACC-server` is een schrijfactie op acceptatie. Ofwel AC7 verhuist naar deel B, ofwel AC10
 noemt hem expliciet.
 
 ### MEDIUM-5 — AC6 is niet toetsbaar zoals hij er staat
@@ -394,7 +394,7 @@ het:
    blijft de helft van punt 1 uit de vorige ronde liggen, en komen de 43 wachtende codes nooit in de
    kaart zodra ze hun eerste referentie krijgen.
 9. **Verplaats AC7 naar deel B, of noem het installeren van de planning expliciet in AC10.** Een
-   cron-regel op `vanilla` plaatsen is een schrijfactie op acceptatie; AC10 noemt nu alleen de kaart,
+   cron-regel op `ACC-server` plaatsen is een schrijfactie op acceptatie; AC10 noemt nu alleen de kaart,
    de teller en de oogstrun.
 10. **Kies de krimpgrens in AC6 zelf**, en regel de twee ontbrekende gevallen: geen bestaande kaart
     (eerste run — niet blokkeren) en de droogloop (meldt hij de krimp?). Neem erbij op dat de
@@ -418,7 +418,7 @@ het:
 ## Wat NIET geverifieerd is
 
 - **Of er buiten deze routes tóch een planning voor de declaratie-oogst bestaat.** Ik heb de crontab
-  van `vanilla`, alle bestanden in `/etc/cron.d/`, de systemd-timers en de **volledige**
+  van `ACC-server`, alle bestanden in `/etc/cron.d/`, de systemd-timers en de **volledige**
   `scheduled_tasks`-tabel van Coolify (23 rijen, alle uitgedraaid) gelezen. Een planning in n8n, in
   GitHub Actions of op een andere host zou ik zo niet zien. Dit is "niet gevonden", niet "bestaat
   niet".
@@ -440,7 +440,7 @@ het:
 ## Gebruikte metingen
 
 Alle Python-fragmenten zijn met `docker exec -e PYTHONPATH=/app -w /app <ml-service> python …`
-gedraaid op `vanilla`, uitsluitend lezend. De kern:
+gedraaid op `ACC-server`, uitsluitend lezend. De kern:
 
 ```python
 # unieke paren, uitsluitingen en de kosten per stap
@@ -462,10 +462,10 @@ B = {(c, g) for c, g in A if c not in RT}          # AC2 volledig toegepast
 ```
 
 ```bash
-ssh vanilla 'crontab -l; grep -iE "harvest|keurmerk|declared" /etc/cron.d/*; \
+ssh ACC-server 'crontab -l; grep -iE "harvest|keurmerk|declared" /etc/cron.d/*; \
              systemctl list-timers --all --no-pager | grep -iE "harvest|keurmerk"; \
              grep -ci declared /var/log/keurmerk-harvest.log'
 ssh coolify-host 'docker exec coolify-db psql -U coolify -t -A -F"|" \
   -c "SELECT id,name,command,frequency,application_id,service_id FROM scheduled_tasks;"'
-ssh vanilla 'docker inspect <ml-service> --format "{{.HostConfig.Memory}}"'   # 8589934592
+ssh ACC-server 'docker inspect <ml-service> --format "{{.HostConfig.Memory}}"'   # 8589934592
 ```

@@ -15,7 +15,7 @@ met de gate + huidige refs + hogere floor (of de getrainde detector).**
 
 ## Problem Statement
 Na meerdere sessie-interventies (referentie-fixes, gate) ziet de gebruiker nog steeds geen enkel correct
-voorstel in `https://logo-detection.acc.xxtract.com/artwork-review`.
+voorstel in `https://logo-detection.acc.example.com/artwork-review`.
 
 ## Evidence Inventory
 - **Confirmed** `artwork_review_items` open-reasons: "12.6 acceptatie-kandidaat/halal/free-from (assembler)"

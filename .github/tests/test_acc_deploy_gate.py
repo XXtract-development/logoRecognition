@@ -24,7 +24,7 @@ FAKE_GH = r'''#!/bin/bash
 echo "$*" >> "$FAKE/calls"
 case "$*" in
   *"/actions/workflows/ci-cd.yml/runs?"*) kind=runs;;
-  *"/actions/runs/"*"/jobs"*) id="${*#*actions/runs/}"; kind="jobs-${id%%/*}";;
+  *"/actions/runs/"*"/jobs"*) id="$*"; id="${id#*actions/runs/}"; kind="jobs-${id%%/*}";;
   *) echo "unexpected gh call: $*" >&2; exit 99;;
 esac
 n=$(( $(cat "$FAKE/$kind.count" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$FAKE/$kind.count"

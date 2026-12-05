@@ -10,7 +10,7 @@ Fixrichting: reproduceer in tijdelijke Python3.11 omgeving met bestaande pins; l
 Spawn fresh ci_spec_red: agent thread limit reached. Parent bevestigt geen close/reset lifecycle; generated bmad-build step03 noemt directe implementatie als subagents unavailable. Parent vraagt bestaande onafhankelijke GHSagent na afronding om review vóór/na code. Geen zichtbare taak aangemaakt om limiet te omzeilen.
 
 ## Hypothese gesloten vóór implementatie
-VERIFIED: /tmp/logo-ci-repair-pinned.log: Python3.11 bestaande exactrequirements325passed14skipped exit0. Twee NutriScoreAasserties slagen met vastgepinde cv24.9.0.80/numpy1.26.3; ontbrekendeimagehash/torch opgelost door bestaande requirements te installeren. Geen code/testproductfix nodig. De eerdere afwijkende lokale omgeving was niet representatief.
+VERIFIED: /tmp/logo-ci-repair-pinned.log: Python3.11 bestaande exactrequirements325passed14skipped exit0. Twee NutriScoreAasserties slagen met vastgepinde cv2 4.9.0.80/numpy1.26.3; ontbrekendeimagehash/torch opgelost door bestaande requirements te installeren. Geen code/testproductfix nodig. De eerdere afwijkende lokale omgeving was niet representatief.
 VERIFIED: official MinIO fullcommit goinstall exit0 met checksumdatabase, /tmp/logo-ci-source-build.log. mcsourcebuild wordt apart geverifieerd.
 
 ## Follow-up tijdens GREEN-run vóór fix

@@ -655,7 +655,7 @@
     "p9-startup": {
       "status": "done",
       "owner": "Codex/root — productiecoördinator",
-      "note": "Werkelijke nieuwe productievoorziening f048gs04scoksggw0okw4oo0 heeft vijf gezonde containers. Dataset/modelcache vooraf aanwezig; echte ML heeft 542 actieve referenties opnieuw opgebouwd. Tijdelijke sslip-app geeft 200. Volledige eindacceptatie en jobs-vrijgave blijven afzonderlijk open.",
+      "note": "Werkelijke nieuwe productievoorziening <app-id> heeft vijf gezonde containers. Dataset/modelcache vooraf aanwezig; echte ML heeft 542 actieve referenties opnieuw opgebouwd. Tijdelijke sslip-app geeft 200. Volledige eindacceptatie en jobs-vrijgave blijven afzonderlijk open.",
       "evidence": "Hoofdtaak Codex/root: werkelijk uitgevoerde productiecontroles; beschermde receipts actual-auth-readonly-runtime-probe-20261006.json en actual-upload-preview-probe-20261006.json; docs/04-deployment/source-freeze-recheck-20261006.json",
       "updatedAt": "2026-10-05T23:55:38.284405+00:00",
       "completedAt": "2026-10-05T23:55:38.284405+00:00"
@@ -892,7 +892,7 @@
     "field-4": "App sha256:5416ce7ae7f9576bea3e67dd8041102a407d63372941bdeeefd95ba45bf54aef / ML sha256:99c08f57e0742d51122245db93120c06f4423f089db84e619042d74c187c2fa2. Werkelijke image-identiteiten, revisies en gezondheid gecontroleerd.",
     "field-5": "MinIO lokale onveranderlijke imageconfig sha256:69b2ec208575b69597784255eec6fa6a2985ee9e1a47f4411a51f7f5fdd193a9; Redis sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99.",
     "field-6": "Alle 21 releasechecksums gelijk aan echte bronledger. Productiecompose-template docker-compose.prod.yml SHA256 e99f9ae9894c9db04a588e11087c76fb67cfe5a55da16ba070661921d2503451 (repositorybestand, geen afzonderlijke gerenderde runtimehash). Gepaar­de daadwerkelijke runtime en configuratiecommit be704 gecontroleerd.",
-    "field-7": "Nieuwe Coolifyresource f048gs04scoksggw0okw4oo0 / Banana; eigen voorziening logo-production-20261005. Tijdelijke sslip-verificatieroute gezond; legacyroute ongewijzigd.",
+    "field-7": "Nieuwe Coolifyresource <app-id> / PROD-server; eigen voorziening logo-production-20261005. Tijdelijke sslip-verificatieroute gezond; legacyroute ongewijzigd.",
     "field-8": "Nieuwe eigen PostgreSQL16-database en public-schema; identiteit vóór herstel bewezen. Verbindingsgegevens blijven beveiligd buiten checklist.",
     "field-9": "App- en ML-runtime afzonderlijk en beperkt; migratiehistorie niet schrijfbaar voor app; geen superuser/runtimebeheerrechten.",
     "field-10": "Echte ML-rol eigenaar reference_embeddings; herindexering bewezen; 542 actieve vectoren opnieuw opgebouwd.",

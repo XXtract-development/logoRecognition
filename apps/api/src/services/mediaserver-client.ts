@@ -78,7 +78,7 @@ export class MediaServerClient {
     this.baseUrl =
       baseUrl ||
       process.env.MEDIASERVER_DOMAIN ||
-      'https://media.acc.xxtract.com';
+      'https://media.unset.invalid';
 
     this.client = axios.create({
       baseURL: this.baseUrl,

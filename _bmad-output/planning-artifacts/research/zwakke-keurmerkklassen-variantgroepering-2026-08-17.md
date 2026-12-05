@@ -278,7 +278,7 @@ beide afgewezen. Eén afbeelding telt dus twee keer mee in de noemer van 91.
    **UITGEVOERD** 2026-08-17 16:35 via Coolify + herstart: `CLASSIFY_THRESHOLD_EMBEDDING` naar
    `0.75`, `CROSSCHECK_THRESHOLD_EMBEDDING` nieuw aangemaakt op `0.80` (stond leeg en zou dus
    met de eerste meeschuiven). Nagemeten in béide verse containers (app én ml-service) ná de
-   herstart; alle vier containers healthy, `https://logo-detection.acc.xxtract.com/` geeft 200.
+   herstart; alle vier containers healthy, `https://logo-detection.acc.example.com/` geeft 200.
    Terugdraaien: eerste weer op `0.80`, tweede verwijderen, herstarten.
 2. **RECYCLABLE_GENERAL_CLAIM apart zetten**, uit de gewone herkenningsmeting. Grond:
    bevinding B — het onderscheid is niet visueel, dus geen enkele hoeveelheid referenties of

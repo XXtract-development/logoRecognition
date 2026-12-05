@@ -90,6 +90,6 @@ De NUTRISCORE-onbekend-bucket staat op exact 15 (= `PER_CODE_CAP`); geen enkele 
 `keurmerk-harvest/nutriscore-state.json` is nu aangemaakt: `{"next_offset": 60, "total_gtins": 1857}`. Een volgende run hervat vanaf offset 60 (verwerkt niet dezelfde GTINs opnieuw).
 
 ### 5. Omgeving
-Gedeployde ml-container + reguliere nachtrun ongemoeid (write draaide in een `--rm` wegwerp-container met branch-app read-only gemount). Staging op vanilla + in de container opgeruimd.
+Gedeployde ml-container + reguliere nachtrun ongemoeid (write draaide in een `--rm` wegwerp-container met branch-app read-only gemount). Staging op ACC-server + in de container opgeruimd.
 
 **Samenvatting echte run:** 40 open review-items in de wachtrij (16 C/D-achtig + 15 onbekend), cap gerespecteerd, state-anker gezet, klaar voor menselijke letter-bevestiging door Friso.

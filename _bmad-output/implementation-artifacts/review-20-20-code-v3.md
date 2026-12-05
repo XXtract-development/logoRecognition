@@ -305,9 +305,9 @@ bewijst dat `__main__` de exitcode werkelijk doorgeeft).
 ## Wat NIET geverifieerd is
 
 * **Niets is tegen een echte omgeving gedraaid.** Geen database, geen MinIO, geen container op
-  `vanilla`, geen migratie, geen deploy. De startscripts zijn gedraaid met een nagemaakte `docker`;
+  `ACC-server`, geen migratie, geen deploy. De startscripts zijn gedraaid met een nagemaakte `docker`;
   dat bewijst de bash-logica, niet dat `docker exec` op acceptatie slaagt.
-* **De containerprefixen** (`app-qsookwow8koko0kwg00g0cwk-`, de ml-prefix) zijn niet tegen een
+* **De containerprefixen** (`app-<app-id>-`, de ml-prefix) zijn niet tegen een
   draaiende omgeving gehouden; het bewijs in de toets is een verwijzing naar eerdere reviews.
 * **Of `declared_harvest_checks` op acceptatie bestaat** en of migratie 0021 daar is toegepast, is
   opnieuw niet gemeten. Deze ronde raakt het migratiebestand niet; de waarschuwing staat nu in het

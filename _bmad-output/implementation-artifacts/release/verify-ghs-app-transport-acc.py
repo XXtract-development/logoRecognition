@@ -136,7 +136,7 @@ console.log('GHS_TRANSPORT_RESULT:'+JSON.stringify({health,results}));
 remote = r"""
 import json,subprocess
 p=json.loads(PAYLOAD)
-names=subprocess.check_output(['docker','ps','--filter','name=qsookwow8koko0kwg00g0cwk','--format','{{.Names}}'],text=True).splitlines()
+names=subprocess.check_output(['docker','ps','--filter','name=<app-id>','--format','{{.Names}}'],text=True).splitlines()
 containers=json.loads(subprocess.check_output(['docker','inspect',*names],text=True));roles={c['Config']['Labels'].get('com.docker.compose.service'):c for c in containers}
 checks=[]
 for name in ['app','ml-service']:
@@ -163,7 +163,7 @@ result = subprocess.run(
         "BatchMode=yes",
         "-o",
         "ConnectTimeout=15",
-        "vanilla",
+        "ACC-server",
         "python3",
         "-",
     ],

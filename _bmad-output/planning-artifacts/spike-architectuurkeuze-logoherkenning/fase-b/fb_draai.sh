@@ -4,7 +4,7 @@
 set -uo pipefail
 HIER="$(cd "$(dirname "$0")" && pwd)"; F=~/logo-meetset-20261018/ontwikkelmeting-20261028/fase-b; cd "$F"
 export PYTHONPATH="$HIER" PYTHONWARNINGS=ignore PY="$F/.venv/bin/python"
-export OPENROUTER_KEY="$(ssh vanilla 'C=$(docker ps --format "{{.Names}}" | grep "^ml-service-qsookwow8koko0kwg00g0cwk" | head -1); docker inspect $C --format "{{range .Config.Env}}{{println .}}{{end}}"' | sed -n 's/^GHS_REVIEW_API_KEY=//p')"
+export OPENROUTER_KEY="$(ssh ACC-server 'C=$(docker ps --format "{{.Names}}" | grep "^ml-service-<app-id>" | head -1); docker inspect $C --format "{{range .Config.Env}}{{println .}}{{end}}"' | sed -n 's/^GHS_REVIEW_API_KEY=//p')"
 test -n "$OPENROUTER_KEY" || { echo "geen sleutel"; exit 1; }
 mkdir -p log
 ( for run in 1 2; do env -u OPENROUTER_KEY $PY "$HIER/fb_k3c.py" $run > log/k3c-$run.log 2>&1; echo "k3c run $run klaar $(date -u +%T)"; done ) &

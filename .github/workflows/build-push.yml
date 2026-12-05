@@ -97,16 +97,26 @@ jobs:
   # job only moves branch acc-deploy to this commit; Coolify follows that branch
   # and deploys it on the GitHub push webhook, and docker-compose.acc.yml picks
   # both images by SOURCE_COMMIT (the commit Coolify checked out).
+  # The wait step first requires the test jobs of this commit to have succeeded.
   deploy-acc:
     if: github.ref == 'refs/heads/acc' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [build-app, build-ml]
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Wait for the test jobs of this commit
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: bash .github/scripts/wait-for-ci-tests.sh
 
       - name: Move acc-deploy to this commit
         env:

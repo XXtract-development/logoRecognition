@@ -11,20 +11,20 @@ so that een deploy van ~16 minuten naar ~1-2 minuten gaat en iteraties (kalibrat
 ## Feiten (geverifieerd 2026-06-07)
 
 - `.github/workflows/build-push.yml` bestaat en is **groen op elke acc-push**: bouwt en pusht `ghcr.io/xxtract-development/logo-recognition-app:{acc,sha}` en `-ml:{acc,sha}` — de CI-helft staat er al
-- De GHCR-packages zijn **private** → Vanilla heeft pull-auth nodig
+- De GHCR-packages zijn **private** → ACC-server heeft pull-auth nodig
 - Coolify deployt nu op de git-webhook en **bouwt lokaal** (compose `build:`-blokken) — vandaar de 16 min; webhook-timing racet bovendien met de Actions-build
 - `COOLIFY_TOKEN` + `COOLIFY_URL` staan in de team-secrets (`~/claude-team-config/secrets/.env`) — bruikbaar als GitHub-repo-secrets voor de deploy-trigger
 - Coolify ondersteunt géén build-server voor compose-apps (optie B vervalt, eerder vastgesteld)
-- **Vanilla heeft al een wérkende ghcr-login** (classic token, user xxtract, in de root-docker-config) — pull-auth bestaat dus al; least-privilege-rotatie is een apart, optioneel punt
+- **ACC-server heeft al een wérkende ghcr-login** (classic token, user xxtract, in de root-docker-config) — pull-auth bestaat dus al; least-privilege-rotatie is een apart, optioneel punt
 - Coolify gebruikt aantoonbaar `docker-compose.acc.yml` voor deze app (containerlabel-verificatie) · van de overige 6 workflows deployt/bouwt er géén op acc (alleen ci-cd.yml verspilt acc-test-compute — onderhoudspunt, buiten scope)
 - Imagegroottes: ml ≈ 6,4 GB, app ≈ 3,7 GB → de éérste GHCR-pull is zwaar; daarna host-layer-cache
 
 ## Ontwerpbeslissingen (te bevriezen ná adversarial review)
 
-1. **Bouwer blijft `build-push.yml`**, uitgebreid met: (a) **workflow-niveau** `concurrency: deploy-${{ github.ref }}` + `cancel-in-progress: true` (dekt óók de deploy-job — bevinding 6), (b) registry/GHA-layer-cache voor beide images, (c) **`docker/metadata-action@v5` + OCI-labels** op beide builds (🔴-bevinding 1: zonder labels is de image==commit-verificatie onhaalbaar), (d) een `deploy`-job ALLEEN voor `acc`, met `needs: [build-app, build-ml]`, die éérst de Coolify-env `LOGO_IMAGE_TAG` op de merge-SHA zet (API) en dán de deploy triggert (`POST $COOLIFY_URL/api/v1/deploy?uuid=qsookwow8koko0kwg00g0cwk`, Bearer uit repo-secrets, nooit in logs).
+1. **Bouwer blijft `build-push.yml`**, uitgebreid met: (a) **workflow-niveau** `concurrency: deploy-${{ github.ref }}` + `cancel-in-progress: true` (dekt óók de deploy-job — bevinding 6), (b) registry/GHA-layer-cache voor beide images, (c) **`docker/metadata-action@v5` + OCI-labels** op beide builds (🔴-bevinding 1: zonder labels is de image==commit-verificatie onhaalbaar), (d) een `deploy`-job ALLEEN voor `acc`, met `needs: [build-app, build-ml]`, die éérst de Coolify-env `LOGO_IMAGE_TAG` op de merge-SHA zet (API) en dán de deploy triggert (`POST $COOLIFY_URL/api/v1/deploy?uuid=<app-id>`, Bearer uit repo-secrets, nooit in logs).
 2. **`docker-compose.acc.yml` wordt pull-only mét SHA-pinning (bevinding 3-upgrade):** `image: ghcr.io/xxtract-development/logo-recognition-{app,ml}:${LOGO_IMAGE_TAG:-acc}` + `pull_policy: always`. Daarmee pullt élke deploy (ook handmatig via UI/MCP) exact de laatst gepinde merge-SHA — geen half-gepushte `:acc`-paren mogelijk. Runtime-gedrag (env_file, healthchecks, mounts, resources) ongewijzigd.
 3. **Coolify git-auto-deploy UIT** voor deze app: de Actions-trigger is voortaan de enige **geautomatiseerde** deploy-aanleiding (bevinding 4: UI/MCP-deploys blijven mogelijk en zijn door de SHA-pin veilig). Expliciete config-stap, gedocumenteerd en omkeerbaar.
-4. **GHCR-pull-auth op Vanilla**: de bestaande werkende ghcr-login wordt geverifieerd en hergebruikt (bevinding 2). Least-privilege-rotatie (token met uitsluitend pull-rechten op deze packages) is een gedocumenteerd opvolgpunt voor Friso — géén blocker; "fine-grained" wordt niet voorgeschreven (onbewezen voor org-packages). Docs reproduceren nooit docker-config-inhoud (bevinding 12).
+4. **GHCR-pull-auth op ACC-server**: de bestaande werkende ghcr-login wordt geverifieerd en hergebruikt (bevinding 2). Least-privilege-rotatie (token met uitsluitend pull-rechten op deze packages) is een gedocumenteerd opvolgpunt voor Friso — géén blocker; "fine-grained" wordt niet voorgeschreven (onbewezen voor org-packages). Docs reproduceren nooit docker-config-inhoud (bevinding 12).
 5. **Rollback-procedure**: rollback = `LOGO_IMAGE_TAG` op een eerdere **acc-merge-SHA** zetten (bevinding 9: zoals zichtbaar in de Actions-historie) + deploy. Procedure in `docs/04-deployment/` + eenmaal geoefend als AC.
 6. **`main`-branch**: images blijven gebouwd (bestaand gedrag), maar GEEN auto-deploy-trigger (alleen acc; prod-bouwstraat buiten scope).
 7. **Implementatie-volgorde (load-bearing, bevinding 8):** (i) workflow-uitbreiding mergen → images mét labels bestaan; (ii) compose pull-only + `LOGO_IMAGE_TAG`-env aanmaken in Coolify; (iii) git-auto-deploy uit; (iv) eerste pull-only deploy **mét expliciete bevestiging van Friso** (containers herstarten — vaste afspraak, bevinding 11; eerste pull haalt ~10 GB en mag traag zijn).
@@ -33,13 +33,13 @@ so that een deploy van ~16 minuten naar ~1-2 minuten gaat en iteraties (kalibrat
 
 1. **Keten zonder race:** Given een push naar `acc`, When de Actions-run klaar is, Then zijn beide images gepusht (`:acc` + `:sha`) én is daarná precies één Coolify-deploy getriggerd And deployt Coolify pull-only (geen lokale build in de deploy-log) And draait er na afloop aantoonbaar de image van diezélfde commit (image-label/digest-verificatie, niet alleen SOURCE_COMMIT).
 2. **Snelheid gemeten (bevinding 7):** Given de nieuwe keten ná de eerste pull (baseline mag >3 min — ~10 GB vers), When een no-op-commit gepusht wordt, Then is elke volgende Coolify-deploy-fase ≤ 3 minuten (gemeten) And wordt de totale keten push→live gerapporteerd (incl. cache-effect: tweede Actions-run aantoonbaar sneller).
-3. **Auth & secrets:** Given de private packages, When Vanilla pullt, Then slaagt dat via de bestaande (geverifieerde) registry-login And staan COOLIFY_TOKEN/COOLIFY_URL uitsluitend als GitHub-secrets (niet in code/logs) And is least-privilege-rotatie van de host-token als opvolgpunt gedocumenteerd (geen blocker).
+3. **Auth & secrets:** Given de private packages, When ACC-server pullt, Then slaagt dat via de bestaande (geverifieerde) registry-login And staan COOLIFY_TOKEN/COOLIFY_URL uitsluitend als GitHub-secrets (niet in code/logs) And is least-privilege-rotatie van de host-token als opvolgpunt gedocumenteerd (geen blocker).
 4. **Veiligheidsnet:** Given een falende image-build, When de Actions-run faalt, Then volgt er GEEN deploy (oude versie blijft draaien) And is de rollback-procedure gedocumenteerd én eenmaal daadwerkelijk geoefend (SHA-pin → redeploy → terug naar `:acc`).
 5. **Regressie:** Given de pull-only compose, When de deploy draait, Then blijven env-injectie (Coolify `.env`), healthchecks, Storage-Box-mounts en resource-limits identiek werken (post-deploy smoke: containers healthy + bestaand verificatieritueel).
 
 ## Expliciet buiten scope
 
-- Prod-bouwstraat (zelfde patroon, later besluit) · wijzigingen aan de Dockerfiles zelf · `concurrent_builds`-instelling Vanilla (UI-punt, bestaand) · de overige 6 workflows in `.github/workflows/` (opruimen = apart onderhoudspunt)
+- Prod-bouwstraat (zelfde patroon, later besluit) · wijzigingen aan de Dockerfiles zelf · `concurrent_builds`-instelling ACC-server (UI-punt, bestaand) · de overige 6 workflows in `.github/workflows/` (opruimen = apart onderhoudspunt)
 
 ## Dev Notes
 
@@ -50,7 +50,7 @@ so that een deploy van ~16 minuten naar ~1-2 minuten gaat en iteraties (kalibrat
 
 ### Referenties
 
-- `.github/workflows/build-push.yml` (bestaande bouwer) · `docker-compose.acc.yml` (71–122: build-blokken) · handover-besluit "optie A gekozen, optie B kan niet" · Coolify-app `qsookwow8koko0kwg00g0cwk`
+- `.github/workflows/build-push.yml` (bestaande bouwer) · `docker-compose.acc.yml` (71–122: build-blokken) · handover-besluit "optie A gekozen, optie B kan niet" · Coolify-app `<app-id>`
 
 ## Dev Agent Record
 

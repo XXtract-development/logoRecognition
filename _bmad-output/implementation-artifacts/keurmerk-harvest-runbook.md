@@ -1,13 +1,13 @@
 # Keurmerk-queue periodieke harvest — runbook (cron-gedreven)
 
 Doel: de review-queue periodiek bijvullen met schone gate-v2-kandidaten, batchgewijs richting alle
-~1857 GTINs. Draait 's nachts + CPU-getemperd (deelt de Vanilla-host met de live-API; een ongetemperde
+~1857 GTINs. Draait 's nachts + CPU-getemperd (deelt de ACC-server met de live-API; een ongetemperde
 harvest deed de frontend-health-check timeouten — 2026-06-15).
 
 ## Stappen (voer elke cron-firing uit)
 
 1. **Containers resolven** (namen wijzigen bij redeploy):
-   `ssh vanilla "docker ps --format '{{.Names}}' | grep -E 'ml-service-qsookwow8koko0kwg00g0cwk|app-qsookwow8koko0kwg00g0cwk'"`
+   `ssh ACC-server "docker ps --format '{{.Names}}' | grep -E 'ml-service-<app-id>|app-<app-id>'"`
    → `ML=ml-service-…`, `APP=app-…`.
 
 2. **State lezen** uit MinIO `keurmerk-harvest/state.json` (`{next_offset, batch, total_gtins}`), via
@@ -19,7 +19,7 @@ harvest deed de frontend-health-check timeouten — 2026-06-15).
      voeg ná `emb = np.asarray(await model_manager.generate_embedding(_to_pil(c)), np.float32)` toe:
      `from app.services.keurmerk_gate import keurmerk_probability, GATE_THRESHOLD` / `_kp = keurmerk_probability(emb)` /
      `if _kp is not None and _kp < GATE_THRESHOLD: continue`. Schrijf naar /tmp/assemble_gated.py.
-   - `scp /tmp/assemble_gated.py apps/ml-service/scripts/spike_region_proposer.py vanilla:/tmp/` →
+   - `scp /tmp/assemble_gated.py apps/ml-service/scripts/spike_region_proposer.py ACC-server:/tmp/` →
      `docker cp` beide naar `$ML:/tmp/`.
 
 4. **Sources bouwen** voor `GTINs[next_offset : next_offset+batch]` (gesorteerd, 1 pagina/GTIN, voorkeur

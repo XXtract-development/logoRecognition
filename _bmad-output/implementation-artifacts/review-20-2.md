@@ -20,7 +20,7 @@ severity_count:
 ## 1. Toetsing van de feitelijke beweringen
 
 Alle metingen hieronder zijn op 19 augustus 2026 zelf gedaan, op de ACC-omgeving
-(`ssh vanilla` + `docker exec` op de ml-service-container, alleen-lezen).
+(`ssh ACC-server` + `docker exec` op de ml-service-container, alleen-lezen).
 
 ### Wat klopt
 
@@ -81,12 +81,12 @@ onderzocht en een andere aanbeveling deed (zie H2) — ontbreekt in de bronverwi
 
 `VERIFIED`, drie routes:
 
-1. `ssh vanilla 'crontab -l'` → de enige oogstregel is
+1. `ssh ACC-server 'crontab -l'` → de enige oogstregel is
    `37 3 * * * /usr/local/bin/keurmerk-harvest.sh`, en dat script draait
    `python -m app.services.queue_harvest` — de **volume**-oogst.
 2. `grep -ci declared /var/log/keurmerk-harvest.log` → 0.
 3. Coolify-database: `SELECT name, command FROM scheduled_tasks WHERE command ILIKE '%harvest%'`
-   → geen rijen; ook geen geplande taak gekoppeld aan de applicatie `qsookwow8koko0kwg00g0cwk`.
+   → geen rijen; ook geen geplande taak gekoppeld aan de applicatie `<app-id>`.
 
 De belofte in de story ("vanzelf beoordeelbare kandidaten", "blijft dat doen") vereist twee
 periodieke dingen: de kaart opnieuw bouwen, en de oogst draaien. De spec regelt geen van beide.

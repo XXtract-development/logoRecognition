@@ -717,7 +717,7 @@ async function main(): Promise<void> {
   const allowShrink = process.argv.includes('--allow-shrink');
   const allowPartial = process.argv.includes('--allow-partial');
   const limit = getIndexLimit();
-  const envTag = catalogEnvTag(process.env.CATALOG_API_BASE || 'https://catalog.acc.xxtract.com');
+  const envTag = catalogEnvTag(process.env.CATALOG_API_BASE || 'https://catalog.unset.invalid');
 
   const { entries: universe, total: universeTotal, truncated } = await loadGtinUniverse(limit);
   /* eslint-disable no-console */

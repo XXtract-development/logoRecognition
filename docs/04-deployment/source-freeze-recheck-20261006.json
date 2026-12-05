@@ -6,7 +6,7 @@
   "expected_revision": "2c5bdab23c6d66f40183391a10bbb24ba1481601",
   "containers": [
     {
-      "name": "minio-qsookwow8koko0kwg00g0cwk-000642982280",
+      "name": "minio-<app-id>-000642982280",
       "running": true,
       "health": "healthy",
       "image": "minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e",
@@ -14,7 +14,7 @@
       "revision": null
     },
     {
-      "name": "redis-qsookwow8koko0kwg00g0cwk-000642978490",
+      "name": "redis-<app-id>-000642978490",
       "running": true,
       "health": "healthy",
       "image": "redis:7-alpine",
@@ -22,7 +22,7 @@
       "revision": null
     },
     {
-      "name": "app-qsookwow8koko0kwg00g0cwk-000642988740",
+      "name": "app-<app-id>-000642988740",
       "running": true,
       "health": "healthy",
       "image": "ghcr.io/xxtract-development/logo-recognition-app:2c5bdab23c6d66f40183391a10bbb24ba1481601",
@@ -31,7 +31,7 @@
       "repository_digest": "sha256:5416ce7ae7f9576bea3e67dd8041102a407d63372941bdeeefd95ba45bf54aef"
     },
     {
-      "name": "ml-service-qsookwow8koko0kwg00g0cwk-000642990661",
+      "name": "ml-service-<app-id>-000642990661",
       "running": true,
       "health": "healthy",
       "image": "ghcr.io/xxtract-development/logo-recognition-ml:2c5bdab23c6d66f40183391a10bbb24ba1481601",
@@ -237,7 +237,7 @@
       "expected_revision": "f247881863ac218690e1af93de1ac6141e77f8c7",
       "containers": [
         {
-          "name": "ml-service-qsookwow8koko0kwg00g0cwk-233155419337",
+          "name": "ml-service-<app-id>-233155419337",
           "running": true,
           "health": "healthy",
           "image": "ghcr.io/xxtract-development/logo-recognition-ml:f247881863ac218690e1af93de1ac6141e77f8c7",
@@ -247,7 +247,7 @@
           "matches_paired_release_digest": true
         },
         {
-          "name": "app-qsookwow8koko0kwg00g0cwk-233155416161",
+          "name": "app-<app-id>-233155416161",
           "running": true,
           "health": "healthy",
           "image": "ghcr.io/xxtract-development/logo-recognition-app:f247881863ac218690e1af93de1ac6141e77f8c7",
@@ -257,7 +257,7 @@
           "matches_paired_release_digest": true
         },
         {
-          "name": "minio-qsookwow8koko0kwg00g0cwk-233155405439",
+          "name": "minio-<app-id>-233155405439",
           "running": true,
           "health": "healthy",
           "image": "minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e",
@@ -265,7 +265,7 @@
           "revision": null
         },
         {
-          "name": "redis-qsookwow8koko0kwg00g0cwk-233155397784",
+          "name": "redis-<app-id>-233155397784",
           "running": true,
           "health": "healthy",
           "image": "redis:7-alpine",

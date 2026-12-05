@@ -13,7 +13,7 @@
 | Ticket           | N/A (go-live-bevinding, aansluitend op Story 19.5) |
 | Date opened      | 2026-07-06 |
 | Status           | Active |
-| System           | ACC (Vanilla), image `8a8289a`, ml-service container; Route A (media/catalog van prod .stage) |
+| System           | ACC (ACC-server), image `8a8289a`, ml-service container; Route A (media/catalog van prod .stage) |
 | Evidence sources | ml-service docker-logs (run 11:55–11:56Z), app-log (sampler), broncode ml-service + api |
 
 ## Problem Statement

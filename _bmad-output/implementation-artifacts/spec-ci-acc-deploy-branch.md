@@ -68,7 +68,7 @@ Route-poort (02-11): intent gaps — geen (keuzes vastgelegd door Friso in SPEC 
 
 Checkpoint 1: geen open vragen; ~1400 tokens. Goedkeuring "approve and continue" volgt uit de orchestrator-briefing (Friso koos route 1 op 02-11 en droeg op de keten door te lopen tot een PR).
 
-Bouw (subagent a01b9f3b): script, workflow, compose, runbook. Nagekomen gat, zelf gedicht: de app leest `LOGO_IMAGE_TAG` vóór `SOURCE_COMMIT` als codeversie (`apps/api/src/services/pipeline/logo-scan-flow.ts` `codeVersion()`); runbook en `.env.example` zeggen nu dat de Coolify-env weg moet (instelling voor Friso). Containernamen `app-qsoo…`/`ml-service-qsoo…` en `.env`-pad op Vanilla gemeten 02-11. `deploy-coolify.yml` (main/staging, Coolify-webhook-URLs) valt buiten deze route en blijft ongemoeid.
+Bouw (subagent a01b9f3b): script, workflow, compose, runbook. Nagekomen gat, zelf gedicht: de app leest `LOGO_IMAGE_TAG` vóór `SOURCE_COMMIT` als codeversie (`apps/api/src/services/pipeline/logo-scan-flow.ts` `codeVersion()`); runbook en `.env.example` zeggen nu dat de Coolify-env weg moet (instelling voor Friso). Containernamen `app-qsoo…`/`ml-service-qsoo…` en `.env`-pad op ACC-server gemeten 02-11. `deploy-coolify.yml` (main/staging, Coolify-webhook-URLs) valt buiten deze route en blijft ongemoeid.
 
 Review-patches (zelfde subagent a01b9f3b, na triage): compose `LOGO_IMAGE_TAG=` in de app-service, aangescherpte tests (+1), runbook-grenzen, commentaar `codeVersion()`. Verificatie 02-11: `python3 -m unittest discover -s .github/tests -v` → 35/35 OK (geen skips); actionlint `build-push.yml` → 0; shellcheck script → 0; `npx vitest run src/__tests__/routes/logo-scans-dedupe.test.ts` (apps/api) → 41/41.
 

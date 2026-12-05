@@ -1,6 +1,6 @@
 # Story 12.10 — DRY-RUN van de field_type/gs1_field-backfill (ACC, read-only)
 
-Datum: 2026-07-13 · **read-only op ACC** (`SELECT` op `reference_logos`, geen writes). **0 writes / dry-run.** Peil: actieve referenties ná de 12.9-labelcorrectie (= **223** actief). DB `logo_recognition` (Cherry), ml-container base-image-tag `cb550ed`.
+Datum: 2026-07-13 · **read-only op ACC** (`SELECT` op `reference_logos`, geen writes). **0 writes / dry-run.** Peil: actieve referenties ná de 12.9-labelcorrectie (= **223** actief). DB `logo_recognition` (ACC-DB-server), ml-container base-image-tag `cb550ed`.
 
 **Methode: fallback (faithful equivalent), niet het TS-script.** Het echte `backfill-reference-logo-field-type.ts` (branch `epic-12-12.10`) vereist een gecompileerde branch-api + Prisma-client in de api-container (fragiel). In plaats daarvan is de mapping-logica 1-op-1 gereproduceerd: de vier codelijsten + de overlap-set zijn **programmatisch en verbatim** uit `services/field-type-mapping.ts` geëxtraheerd (geen transcriptie), en de pure `classifyCode`/`planBackfill`-logica is exact nagebouwd op een read-only `SELECT ... WHERE active=true`. Uitkomsten zijn dus identiek aan wat het script zou tonen.
 

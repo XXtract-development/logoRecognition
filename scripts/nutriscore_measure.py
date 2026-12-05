@@ -22,7 +22,8 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 LETTERS = "ABCDE"
-BASE = "https://logo-detection.acc.xxtract.com"
+# Leeg of niet gezet = lokaal; LOGO_BASE_URL wijst naar de omgeving die gemeten wordt.
+BASE = (os.environ.get("LOGO_BASE_URL") or "http://localhost:8010").rstrip("/")
 SCANS = "/api/v1/pipeline/logo-scans"
 MAX_BYTES = 9_500_000  # endpoint-limiet is 10 MB
 JPEG_QUALITIES = (95, 90, 85, 80, 75, 70, 65, 60)

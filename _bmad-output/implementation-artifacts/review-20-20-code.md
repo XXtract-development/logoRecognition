@@ -192,13 +192,13 @@ lege kaart als storing (eigen status, teller ongemoeid), niet als een kaart van 
 `VERIFIED` in beide scripts: geen omleiding, geen logbestand. Blokkeert de krimpbescherming, dan
 verdwijnt die melding in de stdout van cron; hetzelfde geldt voor `status: locked` en
 `checks_unavailable`. AC6 wil dat de krimp "gemeld" wordt en AC8 dat een geweigerde run "stopt met
-een melding" — zonder logbestemming is dat op `vanilla` geen melding maar een geluidloze
+een melding" — zonder logbestemming is dat op `ACC-server` geen melding maar een geluidloze
 mislukking. Voeg `>> /var/log/… 2>&1` toe, of laat het script een niet-nul exitcode met een
 duidelijke regel produceren die de cron-mail haalt.
 
 **M5 — De AC7-toetsen toetsen een markdownbestand, niet de aandrijving.**
 `VERIFIED`. De hele `AC7`-beschrijving in `build-declared-harvest-map.test.ts` leest
-`20-20-aandrijving.md` en controleert of daar `36000`, `1000`, `vanilla` en
+`20-20-aandrijving.md` en controleert of daar `36000`, `1000`, `ACC-server` en
 `build-declared-harvest-map` in voorkomen, plus of de twee `.sh`-bestanden bestáán (`existsSync`).
 Er wordt niet gekeken of een script een shebang heeft, uitvoerbaar is, of een commando bevat dat
 in het beeld bestaat. Dit is het patroon waar dit dossier al twee keer op is gestruikeld: de toets
@@ -311,7 +311,7 @@ denkt dat het aantal rijen het aantal levende paren is.
    (M2).
 7. Geef een onleesbare kaart een eigen status en laat de teller met rust in plaats van hem via
    `map_pairs = 0` te wissen; `status: "complete"` is daar de verkeerde melding (M3).
-8. Geef beide startscripts een logbestemming, zodat de meldingen uit AC6 en AC8 op `vanilla`
+8. Geef beide startscripts een logbestemming, zodat de meldingen uit AC6 en AC8 op `ACC-server`
    ergens aankomen (M4).
 9. Vervang de tekstvergelijkende AC7-toetsen door minstens één toets die het commando uit het
    script tegen de werkelijke beschikbaarheid legt (M5).
@@ -326,7 +326,7 @@ uitkomstwaarde voor "item bestond al"), L3 (hoofdletteraanname vastleggen of weg
 ## Wat NIET geverifieerd is
 
 - **Niets is tegen een echte omgeving gedraaid.** Geen database, geen MinIO, geen container op
-  `vanilla`, geen migratie. De uitspraken over het productiebeeld komen uit `Dockerfile`,
+  `ACC-server`, geen migratie. De uitspraken over het productiebeeld komen uit `Dockerfile`,
   `.github/workflows/build-push.yml` en `apps/api/tsconfig.json`, niet uit een `docker exec`.
 - **Of de tabel `declared_harvest_checks` op acceptatie al bestaat** is niet gemeten — de review
   las alleen dat de migratie in de repository staat en dat niets haar automatisch toepast.

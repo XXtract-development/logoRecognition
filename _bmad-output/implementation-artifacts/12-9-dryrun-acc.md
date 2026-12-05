@@ -1,6 +1,6 @@
 # Story 12.9 — DRY-RUN van het NutriScore-labelcorrectiescript (ACC, read-only)
 
-Datum: 2026-07-13 · **read-only op ACC** (dry-run zónder `--apply`, plus `--verify` + een onafhankelijke SELECT-voor-verificatie). **0 writes.** Branch-script: `epic-12-12.9` worktree, `apps/ml-service/scripts/correct_nutriscore_labels.py`. Gedraaid in een wegwerp-container (`docker run --rm`, netns gedeeld met de gedeployde ml-container), base-image-tag `6bf5fad`. DB `logo_recognition` (Cherry).
+Datum: 2026-07-13 · **read-only op ACC** (dry-run zónder `--apply`, plus `--verify` + een onafhankelijke SELECT-voor-verificatie). **0 writes.** Branch-script: `epic-12-12.9` worktree, `apps/ml-service/scripts/correct_nutriscore_labels.py`. Gedraaid in een wegwerp-container (`docker run --rm`, netns gedeeld met de gedeployde ml-container), base-image-tag `6bf5fad`. DB `logo_recognition` (ACC-DB-server).
 
 **Verdict: dry-run correct, begintoestand klopt volledig met het verdict.** 18 refs staan nu daadwerkelijk `active=true`, A13 staat nu op `NUTRISCORE_A`, 0 gold-set-rijen betrokken, projectie na `--apply` = **A8 / B3 / C0 / D1 / E7**. Geen enkele mutatie uitgevoerd.
 

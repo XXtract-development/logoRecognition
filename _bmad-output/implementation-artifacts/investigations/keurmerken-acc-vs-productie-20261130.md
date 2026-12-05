@@ -18,11 +18,11 @@ vraag: Welke keurmerken herkent ACC die productie nog niet herkent, en wat vraag
 
 | | Productie | ACC |
 |---|---|---|
-| Coolify-resource | `f048gs04scoksggw0okw4oo0` (Banana) | `qsookwow8koko0kwg00g0cwk` (Vanilla) |
+| Coolify-resource | `<app-id>` (PROD-server) | `<app-id>` (ACC-server) |
 | Appversie | `da38b144` (in de lucht sinds ±27-11) | `72110ed` |
 | Code-verschil | — | alleen configuratie: #44 zet de releasecommit en image-digests vast, #42 en #43 zijn instellingen. Geen herkenningscode |
 
-VERIFIED (30-11, ±10:50 UTC): `docker ps` op `banana` en `vanilla` toont de image-tags hierboven.
+VERIFIED (30-11, ±10:50 UTC): `docker ps` op `PROD-server` en `ACC-server` toont de image-tags hierboven.
 VERIFIED: `git log origin/acc..origin/acc-deploy` geeft alleen #42, #43 en #44.
 INFERENCE: #43 (eigen sleutelinstellingen voor de letterlezer) zit al in `da38b144`, dus productie en
 ACC draaien dezelfde herkenningscode.
@@ -60,7 +60,7 @@ productie zijn 4 velden gevuld:
 ## Hoe gemeten (herbruikbaar)
 
 Alle queries draaien alleen-lezen: op productie met `psql`, op ACC in een `READ ONLY` transactie via
-`run_sql.py` (psycopg2 in de ml-service-container, omdat de ACC-database op Cherry staat zonder
+`run_sql.py` (psycopg2 in de ml-service-container, omdat de ACC-database op ACC-DB-server staat zonder
 docker). De bestanden staan in [keurmerken-acc-vs-productie-20261130/](keurmerken-acc-vs-productie-20261130/).
 
 ```sql
@@ -78,15 +78,15 @@ SELECT t3777_code, variant_label, active, storage_path FROM reference_logos ORDE
 
 ```bash
 # productie
-ssh banana "docker exec -i f048gs04scoksggw0okw4oo0-postgres-1 sh -c 'psql -U \$POSTGRES_USER -d logo_recognition_production -A -F\"|\" -P footer=off'" < per_code.sql
+ssh PROD-server "docker exec -i <app-id>-postgres-1 sh -c 'psql -U \$POSTGRES_USER -d logo_recognition_production -A -F\"|\" -P footer=off'" < per_code.sql
 # ACC (alleen-lezen transactie)
-ssh vanilla "docker exec -i ml-service-qsookwow8koko0kwg00g0cwk-160848117339 python -c \"<inhoud run_sql.py>\"" < per_code.sql
+ssh ACC-server "docker exec -i ml-service-<app-id>-160848117339 python -c \"<inhoud run_sql.py>\"" < per_code.sql
 ```
 
 ## Waar "nieuwe keurmerken" dan wel zitten (INFERENCE, nog niet gemeten)
 
 - **Nutri-Score-letterlezer: staat al aan op productie.** Die herkent geen nieuw keurmerk, maar leest
-  de letter beter. VERIFIED 30-11: `printenv LOGO_SCAN_ROUTE` in `f048gs04scoksggw0okw4oo0-app-1` geeft
+  de letter beter. VERIFIED 30-11: `printenv LOGO_SCAN_ROUTE` in `<app-id>-app-1` geeft
   `k4aa`. De notitie "Productie: uit" in `docs/04-deployment/logo-scan-route-k4aa.md` (25-11) is dus
   achterhaald.
 - **Proef met het getrainde model** (roadmapstap 3, tak `spike/proef-ronde9`): die staat niet op ACC

@@ -10,7 +10,7 @@ De echte `database.dump` is de oorspronkelijke geslaagde volledige schema-export
 
 ## Nieuwe PostgreSQL-doelcontainer
 
-Kopieer scripts en het privé overdrachtspakket naar een afgeschermde map op Banana. Gebruik onderstaande opdracht nadat de coördinator de exacte nieuwe PostgreSQL-container heeft gekozen. De shellvariabelen benoemen alleen paden, het nieuwe resourcenaam en de gekozen container; geen wachtwoorden.
+Kopieer scripts en het privé overdrachtspakket naar een afgeschermde map op PROD-server. Gebruik onderstaande opdracht nadat de coördinator de exacte nieuwe PostgreSQL-container heeft gekozen. De shellvariabelen benoemen alleen paden, het nieuwe resourcenaam en de gekozen container; geen wachtwoorden.
 
 ```sh
 python3 "$logo_release_root/scripts/deployment/production/transfer-target-database.py" \

@@ -25,8 +25,8 @@ Run 1 had **geen enkele** status-0-fout. De 25 fouten van run 1 zijn 11× HTTP 4
 ## Case Info
 
 - **Trigger:** verzoek van de orchestrator, zie frontmatter.
-- **Omgeving:** ACC, Coolify-app `qsookwow8koko0kwg00g0cwk` op `vanilla`; meetclient `scripts/nutriscore_measure.py` op de Mac van Friso.
-- **Methode:** client-code lezen, foutbestanden en antwoordbestanden van beide runs (mtime), ml-service-log die tijdens de runs is bewaard, `logo_scans`-tabel (alleen-lezen), kernel- en dockerjournaal op vanilla, Traefik-log, macOS-energielog (`pmset -g log`).
+- **Omgeving:** ACC, Coolify-app `<app-id>` op `ACC-server`; meetclient `scripts/nutriscore_measure.py` op de Mac van Friso.
+- **Methode:** client-code lezen, foutbestanden en antwoordbestanden van beide runs (mtime), ml-service-log die tijdens de runs is bewaard, `logo_scans`-tabel (alleen-lezen), kernel- en dockerjournaal op ACC-server, Traefik-log, macOS-energielog (`pmset -g log`).
 - **Schrijfacties:** geen. Alle databasequeries draaiden met `default_transaction_read_only=on`. Geen herstart, geen deploy, geen config.
 
 ## Evidence Inventory
@@ -44,7 +44,7 @@ Run 1 had **geen enkele** status-0-fout. De 25 fouten van run 1 zijn 11× HTTP 4
 | E9 | macOS-energielog | `pmset -g log \| grep -E "^2026-11-30 (1[4-9]\|20):" \| grep -E " (Sleep\|Wake\|DarkWake) "` | 17:07:11 CET slaap ("Clamshell Sleep", batterij). DarkWakes om 17:13:06, 17:13:34, 17:22:35, 17:38:34, 17:53:46, 18:08:52, 18:10:28, 18:10:58, 18:12:44, 18:16:00, 18:35:34, 18:51:40 CET. Volledig wakker 18:56:00 CET (USB-C-lader). Tussen 14:36 en 17:07 CET geen slaap. |
 | E10 | Beelden van de 8 status-0-etiketten | `shasum -a 256` van het verstuurde beeld; daarna Q3 op `image_hash` | `fce18f22…` toegelaten 16:06:40 **én** 16:07:06; `ed008238…` 16:06:59; `4cf94e7c…` 16:53:48. Alle vier `done`. De andere 5 status-0-beelden: geen toelating vóór de retry van 18:32. |
 | E11 | Antwoordbestanden run 2 | `grep -l -E "9c76d95e\|84c18657\|a7e3c246\|ead15ab3" *.json` | Geen enkel antwoordbestand bevat deze vier scanId's: ACC rondde ze af, de client heeft ze nooit opgehaald. |
-| E12 | Kernel-journaal vanilla | `journalctl -k --since "2026-11-30 14:30" --until "2026-11-30 20:00"` | 1723 regels, alleen veth/bridge-meldingen; **geen OOM**. Tweede route: `journalctl --since … \| grep -ci oom` → 0; `dmesg \| grep -i oom` → niets. |
+| E12 | Kernel-journaal ACC-server | `journalctl -k --since "2026-11-30 14:30" --until "2026-11-30 20:00"` | 1723 regels, alleen veth/bridge-meldingen; **geen OOM**. Tweede route: `journalctl --since … \| grep -ci oom` → 0; `dmesg \| grep -i oom` → niets. |
 | E13 | Docker-daemonjournaal | `journalctl -u docker -u containerd --since "2026-11-30 14:30" --until "2026-11-30 22:00" \| grep -iE "oom\|qsookwow"` | Geen OOM, geen melding over de logo-containers. |
 | E14 | Containers nu | `docker inspect` op de 4 containers | Opnieuw aangemaakt om 20:51:43Z (deploy); restart-teller dus niet bruikbaar voor de runs. Alle vier `network_mode: host`. App-logs staan niet op een volume (`/app/logs` in de container) → logs van vóór 20:51Z zijn weg. |
 | E15 | `docker events` | `docker events --since 2026-11-01 --until now \| wc -l` | Slechts 245 events in het geheugen, vanaf ±21:20Z: geschiedenis van de runs is niet beschikbaar. |
@@ -53,7 +53,7 @@ Run 1 had **geen enkele** status-0-fout. De 25 fouten van run 1 zijn 11× HTTP 4
 | E18 | Tussenstand run 2 | aantal bestanden met mtime ≤ 18:19:30Z | 241 antwoorden + 17 fouten. |
 | E19 | App-code toelating | `apps/api/src/services/pipeline/logo-scan-flow.ts` r. 150–240 | Toelating met eigen deadline (3 s → 503 `BUSY`), wachtrijplafond `LOGO_SCAN_MAX_QUEUED` (20), worker-concurrency `LOGO_SCAN_CONCURRENCY` (standaard 2). Een server die onder druk staat geeft dus 503, geen hangend verzoek. |
 
-### Herbruikbare queries (database `logo_recognition` op 10.0.0.6, via `psql` op vanilla met de `DATABASE_URL` uit de app-container, alleen-lezen)
+### Herbruikbare queries (database `logo_recognition` op <intern-ip>, via `psql` op ACC-server met de `DATABASE_URL` uit de app-container, alleen-lezen)
 
 ```sql
 -- Q1: toelatingen per minuut in run 2
@@ -93,7 +93,7 @@ GROUP BY 1,2,3 ORDER BY 1,2,3;
 3. VERIFIED: de zes toelatingsgaten van 905–1052 s in run 2 vallen precies tussen de DarkWakes, en elk gat eindigt 1–3 s ná een DarkWake met precies twee toelatingen (16:22:48 ×2, 16:38:35/38, 16:53:48/51, 17:08:55/57, 17:35:37/38, 17:51:42/43) (E7, E8, E9). Normaal verkeer hervat om 17:56:03Z, 3 s na de volledige wake van 17:56:00Z.
 4. VERIFIED: tijdens die gaten deed de ml-service niets behalve health-checks (E6), en kwamen er geen verzoeken binnen bij de app (E7). Elk verzoek dat wél binnenkwam werd direct verwerkt en afgerond.
 5. VERIFIED: ACC rondde 4 scans af die de client nooit ophaalde (E10, E11): `fce18f22` (2×), `ed008238`, `4cf94e7c`. Dat verklaart de 4 kostenregels "zonder antwoord" in run 2 (332 `done` tegen 328 antwoorden, Q4).
-6. VERIFIED: geen OOM op vanilla tijdens de runs, via kernel-journaal, volledig journaal en `dmesg` (E12, E13).
+6. VERIFIED: geen OOM op ACC-server tijdens de runs, via kernel-journaal, volledig journaal en `dmesg` (E12, E13).
 7. VERIFIED: de klokvraag. "run2 klaar 18:32Z" is UTC en klopt (E4). "241 antwoorden + 17 fouten om 19:19" is **CET**: om 18:19:30Z stonden er 241 antwoorden en 17 foutbestanden (E18).
 8. VERIFIED: de 11 HTTP-400's zijn in beide runs dezelfde 11 etiketten, en de 4 `invalid_image`-scans ook (E2, E3, E17). Dat is beeldafhankelijk, niet lastafhankelijk.
 

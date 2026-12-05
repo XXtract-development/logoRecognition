@@ -1,6 +1,6 @@
 # Story 12.9 — `--apply` van de NutriScore-labelcorrectie op ACC (uitgevoerd)
 
-Datum: 2026-07-13 · **Goedgekeurde ACC-write** (Friso gaf expliciete toestemming), daarna strikt read-only na-verificatie. Branch-script `epic-12-12.9` `apps/ml-service/scripts/correct_nutriscore_labels.py`, gedraaid met `--apply` in een wegwerp-container (`docker run --rm`, netns gedeeld met de gedeployde ml-container), base-image-tag `6bf5fad`. DB `logo_recognition` (Cherry).
+Datum: 2026-07-13 · **Goedgekeurde ACC-write** (Friso gaf expliciete toestemming), daarna strikt read-only na-verificatie. Branch-script `epic-12-12.9` `apps/ml-service/scripts/correct_nutriscore_labels.py`, gedraaid met `--apply` in een wegwerp-container (`docker run --rm`, netns gedeeld met de gedeployde ml-container), base-image-tag `6bf5fad`. DB `logo_recognition` (ACC-DB-server).
 
 **Verdict: GESLAAGD.** 18 refs gedeactiveerd + 1 herlabel (A13 → NUTRISCORE_E). Na-tellingen (onafhankelijke SELECT): **A=8, B=3, C=0, D=1, E=7**. A13 staat nu op NUTRISCORE_E (active). Idempotentie herbevestigd (tweede `--apply` = 0 mutaties). Geen gold-set-mutatie, geen deploy, geen container-restart.
 

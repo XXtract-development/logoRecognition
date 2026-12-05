@@ -48,7 +48,7 @@ previous_findings: 3 high (2 opgelost, 1 deels) · 7 medium (3 opgelost, 3 deels
 | **L1** 7a stopt niet "onmiddellijk" | | **niet opgelost** | `:554-556` ongewijzigd. |
 | **L2** `withBudget` labelt een rejection als `timeout` | | **niet opgelost** (licht verergerd) | `:387-401` ongewijzigd; rejections worden nu bovendien als "transiënt" geretried (`:486`). |
 | **L3** `catalogEnvTag` fragiel bij IP/poort/prod-host | | **niet opgelost** | `:444-453` ongewijzigd; het gedrag is nu wel vastgelegd in tests. |
-| **L4** default-base gedupliceerd in `main()` | | **niet opgelost** | `:686` `'https://catalog.acc.xxtract.com'` nog steeds gedupliceerd, zonder de trailing-slash-normalisatie van `readEnv()`. |
+| **L4** default-base gedupliceerd in `main()` | | **niet opgelost** | `:686` `'https://catalog.acc.example.com'` nog steeds gedupliceerd, zonder de trailing-slash-normalisatie van `readEnv()`. |
 | **L5** `downloadTrainingObject` → `null` bij zowel ontbreken als leesfout | | **niet opgelost** | `:616-630` ongewijzigd. |
 | **L6** usage-docblock noemt de nieuwe vlaggen/env-knoppen niet | | **niet opgelost** (zie N6) | `:13-16` ongewijzigd; `KEURMERK_INDEX_RETRIES` is er als zevende ongedocumenteerde knop bijgekomen. |
 | **L7** voortgangsregel toont 5 van de 8 redenen | | **niet opgelost** | `:502-506` ongewijzigd (`printPlan` `:648-655` toont wél alle acht). |

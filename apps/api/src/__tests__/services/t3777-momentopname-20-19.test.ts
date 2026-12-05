@@ -73,7 +73,7 @@ beforeEach(() => {
   redisSetex.mockClear();
   resetSnapshotStats();
   process.env.CATALOG_API_KEY = 'test-key';
-  process.env.CATALOG_API_BASE = 'https://catalog.acc.xxtract.com';
+  process.env.CATALOG_API_BASE = 'https://catalog.acc.example.com';
   process.env.T3777_TARGET_MARKET = TM;
   catalogGeenBestand();
 });

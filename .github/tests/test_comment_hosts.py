@@ -105,6 +105,7 @@ EXCEPTIONS = {
     "docker-compose.prod.yml": "mount path is a value Compose needs",
     ".github/tests/fixtures/acc-minio-service.yml": "mirrors the ACC compose service",
     "scripts/deployment/production/": "production tooling checks exact production values",
+    "apps/ml-service/app/assets/ghs/specialist/model.json": "released artifact: its checksum is the model's identity",
 }
 SKIPPED = {"pnpm-lock.yaml"}
 

@@ -86,9 +86,9 @@ designs) — daarna de identieke iter1-kop trainen en top-1 op deze verdict-set 
 
 ## Reproductie
 ```bash
-ML=$(ssh vanilla "docker ps --format '{{.Names}}' | grep '^ml-service-qsookwow'")
+ML=$(ssh ACC-server "docker ps --format '{{.Names}}' | grep '^ml-service-qsookwow'")
 # verdict JSON uit de DB:
 #   SELECT DISTINCT label, crop_path FROM training_data WHERE active=true AND crop_path IS NOT NULL
-ssh vanilla "docker cp /tmp/spike_iter2_baseline.py $ML:/app/scripts/ && docker cp /tmp/verdict-78.json $ML:/tmp/"
-ssh vanilla "docker exec $ML /opt/venv/bin/python /app/scripts/spike_iter2_baseline.py --verdict /tmp/verdict-78.json --out /tmp/iter2-baseline.json"
+ssh ACC-server "docker cp /tmp/spike_iter2_baseline.py $ML:/app/scripts/ && docker cp /tmp/verdict-78.json $ML:/tmp/"
+ssh ACC-server "docker exec $ML /opt/venv/bin/python /app/scripts/spike_iter2_baseline.py --verdict /tmp/verdict-78.json --out /tmp/iter2-baseline.json"
 ```

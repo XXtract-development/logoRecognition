@@ -65,7 +65,7 @@ Aparte beheerde werkmap gekozen wegens eerdere onverwerkte onderzoeksbestanden e
 | Finding | Verdict | Evidence | Route / resolution |
 |---|---|---|---|
 | B1 | high | Login bereikt authQuery/getAuthPool; AUTH_DATABASE_URL ontbreekt. | patch: auth/media contract |
-| B2 | high | MediaServerClient valt daadwerkelijk terug op media.acc.xxtract.com. | patch: auth/media contract |
+| B2 | high | MediaServerClient valt daadwerkelijk terug op media.acc.example.com. | patch: auth/media contract |
 | B3 | high | Compose gebruikt lokaal named volume terwijl guide Storage Box voorschrijft. | patch: storage binding |
 | B4 | high | Hostnamevalidator accepteert bestaande live route; router gebruikt deze meteen. | patch: verification hostname |
 | B5 | high | Compose geeft shellomgeving voorrang; validator controleert alleen bestand. | patch: effective environment |

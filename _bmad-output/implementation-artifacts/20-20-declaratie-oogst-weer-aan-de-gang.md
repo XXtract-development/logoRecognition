@@ -237,7 +237,7 @@ en is alle kennis over "al nagekeken" verdwenen.
 ### Deel B — ná toestemming, niet onderdeel van de bouw
 
 11. **Permission-gated.** Het schrijven van de kaart, het terugzetten van de teller, de
-    inhaal-oogstrun **en het plaatsen van de periodieke start op `vanilla`** schrijven alle vier op
+    inhaal-oogstrun **en het plaatsen van de periodieke start op `ACC-server`** schrijven alle vier op
     acceptatie en wachten op expliciete toestemming van Friso. Dat laatste hoorde er in versie 1
     niet bij, terwijl een cron-regel plaatsen net zo goed een wijziging op die machine is. De **droogloop** mag wel — die schrijft niets.
 
@@ -295,7 +295,7 @@ en is alle kennis over "al nagekeken" verdwenen.
 - [Source: apps/api/scripts/backfill-gln-from-tradeitems.ts, apps/ml-service/scripts/correct_nutriscore_labels.py — precedent voor dry-run-als-standaard]
 - [Source: _bmad-output/planning-artifacts/research/oogst-voorraad-2026-08-18.md — onderzoek dat dezelfde stilstand al analyseerde]
 - [Source: _bmad-output/implementation-artifacts/20-19-declaraties-uit-de-tradeitem-database.md — de story die de index liet groeien]
-- [Source: `/usr/local/bin/keurmerk-harvest.sh` op vanilla — de enige planning, en hij start de volume-oogst]
+- [Source: `/usr/local/bin/keurmerk-harvest.sh` op ACC-server — de enige planning, en hij start de volume-oogst]
 
 ## Aandachtspunt voor een eigen story: de suites zijn belastinggevoelig
 
@@ -462,7 +462,7 @@ in een scope-veld, en daarmee juist de verwarring introduceren die hij moest weg
   op een ontbrekende tabel strandt geen slot achterlaat.
 
   Deel B (AC11, AC12) is niet uitgevoerd: geen kaart geschreven, geen teller teruggezet, geen
-  inhaalronde gedraaid en geen planning op `vanilla` geplaatst.
+  inhaalronde gedraaid en geen planning op `ACC-server` geplaatst.
 - 2026-08-19: **Versie 2** na `review-20-20.md` (FAIL, 4 hoog / 10 middel / 4 laag). Alle dertien
   punten verwerkt. Twee daarvan veranderden de story wezenlijk:
 

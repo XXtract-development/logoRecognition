@@ -28,7 +28,7 @@ benchmarks alleen.
    embedden; nearest-reference-evaluatie (leave-one-GTIN-out): top-1-accuracy,
    recall@4, same-code vs cross-code similarity-verdeling (drempel-scheiding),
    gate-scheidbaarheid (AUC op positieven vs hard-negatives), en p50/p95-latency
-   per crop op de vanilla-host (getemperd).
+   per crop op de ACC-server (getemperd).
 3. **Baseline**: identiek protocol met de huidige efficientnet_b0-embeddings.
 4. **Verdict**: winnaar + aanbevolen drempels-range + go/no-go voor de
    schaduwfase (aparte story: model_version-kolom, HNSW, gate-hertraining,
@@ -49,7 +49,7 @@ benchmarks alleen.
 - Modellen: SigLIP2-B/16 (Apache-2.0), CLIP ViT-B/16 (MIT; OFF-benchmark-winnaar
   in de B-klasse), DINOv3-ViT-S/16 (snelheids-alternatief). ONNX-export via
   transformers/optimum indien geen kant-en-klare export; int8 dynamic quant
-  via onnxruntime. Downloads en runs op de vanilla-host (disk checken; modellen
+  via onnxruntime. Downloads en runs op de ACC-server (disk checken; modellen
   ~350-700 MB elk).
 - Latency-meting met OMP/MKL=3 (gedeelde host) én met 1 thread (worker-profiel).
 - Hergebruik meet-aanpak van 12.21-probes (leave-one-GTIN-out; declaratie/labels

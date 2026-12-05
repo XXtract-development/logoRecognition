@@ -5,7 +5,7 @@ Datum: 2026-06-07 · Opsteller: Mary (BA) · Beslisser: Friso (PO)
 > **BESLOTEN 2026-06-07: OPTIE A (akkoord Friso).** Uitvoering gestart dezelfde dag:
 > - Corpus: 41.717 bestanden / 12.526 GTIN's (74% jpg, 24% pdf, 1,6% png) — bron: media-DB-query (fileSize-kolom is volledig NULL; omvang via schijfmeting: totale Xmedia-boom 282 GB; artwork-subset definitief gemeten: **163,3 GB / 83.703 fysieke bestanden** — meerdere resolutie-varianten per DB-record)
 > - Schijfruimte ACC: ruim voldoende — Storage Box 906 GB vrij vs. worst-case ±2×282 GB voor bron+cache
-> - Route: Banana en Vanilla mounten DEZELFDE Hetzner Storage Box → rsync op Banana van `/media/Xmedia/{gln}/PACKAGING_ARTWORK` naar `/mnt/storagebox-home/acc/TXmedia/` (≡ Vanilla `/mnt/storagebox/TXmedia`, de bron van de ACC-mediaserver). Artwork-only, structuurbehoudend, géén --delete; nohup + log `/tmp/artwork-sync.log` op Banana
+> - Route: PROD-server en ACC-server mounten DEZELFDE Hetzner Storage Box → rsync op PROD-server van `/media/Xmedia/{gln}/PACKAGING_ARTWORK` naar `/mnt/<storage>/acc/TXmedia/` (≡ ACC-server `/mnt/<storage>/TXmedia`, de bron van de ACC-mediaserver). Artwork-only, structuurbehoudend, géén --delete; nohup + log `/tmp/artwork-sync.log` op PROD-server
 
 ## Feiten
 
@@ -38,7 +38,7 @@ logoRecognition (of alleen de detectieketen) deployen naast prod.
 
 ## UITVOERING VOLTOOID (2026-06-08)
 
-Sync afgerond: **84.270 bestanden / ~163 GB** op `/mnt/storagebox-home/acc/TXmedia` (= ACC-mediaserver-bron), rsync exit 0, 0 restfouten. Onderweg viel de kantoor-NAS (192.168.0.82) kort weg; een recovery-wachter hervatte automatisch met `--bwlimit=20M --partial` (uplink-vriendelijk). De ACC-mediaserver serveert de bestanden nu; import-runs per GTIN-batch werken. **Toegang tot de 39k is daarmee opgelost.**
+Sync afgerond: **84.270 bestanden / ~163 GB** op `/mnt/<storage>/acc/TXmedia` (= ACC-mediaserver-bron), rsync exit 0, 0 restfouten. Onderweg viel de kantoor-NAS (<intern-ip>) kort weg; een recovery-wachter hervatte automatisch met `--bwlimit=20M --partial` (uplink-vriendelijk). De ACC-mediaserver serveert de bestanden nu; import-runs per GTIN-batch werken. **Toegang tot de 39k is daarmee opgelost.**
 
 ## Aanbeveling
 

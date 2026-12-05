@@ -67,7 +67,7 @@ AC4). AC8 belooft nog steeds 238 met 475 codes — zie NIEUW-H1.
 
 ```bash
 # 1. de 442 sleutels (read-only)
-ssh vanilla "docker exec app-qsookwow8koko0kwg00g0cwk-134318329338 sh -c \
+ssh ACC-server "docker exec app-<app-id>-134318329338 sh -c \
   'cd /app && node -'"  # ioredis: SCAN marks:* -> MGET -> filter reason == 'geen-tradeitem-bestand'
 # 2. _id = {gln}-{gtin}-{tm}; op productie: find({_id: {$in: [442 sleutels]}})
 #    recursieve boomdoorloop, verzamel knopen met meta.gdsn in de vijf namen,

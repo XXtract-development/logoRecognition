@@ -119,9 +119,9 @@ echo "CLOUDFRONT_DISTRIBUTION_ID=$DISTRIBUTION_ID" >> .env.minio
 ```yaml
 # Firewall rules (iptables/ufw)
 # MinIO API
-ufw allow from 10.0.0.0/8 to any port 9000
+ufw allow from <intern-ip>/8 to any port 9000
 # MinIO Console (admin only)
-ufw allow from 192.168.1.0/24 to any port 9001
+ufw allow from <intern-ip>/24 to any port 9001
 # Block all other access
 ufw default deny incoming
 ```
