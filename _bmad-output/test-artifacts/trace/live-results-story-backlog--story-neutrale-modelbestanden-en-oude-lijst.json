@@ -1,16 +1,24 @@
 {
   "schema_version": "1.0.0",
-  "source_sha": "c96296b9059ee6ef04cb099724e032e9f0e9d6d1",
-  "observed_at": "2026-12-05T18:36:02Z",
+  "source_sha": "0bf7ddc9c5493b2f78817462e3f232cbc2b35674",
+  "observed_at": "2026-12-05T18:57:10Z",
   "producer": "orca worker",
   "results": [
     {
       "id": "LIVE-AC2-compare",
       "requirement_id": "AC-2",
       "status": "pass",
-      "source_sha": "c96296b9059ee6ef04cb099724e032e9f0e9d6d1",
-      "title": "One-off comparison of the model files with origin/acc",
+      "source_sha": "0bf7ddc9c5493b2f78817462e3f232cbc2b35674",
+      "title": "One-off comparison of the model files with the previous commit aa93b37",
       "evidence": "7 of 7 checks passed: same keys, all but provenance equal, provenance and manifest equal apart from the two replacements and the checksum, version ghs-glyph-v1-58a1db6819e8 unchanged"
+    },
+    {
+      "id": "LIVE-AC5-acceptance",
+      "requirement_id": "AC-5",
+      "status": "pass",
+      "source_sha": "0bf7ddc9c5493b2f78817462e3f232cbc2b35674",
+      "title": "Read-only check of the acceptance environment after the automatic rollout",
+      "evidence": "health endpoint 200 with status ok; app and ML containers healthy on image tag 0bf7ddc9; in the running ML container load_model() returns version ghs-glyph-v1-58a1db6819e8 and model.json has sha256 9ec46fd524279ca3af91fc0c3c94c12ddb00bb89d774265c1f5e27cdaa2179d8; no checksum error or traceback in the ML log of the last 5 minutes"
     }
   ]
 }

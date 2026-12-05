@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1.0",
-  "evaluated_at": "2026-12-05T18:36:02+00:00",
+  "evaluated_at": "2026-12-05T18:57:26+00:00",
   "repo": "logoRecognition",
   "target": {
     "type": "story",
@@ -9,7 +9,7 @@
   },
   "collection_status": "COLLECTED",
   "gate_basis": "priority_thresholds",
-  "gate_status": "FAIL",
+  "gate_status": "CONCERNS",
   "gate_policy": {
     "p0_required": 100,
     "p1_target": 90,
@@ -22,9 +22,9 @@
       "overall_minimum": "skill defaults"
     }
   },
-  "rationale": "P1 coverage is 66% (minimum: 80%). High-priority gaps must be addressed.",
+  "rationale": "P0 100%, P1 100%, overall 100%. 1 requirement(s) are covered only by recorded live verification observed at 0bf7ddc9c5493b2f78817462e3f232cbc2b35674. Live evidence is a point-in-time observation with no re-runnable artifact, so it is capped at CONCERNS.",
   "p0_status": "MET",
-  "p1_status": "NOT_MET",
+  "p1_status": "MET",
   "overall_status": "MET",
   "critical_open": 0,
   "links": {

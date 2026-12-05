@@ -1,12 +1,12 @@
 {
   "schema_version": "0.3.0",
-  "snapshot_at": "2026-12-05T18:36:02+00:00",
+  "snapshot_at": "2026-12-05T18:57:26+00:00",
   "repo": "logoRecognition",
   "collection_mode": "contract_static",
   "collection_status": "COLLECTED",
   "inventory_basis": "acceptance_criteria",
   "gate_basis": "priority_thresholds",
-  "source_sha": "c96296b9059ee6ef04cb099724e032e9f0e9d6d1",
+  "source_sha": "0bf7ddc9c5493b2f78817462e3f232cbc2b35674",
   "target": {
     "type": "story",
     "id": "1",
@@ -26,9 +26,9 @@
   },
   "coverage": {
     "inventory": {
-      "covered": 4,
+      "covered": 5,
       "total": 5,
-      "pct": 80
+      "pct": 100
     },
     "priority_breakdown": {
       "P0": {
@@ -37,9 +37,9 @@
         "pct": 100
       },
       "P1": {
-        "covered": 2,
+        "covered": 3,
         "total": 3,
-        "pct": 66
+        "pct": 100
       },
       "P2": {
         "covered": 1,
@@ -62,22 +62,22 @@
   },
   "risk_summary": {
     "critical_open": 0,
-    "high_open": 1,
+    "high_open": 0,
     "medium_open": 0,
     "low_open": 0
   },
   "live_evidence": {
-    "records": 1,
-    "counted": 1,
-    "recorded_source_sha": "c96296b9059ee6ef04cb099724e032e9f0e9d6d1",
-    "current_source_sha": "c96296b9059ee6ef04cb099724e032e9f0e9d6d1"
+    "records": 2,
+    "counted": 2,
+    "recorded_source_sha": "0bf7ddc9c5493b2f78817462e3f232cbc2b35674",
+    "current_source_sha": "0bf7ddc9c5493b2f78817462e3f232cbc2b35674"
   },
   "blockers": [],
   "rejected_evidence": [],
   "links": {
     "trace_report_path": "_bmad-output/test-artifacts/trace/traceability-matrix-story-backlog--story-neutrale-modelbestanden-en-oude-lijst.md"
   },
-  "gate_status": "FAIL",
+  "gate_status": "CONCERNS",
   "gate_policy": {
     "p0_required": 100,
     "p1_target": 90,

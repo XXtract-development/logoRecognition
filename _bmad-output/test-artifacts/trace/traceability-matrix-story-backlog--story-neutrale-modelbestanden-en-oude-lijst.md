@@ -23,21 +23,21 @@ oracleLedger: [{ id: 'AC-1', requirement: 'Modelbestanden neutraal', priority: '
 
 # Traceability: Story 1: neutrale modelbestanden en oude lijst
 
-## Gate Decision: FAIL
+## Gate Decision: CONCERNS
 
-P1 coverage is 66% (minimum: 80%). High-priority gaps must be addressed.
+P0 100%, P1 100%, overall 100%. 1 requirement(s) are covered only by recorded live verification observed at 0bf7ddc9c5493b2f78817462e3f232cbc2b35674. Live evidence is a point-in-time observation with no re-runnable artifact, so it is capped at CONCERNS.
 
-Gemeten op commit `c96296b9059ee6ef04cb099724e032e9f0e9d6d1`.
+Gemeten op commit `0bf7ddc9c5493b2f78817462e3f232cbc2b35674`.
 
 ## Coverage Summary
 
 | Priority | Covered | Total | Percentage |
 |---|---|---|---|
 | P0 | 0 | 0 | 100% |
-| P1 | 2 | 3 | 66% |
+| P1 | 3 | 3 | 100% |
 | P2 | 1 | 1 | 100% |
 | P3 | 1 | 1 | 100% |
-| Totaal | 4 | 5 | 80% |
+| Totaal | 5 | 5 | 100% |
 
 ## Traceability Matrix
 
@@ -63,13 +63,13 @@ Gemeten op commit `c96296b9059ee6ef04cb099724e032e9f0e9d6d1`.
 
 - test: `.github/tests/test_comment_hosts.py: test_ac4_model_notes_name_the_shipped_checksum`
 
-### AC-5 Acceptatieomgeving na samenvoegen (P1, NONE)
+### AC-5 Acceptatieomgeving na samenvoegen (P1, FULL)
 
-- Pas te meten na samenvoegen en uitrol.
+- eenmalige waarneming LIVE-AC5-acceptance: health endpoint 200 with status ok; app and ML containers healthy on image tag 0bf7ddc9; in the running ML container load_model() returns version ghs-glyph-v1-58a1db6819e8 and model.json has sha256 9ec46fd524279ca3af91fc0c3c94c12ddb00bb89d774265c1f5e27cdaa2179d8; no checksum error or traceback in the ML log of the last 5 minutes
 
 ## Gaps & Recommendations
 
-- Niet volledig gedekt: AC-5.
+- Niet volledig gedekt: geen.
 - Prioriteiten zijn afgeleid met de prioriteitenmatrix; het verhaal noemt er geen.
 - AC-2: de vergelijking met de vorige versie is bewust eenmalig, omdat een volgende training de gewichten mag wijzigen.
 
@@ -79,6 +79,7 @@ Gemeten op commit `c96296b9059ee6ef04cb099724e032e9f0e9d6d1`.
 - Volledige bewakingstests in de projectomgeving: 120 geslaagd.
 - `pytest tests/test_ghs_specialist.py`: 134 geslaagd.
 - Vóór de bouw: 15 tests met 7 mislukte controles (commit `47273f7`).
+- CI op de pull request en na samenvoegen op `acc`: geslaagd (runs 47554863827, 47555689225, 47555689359).
 
 ## Waiver Register Review
 
@@ -86,4 +87,4 @@ Geen register aanwezig.
 
 ## Next Actions
 
-- Samenvoegen na groene CI, uitrol op acceptatie nameten, daarna deze meting opnieuw uitvoeren met de waarneming voor AC-5.
+- Geen.
