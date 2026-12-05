@@ -128,7 +128,6 @@ Oude of deprecated scripts die bewaard worden voor referentie.
 **Bestanden:**
 - `complete_sprint2.py` - Sprint 2 completion script (deprecated)
 - `coverage.xml` - Oude coverage data
-- `list.txt` - Oude bestandslijst
 - `test-zoom-fix.html` - Oude zoom fix test
 - Diverse oude test bestanden
 
