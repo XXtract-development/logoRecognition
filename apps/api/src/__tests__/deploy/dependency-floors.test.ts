@@ -60,10 +60,10 @@ describe('dependency floors', () => {
     }
   });
 
-  // gaxios declares uuid 9 and gets the overridden copy; it uses require().
+  // bullmq (a direct API dependency) declares uuid 11 and loads it with require() from its CommonJS build.
   it('lets a CommonJS dependent load the overridden uuid', () => {
-    const fromGaxios = createRequire(createRequire(__filename).resolve('gaxios'));
-    expect(fromGaxios('uuid/package.json').version).toMatch(/^11\./);
-    expect(fromGaxios('uuid').v4()).toMatch(/^[0-9a-f-]{36}$/);
+    const fromBullmq = createRequire(createRequire(__filename).resolve('bullmq/package.json'));
+    expect(fromBullmq('uuid/package.json').version).toMatch(/^11\./);
+    expect(fromBullmq('uuid').v4()).toMatch(/^[0-9a-f-]{36}$/);
   });
 });
