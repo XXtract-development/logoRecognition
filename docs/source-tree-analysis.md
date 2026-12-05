@@ -49,7 +49,7 @@ logoRecognition/                          # Monorepo root
 │   │   │   │   └── health.ts             # Health + readiness + liveness probes
 │   │   │   ├── middleware/               # auth, errorHandler, tracing
 │   │   │   ├── services/                 # auth, ml-client, storage (MinIO), socket-io, websocket
-│   │   │   ├── core/                     # logger (Winston), telemetry (OTel), sentry
+│   │   │   ├── core/                     # logger (Winston), sentry
 │   │   │   ├── prisma/                   # Prisma schema (20 modellen)
 │   │   │   └── __tests__/                # 13 test bestanden
 │   │   ├── Dockerfile                    # API container
@@ -73,12 +73,8 @@ logoRecognition/                          # Monorepo root
 │   │       ├── utils/caching.ts          # MultiLayerCache (L1 LRU + L2 Redis + L3 CDN)
 │   │       └── errors/errorHandler.ts    # RFC 7807 errors, error budget tracking
 │   │
-│   ├── ui/                               # @logo-recognition/ui (structuur, nog leeg)
-│   │   └── src/components/               # (leeg)
-│   │
-│   └── ml/                               # @logo-recognition/ml
-│       └── src/optimization/
-│           └── onnxOptimizer.ts           # ONNX model laden, warmup, caching, CUDA/CoreML/CPU
+│   └── ui/                               # @logo-recognition/ui (structuur, nog leeg)
+│       └── src/components/               # (leeg)
 │
 ├── infrastructure/                       # Infrastructure as Code
 │   ├── docker/                           # PostgreSQL init (pgvector), Prometheus, Nginx WAF, Redis

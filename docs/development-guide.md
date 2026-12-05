@@ -237,6 +237,6 @@ tests/
 ```
 pnpm-workspace.yaml:
   - apps/*       # Applicaties (web, api, ml-service)
-  - packages/*   # Gedeelde libraries (shared, ui, ml)
+  - packages/*   # Gedeelde libraries (shared, ui)
   - tests/*      # Test suites
 ```

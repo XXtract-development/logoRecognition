@@ -241,7 +241,6 @@ De API backend is een Fastify-gebaseerde Node.js server die fungeert als API gat
 |-----------|-------------|
 | Logging | Winston (structured JSON) |
 | Error Tracking | Sentry |
-| Distributed Tracing | OpenTelemetry |
 | Metrics | prom-client (Prometheus) |
 | Request Tracing | Custom middleware (nanoseconde precisie) |
 | Health Probes | Kubernetes readiness + liveness |

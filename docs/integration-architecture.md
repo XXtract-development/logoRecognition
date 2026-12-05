@@ -225,10 +225,6 @@ Het Logo Recognition systeem bestaat uit 3 hoofdservices die via REST API's en W
 - **Caching:** Multi-Layer Cache (L1 LRU in-memory, L2 Redis, L3 CDN)
 - **Errors:** RFC 7807 error handling met recovery suggesties, error budget tracking
 
-### packages/ml
-- **ONNX Optimizer:** Model laden met warmup (5 dummy runs), execution providers (CUDA/CoreML/CPU)
-- **Caching:** Hash-gebaseerde input cache (max 100 entries)
-
 ### packages/ui
 - **Status:** Structuur gedefinieerd, broncode nog leeg
 
@@ -247,7 +243,6 @@ Het Logo Recognition systeem bestaat uit 3 hoofdservices die via REST API's en W
 | ML_SERVICE_URL | ML service URL (default http://localhost:8001) |
 | CORS_ORIGIN | Toegestane origins |
 | SENTRY_DSN | Sentry error tracking |
-| OTEL_EXPORTER_OTLP_ENDPOINT | OpenTelemetry endpoint |
 
 ### ML Service
 | Variabele | Doel |

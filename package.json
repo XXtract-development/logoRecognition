@@ -34,17 +34,16 @@
     "type-check": "pnpm -r type-check"
   },
   "devDependencies": {
-    "@playwright/test": "1.49.1",
+    "@playwright/test": "1.61.1",
     "@types/node": "^22.10.0",
     "@typescript-eslint/eslint-plugin": "^8.20.0",
     "@typescript-eslint/parser": "^8.20.0",
-    "concurrently": "^9.1.0",
+    "concurrently": "^9.2.5",
     "eslint": "^9.17.0",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-react": "^7.37.2",
     "husky": "^9.1.7",
     "prettier": "^3.4.2",
-    "puppeteer": "^24.28.0",
     "typescript": "^5.7.2"
   },
   "engines": {

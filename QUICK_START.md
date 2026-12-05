@@ -28,7 +28,8 @@ pnpm run dev
 
 ## 🧪 RUN TESTS
 
-### Optie A: Puppeteer Tests (Aanbevolen - Werkt Perfect!)
+### Optie A: Validatiescripts
+De console-controle (`test_console_errors.js`) gebruikt puppeteer, dat niet in het project zit. Zonder die losse installatie valt het script terug op een beperkte controle van de draaiende frontend en API.
 ```bash
 # Console error detection
 node tests/validation/test_console_errors.js
@@ -66,7 +67,7 @@ logoRecognition/
 ├── tests/
 │   ├── e2e/          # Playwright tests
 │   ├── integration/  # Integration tests
-│   └── validation/   # Puppeteer validation ✅
+│   └── validation/   # Validatiescripts
 ├── docs/             # Complete documentatie
 ├── scripts/          # Automation scripts
 └── infrastructure/   # DevOps configs
@@ -89,7 +90,7 @@ logoRecognition/
 - Ready voor uitbreiding
 
 ### ✅ Testing
-- Puppeteer validation tests **werkend**
+- Validatiescripts in `tests/validation/` aanwezig
 - Playwright MCP **connected**
 - Test infrastructure **compleet**
 
@@ -110,7 +111,7 @@ pnpm run build --workspaces
 # Lint all
 pnpm run lint --workspaces
 
-# Test with Puppeteer
+# Console-controle (volledige check vereist puppeteer)
 node tests/validation/test_console_errors.js
 
 # Check MCP status
@@ -157,7 +158,7 @@ Alle documentatie in `/docs/`:
 ### 1. Playwright Test Runner
 **Issue:** Config conflict
 **Status:** MCP tools werken, test runner heeft issue
-**Workaround:** Gebruik Puppeteer of MCP direct
+**Workaround:** Gebruik MCP direct
 
 ### 2. API Simplified Version
 **Status:** Basis versie draait

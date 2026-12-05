@@ -106,10 +106,8 @@ npm run test:qa    # Run QA validatie
 Scripts voor setup en implementatie van features.
 
 **Implementation Scripts:**
-- `setup_complete_implementation.sh` - Volledige setup
 - `implement_complete_frontend.sh` - Frontend implementatie
 - `implement_us035_039_complete.sh` - User stories 35-39 implementatie
-- `implement_us035_to_039.sh` - User stories 35-39 (alternatief)
 - `implement-a-plus-plus-grade.sh` - A++ grade features
 - `update_all_stories.sh` - Update alle user stories
 
@@ -119,9 +117,6 @@ Scripts voor setup en implementatie van features.
 
 **Gebruik:**
 ```bash
-# Volledige setup
-bash scripts/setup/setup_complete_implementation.sh
-
 # Implementeer specifieke features
 bash scripts/setup/implement_complete_frontend.sh
 ```

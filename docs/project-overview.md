@@ -29,7 +29,6 @@ Het Logo Recognition & Training System is een compleet platform voor automatisch
 | **ml-service** | `apps/ml-service/` | ML Microservice | FastAPI + PyTorch + TensorFlow + ONNX |
 | **shared** | `packages/shared/` | Gedeelde Library | TypeScript types + resilience patterns |
 | **ui** | `packages/ui/` | UI Library | React + Ant Design (structuur, nog leeg) |
-| **ml** | `packages/ml/` | ML Utilities | ONNX Runtime + TensorFlow.js |
 | **infrastructure** | `infrastructure/` | Infra-as-Code | Docker + Kubernetes + Terraform + Monitoring |
 
 ---
@@ -60,9 +59,9 @@ Het Logo Recognition & Training System is een compleet platform voor automatisch
 | Queue | BullMQ | 5.1.9 |
 | Cache | ioredis | 5.3.2 |
 | WebSocket | Socket.IO Server | 4.8.1 |
-| Auth | @fastify/jwt + bcrypt | 8.0.0 / 5.1.1 |
+| Auth | @fastify/jwt + bcrypt | 8.0.0 / 6.0.0 |
 | Storage | MinIO (S3-compatibel) | 7.1.3 |
-| Monitoring | Sentry + OpenTelemetry | 7.99.0 / 0.46.0 |
+| Monitoring | Sentry | 7.99.0 |
 | Image Processing | Sharp | 0.33.2 |
 | Logging | Winston | 3.11.0 |
 | Metrics | prom-client | 15.1.0 |
@@ -91,7 +90,6 @@ Het Logo Recognition & Training System is een compleet platform voor automatisch
 | IaC | Terraform |
 | CI/CD | GitHub Actions + Coolify |
 | Monitoring | Prometheus 3.0 + Grafana 11.4 |
-| Tracing | Jaeger + OpenTelemetry |
 | Log Aggregatie | Loki + OpenSearch 2.18 |
 | Security | Helmet + Rate Limiting + CORS |
 

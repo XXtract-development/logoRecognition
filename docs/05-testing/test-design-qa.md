@@ -285,7 +285,7 @@ export function createUser(overrides?: Partial<User>) {
 
 - Scalability benchmark (10,000+ categories)
 - Training time benchmark (1000 images)
-- Accessibility audit (axe-core + Lighthouse)
+- Accessibility audit (axe-core)
 - Visual regression (screenshot comparison)
 - Chaos test: Redis restart during training
 
