@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "source_sha": "8232a9fdf36e4c3121b22e8f6b78ec8d0c386ddf",
+  "observed_at": "2026-12-05T20:24:43Z",
+  "producer": "orca worker",
+  "results": [
+    {
+      "id": "LIVE-AC7-acceptance",
+      "requirement_id": "AC-7",
+      "status": "pass",
+      "source_sha": "8232a9fdf36e4c3121b22e8f6b78ec8d0c386ddf",
+      "title": "Read-only check of the acceptance environment after the automatic rollout",
+      "evidence": "Both image builds and the pipeline on the merge commit succeeded; application and recognition service run that commit and report healthy; the health check answers 200; in the running recognition service load_model() succeeds, returns version ghs-glyph-v1-58a1db6819e8, and the checksum of model.json matches manifest.json; no checksum error or traceback in its recent log."
+    }
+  ]
+}

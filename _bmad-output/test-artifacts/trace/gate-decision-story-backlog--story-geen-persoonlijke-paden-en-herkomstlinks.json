@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1.0",
-  "evaluated_at": "2026-12-05T20:00:11+00:00",
+  "evaluated_at": "2026-12-05T20:24:55+00:00",
   "repo": "logoRecognition",
   "target": {
     "type": "story",
@@ -22,9 +22,9 @@
       "overall_minimum": "skill defaults"
     }
   },
-  "rationale": "P0 100%, P1 80%, overall 86%. AC-7 (acceptance environment) is only checkable after the merge and is not covered yet.",
+  "rationale": "P0 100%, P1 100%, overall 100%. 1 requirement(s) are covered only by recorded live verification observed at 8232a9fdf36e4c3121b22e8f6b78ec8d0c386ddf. Live evidence is a point-in-time observation with no re-runnable artifact, so it is capped at CONCERNS.",
   "p0_status": "MET",
-  "p1_status": "PARTIAL",
+  "p1_status": "MET",
   "overall_status": "MET",
   "critical_open": 0,
   "links": {
