@@ -10,6 +10,36 @@ import { createLogger } from '../core/logger';
 
 const logger = createLogger('socket-io-manager');
 
+export const SOCKET_IO_PATH = '/socket.io';
+
+const DEFAULT_ORIGINS = ['http://localhost:5173', 'http://localhost:3000'];
+
+/** Parses the comma-separated origin list once; used for both the CORS option and the websocket check. */
+export function parseOriginList(value?: string): string[] {
+  if (value === undefined) return [...DEFAULT_ORIGINS];
+  return value
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Decides whether a websocket handshake may proceed. Browsers do not apply CORS to websockets, so the
+ * Origin header is compared here: it must be absent, listed, or on the same host as the request.
+ */
+export function isAllowedOrigin(origin: string | undefined, host: string | undefined, listed: string[]): boolean {
+  if (origin === undefined) return true;
+  if (listed.includes(origin)) return true;
+  if (!host || host.includes('@')) return false;
+  try {
+    const originUrl = new URL(origin);
+    const hostUrl = new URL(`${originUrl.protocol}//${host}`);
+    return originUrl.host === hostUrl.host;
+  } catch {
+    return false;
+  }
+}
+
 // ============================================
 // Types
 // ============================================
@@ -52,16 +82,27 @@ class SocketIOManager {
    * Initialize Socket.IO server with HTTP server
    */
   initialize(httpServer: HttpServer): SocketIOServer {
+    const list = parseOriginList(process.env.CORS_ORIGIN);
     this.io = new SocketIOServer(httpServer, {
       cors: {
-        origin: process.env.CORS_ORIGIN?.split(',') || ['http://localhost:5173', 'http://localhost:3000'],
+        origin: list,
         methods: ['GET', 'POST'],
         credentials: true,
       },
-      path: '/socket.io',
+      path: SOCKET_IO_PATH,
       transports: ['polling', 'websocket'],
       pingTimeout: 60000,
       pingInterval: 25000,
+      allowRequest: (req, callback) =>
+        callback(null, !req.headers.upgrade || isAllowedOrigin(req.headers.origin, req.headers.host, list)),
+    });
+
+    this.io.engine.on('connection_error', (err) => {
+      if (err.code !== 4) return;
+      logger.warn('Socket.IO websocket handshake refused', {
+        origin: err.req.headers.origin?.slice(0, 200),
+        host: err.req.headers.host?.slice(0, 200),
+      });
     });
 
     this.setupEventHandlers();
