@@ -44,8 +44,9 @@ FLOORS = {
     "ws": ["7.5.14", "8.23.0"],
 }
 
-# Floors that pass when the package is absent from the lockfile.
-ABSENT_OK = {"@grpc/grpc-js", "joi", "protobufjs"}
+# Floors that pass when the package is absent from the lockfile. basic-ftp, ip-address and lodash-es left it
+# with the headless-browser dev tools.
+ABSENT_OK = {"@grpc/grpc-js", "joi", "protobufjs", "basic-ftp", "ip-address", "lodash-es"}
 
 # Direct dependencies: the minimum each manifest must allow. A caret range must keep this major and a lower
 # bound at or above the minimum; @playwright/test must be an exact version.
@@ -225,6 +226,29 @@ class OldSetupScripts(unittest.TestCase):
     def test_no_script_names_the_removed_client(self):
         hits = [path for path in tracked("scripts") if "socket.io" in read(path)]
         self.assertEqual(hits, [])
+
+
+class HeadlessBrowserTools(unittest.TestCase):
+    """Headless-browser dev tools that nothing in the build, the app or CI uses, and what only they pulled in."""
+    REMOVED = ["puppeteer", "lighthouse", "basic-ftp", "extract-zip"]
+
+    def test_manifests_do_not_declare_them(self):
+        for path in ["package.json", "apps/web/package.json", "apps/api/package.json"]:
+            deps = manifest(path)
+            for name in ["puppeteer", "lighthouse"]:
+                self.assertNotIn(name, deps, path)
+
+    def test_lighthouse_script_gone(self):
+        scripts = json.loads((ROOT / "apps/web/package.json").read_text()).get("scripts", {})
+        self.assertNotIn("lighthouse", scripts)
+
+    def test_lockfile_importers_do_not_list_them(self):
+        for name in ["puppeteer", "lighthouse"]:
+            self.assertNotRegex(LOCK, rf"(?m)^      {name}:$", name)
+
+    def test_lockfile_packages_gone(self):
+        for name in self.REMOVED:
+            self.assertEqual(resolved(name), set(), name)
 
 
 if __name__ == "__main__":

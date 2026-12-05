@@ -58,7 +58,6 @@ Dit is een **full-stack monorepo** project met 5 delen: 3 applicaties en 2 gedee
 | React Intersection Observer | 9.14.0 | Lazy loading |
 | Web Vitals | 4.2.4 | Performance metrics |
 | Axe Core | 4.10.2 | Accessibility testing |
-| Lighthouse | 12.3.0 | Performance auditing |
 
 ### Styling
 | Technology | Version | Doel |
