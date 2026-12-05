@@ -1,0 +1,33 @@
+{
+  "schema_version": "0.1.0",
+  "evaluated_at": "2026-12-05T18:36:02+00:00",
+  "repo": "logoRecognition",
+  "target": {
+    "type": "story",
+    "id": "1",
+    "label": "Story 1: neutrale modelbestanden en oude lijst"
+  },
+  "collection_status": "COLLECTED",
+  "gate_basis": "priority_thresholds",
+  "gate_status": "FAIL",
+  "gate_policy": {
+    "p0_required": 100,
+    "p1_target": 90,
+    "p1_minimum": 80,
+    "overall_minimum": 80,
+    "sources": {
+      "p0_required": "skill defaults",
+      "p1_target": "skill defaults",
+      "p1_minimum": "skill defaults",
+      "overall_minimum": "skill defaults"
+    }
+  },
+  "rationale": "P1 coverage is 66% (minimum: 80%). High-priority gaps must be addressed.",
+  "p0_status": "MET",
+  "p1_status": "NOT_MET",
+  "overall_status": "MET",
+  "critical_open": 0,
+  "links": {
+    "trace_report_path": "_bmad-output/test-artifacts/trace/traceability-matrix-story-backlog--story-neutrale-modelbestanden-en-oude-lijst.md"
+  }
+}

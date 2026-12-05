@@ -1,14 +1,14 @@
 ---
 runScope: 'story'
-runKey: 'story-neutrale-modelbestanden-en-oude-lijst'
+runKey: 'story-backlog--story-neutrale-modelbestanden-en-oude-lijst'
 workflowStatus: 'completed'
 stepsCompleted: ['step-05-validate-and-complete']
 lastStep: 'step-05-validate-and-complete'
 lastSaved: '2026-12-05'
 storyId: '1'
-storyKey: 'neutrale-modelbestanden-en-oude-lijst'
+storyKey: 'backlog--story-neutrale-modelbestanden-en-oude-lijst'
 storyFile: '_bmad-output/backlog/story-neutrale-modelbestanden-en-oude-lijst.md'
-atddChecklistPath: '_bmad-output/test-artifacts/atdd/atdd-checklist-neutrale-modelbestanden-en-oude-lijst.md'
+atddChecklistPath: '_bmad-output/test-artifacts/atdd/atdd-checklist-story-backlog--story-neutrale-modelbestanden-en-oude-lijst.md'
 generatedTestFiles: ['.github/tests/test_comment_hosts.py']
 test_mode: 'red'
 test_operation: 'create'

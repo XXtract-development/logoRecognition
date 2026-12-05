@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "source_sha": "c96296b9059ee6ef04cb099724e032e9f0e9d6d1",
+  "observed_at": "2026-12-05T18:36:02Z",
+  "producer": "orca worker",
+  "results": [
+    {
+      "id": "LIVE-AC2-compare",
+      "requirement_id": "AC-2",
+      "status": "pass",
+      "source_sha": "c96296b9059ee6ef04cb099724e032e9f0e9d6d1",
+      "title": "One-off comparison of the model files with origin/acc",
+      "evidence": "7 of 7 checks passed: same keys, all but provenance equal, provenance and manifest equal apart from the two replacements and the checksum, version ghs-glyph-v1-58a1db6819e8 unchanged"
+    }
+  ]
+}
