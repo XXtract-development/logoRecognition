@@ -25,19 +25,19 @@ oracleLedger: [{ id: 'AC-1', requirement: 'Geen persoonlijke thuismap', priority
 
 ## Gate Decision: CONCERNS
 
-P0 100%, P1 80%, overall 86%. AC-7 (acceptance environment) is only checkable after the merge and is not covered yet.
+P0 100%, P1 100%, overall 100%. 1 requirement(s) are covered only by recorded live verification observed at 8232a9fdf36e4c3121b22e8f6b78ec8d0c386ddf. Live evidence is a point-in-time observation with no re-runnable artifact, so it is capped at CONCERNS.
 
-Gemeten op commit `ad8c2083551dc31ab3d6bf2d0c6987f4ec4fc716`.
+Gemeten op commit `8232a9fdf36e4c3121b22e8f6b78ec8d0c386ddf`.
 
 ## Coverage Summary
 
 | Priority | Covered | Total | Percentage |
 |---|---|---|---|
 | P0 | 0 | 0 | 100% |
-| P1 | 4 | 5 | 80% |
+| P1 | 5 | 5 | 100% |
 | P2 | 2 | 2 | 100% |
 | P3 | 0 | 0 | 100% |
-| Totaal | 6 | 7 | 86% |
+| Totaal | 7 | 7 | 100% |
 
 ## Traceability Matrix
 
@@ -81,13 +81,13 @@ Gemeten op commit `ad8c2083551dc31ab3d6bf2d0c6987f4ec4fc716`.
 - test: `.github/tests/test_comment_hosts.py: test_personal_home_is_seen_and_container_folders_pass`
 - CI draait deze bewaking op elke pull request
 
-### AC-7 Acceptatieomgeving na samenvoegen (P1, NONE)
+### AC-7 Acceptatieomgeving na samenvoegen (P1, FULL)
 
-- geen test of waarneming: kan pas na samenvoegen en uitrol
+- live waarneming op 2026-12-05T20:24:43Z (alleen lezen): gezondheidscontrole 200, app en herkenningsdienst gezond op de samenvoegcommit, load_model() geeft versie ghs-glyph-v1-58a1db6819e8 en de controlesom van model.json klopt met manifest.json; vastgelegd in live-results-story-backlog--story-geen-persoonlijke-paden-en-herkomstlinks.json
 
 ## Gaps & Recommendations
 
-- Niet volledig gedekt: AC-7.
+- Niet volledig gedekt: geen.
 - Prioriteiten zijn afgeleid met de prioriteitenmatrix; het verhaal noemt er geen.
 - Buiten de verhaalgrens en nog aanwezig: een voornaam in lopende tekst en in twee bestandsnamen, en interne hostnamen van een andere vorm in oudere onderzoeksdocumenten. De oude waarden blijven in de git-historie.
 - De bewaking toetst vormen, geen namenlijst: een merknaam in een ander modelveld dan de brongroep ziet ze niet.
@@ -98,7 +98,7 @@ Gemeten op commit `ad8c2083551dc31ab3d6bf2d0c6987f4ec4fc716`.
 - Alle bewakingstests lokaal: 128 gedraaid, 1 mislukt omdat het typecontroleprogramma lokaal ontbreekt (CI heeft het wel).
 - `pytest tests/test_ghs_specialist.py`: 134 geslaagd.
 - Vóór de bouw: 19 tests met 24 mislukte controles (commit `f278bed`).
-- CI op de pull request: nog niet gedraaid op het moment van deze meting.
+- CI op de pull request (run 47563082087) en na samenvoegen (runs 47564078339 en 47564078325): geslaagd; uitrol- en bouwtaken van de pull request zijn overgeslagen.
 
 ## Waiver Register Review
 
@@ -106,4 +106,4 @@ Geen register aanwezig.
 
 ## Next Actions
 
-- Na samenvoegen de controle op de acceptatieomgeving uitvoeren en deze meting opnieuw draaien.
+- Geen.
