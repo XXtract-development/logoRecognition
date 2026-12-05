@@ -1,0 +1,170 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`HTTP behaviour > keeps the error response for DELETE with JSON content type and no body 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "Route not found",
+    },
+  },
+  "status": 404,
+}
+`;
+
+exports[`HTTP behaviour > keeps the error response for JSON content type with charset 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "validation": [
+          {
+            "instancePath": "",
+            "keyword": "required",
+            "message": "must have required property 'email'",
+            "params": {
+              "missingProperty": "email",
+            },
+            "schemaPath": "#/required",
+          },
+        ],
+      },
+      "message": "body must have required property 'email'",
+    },
+  },
+  "status": 400,
+}
+`;
+
+exports[`HTTP behaviour > keeps the error response for empty JSON body 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "INTERNAL_ERROR",
+      "message": "Body cannot be empty when content-type is set to 'application/json'",
+    },
+  },
+  "status": 400,
+}
+`;
+
+exports[`HTTP behaviour > keeps the error response for legacy detect with bad body 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "validation": [
+          {
+            "instancePath": "",
+            "keyword": "required",
+            "message": "must have required property 'image_url'",
+            "params": {
+              "missingProperty": "image_url",
+            },
+            "schemaPath": "#/required",
+          },
+        ],
+      },
+      "message": "body must have required property 'image_url'",
+    },
+  },
+  "status": 400,
+}
+`;
+
+exports[`HTTP behaviour > keeps the error response for legacy detect without key 1`] = `
+{
+  "body": {
+    "detail": "Missing X-API-Key header",
+  },
+  "status": 401,
+}
+`;
+
+exports[`HTTP behaviour > keeps the error response for malformed JSON 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "INTERNAL_ERROR",
+      "message": "Body is not valid JSON but content-type is set to 'application/json'",
+    },
+  },
+  "status": 400,
+}
+`;
+
+exports[`HTTP behaviour > keeps the error response for missing body fields 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "validation": [
+          {
+            "instancePath": "",
+            "keyword": "required",
+            "message": "must have required property 'email'",
+            "params": {
+              "missingProperty": "email",
+            },
+            "schemaPath": "#/required",
+          },
+        ],
+      },
+      "message": "body must have required property 'email'",
+    },
+  },
+  "status": 400,
+}
+`;
+
+exports[`HTTP behaviour > keeps the error response for unknown API route 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "Route not found",
+    },
+  },
+  "status": 404,
+}
+`;
+
+exports[`HTTP behaviour > keeps the error response for unknown media type 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNSUPPORTED_MEDIA_TYPE",
+      "message": "Unsupported Media Type",
+    },
+  },
+  "status": 415,
+}
+`;
+
+exports[`HTTP behaviour > keeps the error response for wrong body type 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "validation": [
+          {
+            "instancePath": "",
+            "keyword": "type",
+            "message": "must be object",
+            "params": {
+              "type": "object",
+            },
+            "schemaPath": "#/type",
+          },
+        ],
+      },
+      "message": "body must be object",
+    },
+  },
+  "status": 400,
+}
+`;

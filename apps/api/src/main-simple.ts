@@ -2,10 +2,12 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import { Server } from 'socket.io';
 import http from 'http';
+import { ignoreBodylessDeleteContentType } from './middleware/bodylessDelete';
 
 const app = Fastify({
   logger: true,
 });
+app.addHook('onRequest', ignoreBodylessDeleteContentType);
 
 // In-memory stats storage
 const statsStore = {
@@ -282,6 +284,7 @@ async function startServer() {
     // CORS
     await app.register(cors, {
       origin: '*',
+      methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE'],
     });
 
     // Simple health route

@@ -217,11 +217,13 @@ describe('Artwork Detection Orchestration (8-3O)', () => {
 
       const removeSpy = vi.fn().mockResolvedValue(undefined);
       const addSpy = vi.fn().mockResolvedValue({ id: 'detect:123:artwork/123/x.png' });
-      (bullmq.Queue as unknown as ReturnType<typeof vi.fn>).mockImplementationOnce(() => ({
-        getJob: vi.fn().mockResolvedValue({ getState: vi.fn().mockResolvedValue('completed'), remove: removeSpy }),
-        add: addSpy,
-        close: vi.fn().mockResolvedValue(undefined),
-      }));
+      (bullmq.Queue as unknown as ReturnType<typeof vi.fn>).mockImplementationOnce(function () {
+        return {
+          getJob: vi.fn().mockResolvedValue({ getState: vi.fn().mockResolvedValue('completed'), remove: removeSpy }),
+          add: addSpy,
+          close: vi.fn().mockResolvedValue(undefined),
+        };
+      });
 
       const jobs = await enqueueDetectionForImport({
         gtin: '123',
@@ -240,11 +242,13 @@ describe('Artwork Detection Orchestration (8-3O)', () => {
 
       const removeSpy = vi.fn().mockResolvedValue(undefined);
       const addSpy = vi.fn().mockResolvedValue(null); // BullMQ dedups the add itself
-      (bullmq.Queue as unknown as ReturnType<typeof vi.fn>).mockImplementationOnce(() => ({
-        getJob: vi.fn().mockResolvedValue({ getState: vi.fn().mockResolvedValue('waiting'), remove: removeSpy }),
-        add: addSpy,
-        close: vi.fn().mockResolvedValue(undefined),
-      }));
+      (bullmq.Queue as unknown as ReturnType<typeof vi.fn>).mockImplementationOnce(function () {
+        return {
+          getJob: vi.fn().mockResolvedValue({ getState: vi.fn().mockResolvedValue('waiting'), remove: removeSpy }),
+          add: addSpy,
+          close: vi.fn().mockResolvedValue(undefined),
+        };
+      });
 
       await enqueueDetectionForImport({
         gtin: '123',

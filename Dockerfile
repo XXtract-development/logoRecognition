@@ -103,6 +103,8 @@ USER appuser
 # Fail the build unless the copied sharp is >= 0.35.5 and can encode a PNG
 RUN node -e "const [a,b,c]=require('sharp').versions.sharp.split('.').map(Number);if(!(a>0||b>35||(b===35&&c>=5))){console.error('need sharp >= 0.35.5, have '+require('sharp').versions.sharp);process.exit(1)}"
 RUN node -e "require('sharp')({create:{width:2,height:2,channels:3,background:'#fff'}}).png().toBuffer().catch(e=>{console.error(e);process.exit(1)})"
+# Fail the build unless the copied fastify, @fastify/static, @fastify/websocket, @fastify/cookie and uuid meet their minimum versions
+RUN node -e "const min={fastify:'5.12.5','@fastify/static':'10.1.2','@fastify/websocket':'11.0.0','@fastify/cookie':'11.1.0',uuid:'11.1.1'};const fs=require('fs');const ge=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]}return true};for(const [n,m] of Object.entries(min)){const v=JSON.parse(fs.readFileSync('node_modules/'+n+'/package.json','utf8')).version;if(!ge(v,m)){console.error('need '+n+' >= '+m+', have '+v);process.exit(1)}}"
 
 EXPOSE ${APP_PORT:-8000}
 

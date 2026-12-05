@@ -92,10 +92,12 @@ describe('Story 13.2 — enqueueNominations (request-pad, NFR-3/NFR-7)', () => {
   it('enqueue-t i.p.v. inline te nomineren op het request-pad', async () => {
     const bullmq = await import('bullmq');
     const addSpy = vi.fn().mockResolvedValue({ id: 'job-1' });
-    (bullmq.Queue as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => ({
-      add: addSpy,
-      close: vi.fn().mockResolvedValue(undefined),
-    }));
+    (bullmq.Queue as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
+      return {
+        add: addSpy,
+        close: vi.fn().mockResolvedValue(undefined),
+      };
+    });
 
     const { enqueueNominations } = await import('../../services/flywheel/crosscheck-hook');
     await enqueueNominations(
@@ -118,10 +120,12 @@ describe('Story 13.2 — enqueueNominations (request-pad, NFR-3/NFR-7)', () => {
     process.env.FLYWHEEL_NOMINATION_ENABLED = 'false';
     const bullmq = await import('bullmq');
     const addSpy = vi.fn();
-    (bullmq.Queue as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => ({
-      add: addSpy,
-      close: vi.fn().mockResolvedValue(undefined),
-    }));
+    (bullmq.Queue as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
+      return {
+        add: addSpy,
+        close: vi.fn().mockResolvedValue(undefined),
+      };
+    });
     const { enqueueNominations } = await import('../../services/flywheel/crosscheck-hook');
     await enqueueNominations('123', [{ t3777Code: 'X', confidence: 1, cropPath: 'c.png' }], ['X']);
     expect(addSpy).not.toHaveBeenCalled();

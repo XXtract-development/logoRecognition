@@ -56,7 +56,7 @@ export async function authMiddleware(
     });
 
     // Clear invalid cookies
-    reply.clearCookie('access_token', { path: '/' });
+    reply.clearCookie('access_token', { path: '/', sameSite: undefined }); // no SameSite when clearing
 
     return reply.status(401).send({
       error: {

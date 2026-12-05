@@ -63,11 +63,13 @@ describe('Story 19.12 — reviewstation-accept → directe referentie', () => {
     // Spy op de enqueue-queue.
     const bullmq = await import('bullmq');
     addSpy = vi.fn().mockResolvedValue({ id: 'job-1' });
-    (bullmq.Queue as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => ({
-      add: addSpy,
-      close: vi.fn().mockResolvedValue(undefined),
-      getJob: vi.fn().mockResolvedValue(null),
-    }));
+    (bullmq.Queue as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
+      return {
+        add: addSpy,
+        close: vi.fn().mockResolvedValue(undefined),
+        getJob: vi.fn().mockResolvedValue(null),
+      };
+    });
 
     app = await buildApp();
   });

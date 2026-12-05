@@ -16,6 +16,7 @@ import path from 'path';
 
 import { errorHandler } from './middleware/errorHandler';
 import { tracingMiddleware, responseLogger } from './middleware/tracing';
+import { ignoreBodylessDeleteContentType } from './middleware/bodylessDelete';
 import { recognitionRoutes } from './api/v1/recognition';
 import { legacyDetectRoutes } from './api/legacy-detect';
 import { storagePreviewRoutes } from './api/v1/storage-preview';
@@ -43,12 +44,17 @@ import { logger } from './core/logger';
 import { wsManager } from './services/websocket-manager';
 import { socketIOManager } from './services/socket-io-manager';
 
+// The semicolon delimiter was the fastify 4 default. It is missing from the router option types, so this
+// is a separate object; caseSensitive (the default) gives TypeScript a known property to accept it by.
+const routerOptions = { caseSensitive: true, useSemicolonDelimiter: true };
+
 // Create Fastify instance
 const app: FastifyInstance = Fastify({
   logger: false, // We use our own logger
   requestIdHeader: 'x-request-id',
   genReqId: () => crypto.randomUUID(),
   trustProxy: true,
+  routerOptions,
 });
 
 async function startServer() {
@@ -124,6 +130,9 @@ async function startServer() {
     // WebSocket support
     await app.register(websocket);
 
+    // Fastify 5 only matches the exact JSON media type; keep parsing suffixed ones such as application/json-patch+json.
+    app.addContentTypeParser(/^application\/json[-+a-z]/i, { parseAs: 'string' }, app.getDefaultJsonParser('error', 'error'));
+
     // ==========================================
     // Hooks
     // ==========================================
@@ -131,6 +140,8 @@ async function startServer() {
     // Request tracing
     app.addHook('onRequest', tracingMiddleware);
     app.addHook('onResponse', responseLogger);
+
+    app.addHook('onRequest', ignoreBodylessDeleteContentType);
 
     // Error handler
     app.setErrorHandler(errorHandler);
@@ -185,9 +196,8 @@ async function startServer() {
     // ==========================================
 
     app.register(async function (fastify) {
-      fastify.get('/api/v1/ws', { websocket: true }, (connection, req) => {
+      fastify.get('/api/v1/ws', { websocket: true }, (socket, req) => {
         const clientId = req.id;
-        const socket = connection.socket;
         logger.info('WebSocket connection established', { clientId });
 
         // Register with WebSocket manager
