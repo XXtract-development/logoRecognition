@@ -1,7 +1,6 @@
 # ACC Environment - Self-contained for Coolify deployment
-# Server: Vanilla-ACC (10.0.0.5)
-# Database: PostgreSQL on Cherry (10.0.0.6:5432)
-# Storage: MinIO with Storage Box mount for persistence
+# Database: PostgreSQL on a separate database server
+# Storage: MinIO with a mounted storage volume for persistence
 
 # DEPLOY NOTE: After merge, confirm Redis service is running before API container
 # starts BullMQ connections: redis-cli -u $REDIS_URL ping (expected: PONG)

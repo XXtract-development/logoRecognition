@@ -1,6 +1,5 @@
 # TEST Environment - Self-contained for Coolify deployment
-# Server: Strawberry-Test (10.0.0.4)
-# Database: PostgreSQL on Strawberry (localhost:5432)
+# Database: PostgreSQL on the same server (localhost:5432)
 # Storage: MinIO with local volume (no Storage Box on test)
 
 services:

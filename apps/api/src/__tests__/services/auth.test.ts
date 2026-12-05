@@ -223,7 +223,7 @@ describe('Auth Service', () => {
       expect(result.user!.role).toBe('ADMIN');
     });
 
-    it('should normalize PHP-style $2y$ hashes to $2b$ before bcrypt.compare (xxtractdb03)', async () => {
+    it('should normalize PHP-style $2y$ hashes to $2b$ before bcrypt.compare (user database hash)', async () => {
       const { verifyPassword } = await import('../../services/auth');
       mockBcryptCompare.mockResolvedValueOnce(true as never);
 

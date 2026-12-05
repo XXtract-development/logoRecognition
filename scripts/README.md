@@ -107,7 +107,6 @@ Scripts voor setup en implementatie van features.
 
 **Implementation Scripts:**
 - `implement_complete_frontend.sh` - Frontend implementatie
-- `implement_us035_039_complete.sh` - User stories 35-39 implementatie
 - `implement-a-plus-plus-grade.sh` - A++ grade features
 - `update_all_stories.sh` - Update alle user stories
 

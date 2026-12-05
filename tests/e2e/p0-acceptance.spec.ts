@@ -5,7 +5,7 @@
  * All tests are tagged @P0 for selective execution:
  *   npx playwright test --grep @P0
  *
- * Environment: ACC (BASE_URL=https://logo-detection.acc.xxtract.com)
+ * Environment: ACC (BASE_URL set to the acceptance front end)
  * Tests use Playwright's APIRequestContext — no browser navigation required.
  */
 

@@ -27,7 +27,7 @@
 # erachter (`app-<uuid>-<tijdstempel>`), dus een vaste naam klopt na elke deploy
 # niet meer. Matchen gebeurt op het onveranderlijke voorste deel.
 #
-# PLAATSING: dit script hoort op `vanilla` in /usr/local/bin/. Het plaatsen is
+# PLAATSING: dit script hoort op de acceptatieserver in /usr/local/bin/. Het plaatsen is
 # een schrijfactie op de acceptatie-omgeving en wacht op expliciete toestemming.
 set -euo pipefail
 

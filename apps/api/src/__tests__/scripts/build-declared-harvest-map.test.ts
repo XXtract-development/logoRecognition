@@ -877,7 +877,7 @@ describe('AC1 — droogloop is de standaard', () => {
 describe('AC7 — ook het OOGST-script moet zijn container kunnen vinden', () => {
   // Dezelfde fout als in het kaartscript, alleen niet door de code review genoemd:
   // de containernaam draagt een deploy-tijdstempel en verandert bij elke uitrol.
-  // Gemeten op acceptatie: `ml-service-qsookwow8koko0kwg00g0cwk-203251989081`.
+  // Gemeten op acceptatie: `ml-service-<id>-<tijdstempel>`.
   // Een vaste naam raden geeft "no such container" — en dat leest een week lang
   // als "er gebeurt niets" in plaats van als een fout.
   const oogstScript = resolve(

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 /**
- * Postgres-integratie-testconfig (Story 13.7).
+ * Integratie-testconfig voor Postgres en MySQL (Story 13.7).
  *
  * BEWUST GESCHEIDEN van vitest.config.ts: de standaard-suite laadt
  * `src/__tests__/setup.ts`, dat `@prisma/client` VOLLEDIG mockt
@@ -10,9 +10,9 @@ import { defineConfig } from 'vitest/config';
  * onzichtbaar — precies het gat dat 13.7 dicht.
  *
  * Deze config gebruikt GEEN setupFiles en dus GEEN Prisma-mock: de tests draaien
- * tegen een échte Postgres (met pgvector), waarvan de lifecycle door
- * `scripts/run-pg-integration-tests.sh` wordt beheerd (container + migrate deploy
- * + DATABASE_URL). Opt-in via `npm run test:integration`; de snelle gemockte
+ * tegen échte Postgres (met pgvector) en MySQL, waarvan de lifecycle door
+ * `scripts/run-pg-integration-tests.sh` wordt beheerd (containers, migrate deploy,
+ * DATABASE_URL en AUTH-variabelen). Opt-in via `npm run test:integration`; de snelle gemockte
  * suite blijft onafhankelijk van een draaiende Postgres.
  */
 export default defineConfig({

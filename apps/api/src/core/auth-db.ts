@@ -1,6 +1,6 @@
 /**
  * MySQL Auth Database Connection
- * Connects to xxtractdb03 for user authentication against the xxtract-portal users table
+ * Connects to the user database for user authentication against the xxtract-portal users table
  */
 
 import mysql from 'mysql2/promise';

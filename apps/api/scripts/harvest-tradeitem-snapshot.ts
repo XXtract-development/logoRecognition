@@ -78,7 +78,7 @@ const SAFE_ID = /^\d+-\d+-\d+$/;
  * applicatie om te draaien. Zeven regels dubbel is goedkoper dan een script dat een
  * gegenereerde database-client nodig heeft om een cachesleutel te kunnen lezen.
  *
- * catalog.stage.xxtract.com -> stage ; catalog.acc.xxtract.com -> acc
+ * catalog.<omgeving>.<domein> -> <omgeving>
  */
 export function envTagFromCatalogBase(baseUrl: string): string {
   try {

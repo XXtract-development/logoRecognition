@@ -1,7 +1,7 @@
 /**
  * Authentication Service
  * JWT token generation and validation with bcrypt password hashing
- * Authenticates against xxtractdb03 MySQL users table (xxtract-portal credentials)
+ * Authenticates against the MySQL users table of the user database (xxtract-portal credentials)
  */
 
 import bcrypt from 'bcrypt';
@@ -17,7 +17,7 @@ const MAX_LOGIN_ATTEMPTS = 5;
 const LOGIN_WINDOW_MS = 60 * 1000; // 1 minute
 
 // Role mapping: MySQL int -> string
-// Role 3 is the standard XXtract employee profile in xxtractdb03; this is an
+// Role 3 is the standard XXtract employee profile in the user database; this is an
 // internal data-manager tool, so role 3 maps to ADMIN here (decision Friso,
 // 2026-06-05 — without it no central account could ever reach ADMIN).
 const ROLE_MAP: Record<number, string> = {
@@ -87,7 +87,7 @@ setInterval(() => {
  * Verify a password against a bcrypt hash
  */
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  // xxtractdb03 hashes are written by PHP (Laravel), which uses the $2y$
+  // Hashes in the user database are written by PHP (Laravel), which uses the $2y$
   // bcrypt prefix. Node bcrypt only accepts $2a$/$2b$ and rejects $2y$
   // outright, even though the algorithms are identical — normalize first.
   const normalized = hash.replace(/^\$2y\$/, '$2b$');
@@ -174,7 +174,7 @@ function clearLoginAttempts(ip: string): void {
 
 /**
  * Login user with email and password
- * Queries xxtractdb03.users table directly
+ * Queries the users table of the user database directly
  */
 export async function login(
   email: string,
@@ -192,7 +192,7 @@ export async function login(
   }
 
   try {
-    // Find user by email in xxtractdb03.users
+    // Find user by email in the users table
     const rows = await authQuery<UserRow[]>(
       'SELECT id, email, password, name, role, active, company FROM users WHERE email = ? LIMIT 1',
       [email.toLowerCase()]
@@ -211,7 +211,7 @@ export async function login(
       return { success: false, error: 'Account is disabled' };
     }
 
-    // Verify password (bcrypt hash in xxtractdb03)
+    // Verify password (bcrypt hash in the user database)
     const validPassword = await verifyPassword(password, user.password);
     if (!validPassword) {
       recordLoginAttempt(ip);
@@ -256,7 +256,7 @@ export async function login(
 }
 
 /**
- * Get user by ID from xxtractdb03.users
+ * Get user by ID from the users table
  */
 export async function getUserById(userId: string) {
   try {

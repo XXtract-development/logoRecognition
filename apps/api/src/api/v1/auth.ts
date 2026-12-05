@@ -1,7 +1,7 @@
 /**
  * Authentication API Routes
  * Handles login, logout, and current user info
- * Authenticates against xxtractdb03 MySQL users table
+ * Authenticates against the MySQL users table of the user database
  */
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';

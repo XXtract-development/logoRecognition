@@ -15,16 +15,16 @@
 # het slot in queue_harvest_declared.py een tweede start; die stopt met een
 # melding en wacht niet.
 #
-# PLAATSING: dit script hoort op `vanilla` in /usr/local/bin/. Het plaatsen is
+# PLAATSING: dit script hoort op de acceptatieserver in /usr/local/bin/. Het plaatsen is
 # een schrijfactie op de acceptatie-omgeving en wacht op expliciete toestemming.
 set -euo pipefail
 
 # De containernaam draagt een deploy-tijdstempel en verandert dus bij ELKE uitrol
-# (gemeten: `ml-service-qsookwow8koko0kwg00g0cwk-203251989081`). Een vaste naam
+# (gemeten: `ml-service-<id>-<tijdstempel>`). Een vaste naam
 # raden levert "no such container" op — precies de fout die de code review in het
 # kaartherbouwscript vond, en die daar een week lang als "er gebeurt niets" zou
 # hebben gelezen. Zoek daarom op prefix, net als het bestaande
-# `/usr/local/bin/keurmerk-harvest.sh` op vanilla al doet.
+# `/usr/local/bin/keurmerk-harvest.sh` op die server al doet.
 CONTAINER_PREFIX="${ML_CONTAINER_PREFIX:-ml-service-qsookwow8koko0kwg00g0cwk-}"
 CONTAINER="${ML_CONTAINER:-}"
 
