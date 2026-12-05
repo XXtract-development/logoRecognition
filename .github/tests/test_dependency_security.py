@@ -43,7 +43,7 @@ class Removed(unittest.TestCase):
 class Pinned(unittest.TestCase):
     def test_cap3_vitest(self):
         for name in ["vitest", "@vitest/ui", "@vitest/coverage-v8"]:
-            self.assertEqual(resolved(name), {"2.1.9"}, name)
+            self.assertEqual(resolved(name), {"4.1.12"}, name)
 
     def test_cap4_vite_direct(self):
         importer = LOCK.split("\n  apps/web:\n")[1].split("\n  packages/")[0]
