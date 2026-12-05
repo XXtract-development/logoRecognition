@@ -51,12 +51,12 @@ ABSENT_OK = {"@grpc/grpc-js", "joi", "protobufjs", "basic-ftp", "ip-address", "l
 # Direct dependencies: the minimum each manifest must allow. A caret range must keep this major and a lower
 # bound at or above the minimum; @playwright/test must be an exact version.
 MINIMUMS = {
-    "package.json": {"@playwright/test": "1.59.1", "concurrently": "9.2.5"},
+    "package.json": {"@playwright/test": "1.61.1", "concurrently": "9.2.5"},
     "apps/api/package.json": {"axios": "1.20.0", "mysql2": "3.22.0"},
     "apps/web/package.json": {
         "axios": "1.20.0",
         "react-router-dom": "6.30.6",
-        "@playwright/test": "1.59.1",
+        "@playwright/test": "1.61.1",
         "workbox-build": "7.4.1",
         "postcss": "8.5.18",
     },
@@ -142,6 +142,11 @@ class Floors(unittest.TestCase):
                     self.assertRegex(spec, r"^\^\d+\.\d+\.\d+$", f"{path}: {name}")
                     self.assertEqual(version(spec[1:])[0], version(minimum)[0], f"{path}: {name} changed major")
                 self.assertGreaterEqual(version(spec.lstrip("^")), version(minimum), f"{path}: {name}")
+
+    def test_playwright_is_at_least_1_61_1(self):
+        # 1.61.0 is the first release that supports Chromium on the ubuntu-26.04 CI runner; 1.61.1 is the version in use.
+        for path in ["package.json", "apps/web/package.json"]:
+            self.assertGreaterEqual(version(manifest(path)["@playwright/test"]), version("1.61.1"), path)
 
     def test_playwright_is_one_version_everywhere(self):
         root = manifest("package.json")["@playwright/test"]
