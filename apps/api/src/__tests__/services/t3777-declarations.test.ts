@@ -253,6 +253,20 @@ describe('T3777 declaration provider (8-3D)', () => {
   // key-from-env target market (AC5)
   // -------------------------------------------------------------------------
   describe('env-driven URL', () => {
+    it.each([undefined, ''])(
+      'without a catalog base (%s) calls an unresolvable host, never a real environment',
+      async (value) => {
+        if (value === undefined) delete process.env.CATALOG_API_BASE;
+        else process.env.CATALOG_API_BASE = value;
+        fetchMock.mockResolvedValue(okXml(ACC_XML));
+
+        await resolveDeclarations(GTIN);
+        expect(fetchMock.mock.calls[0][0]).toBe(
+          'https://catalog.unset.invalid/api/tradeitemxml/8718989000000-08718989912451-528'
+        );
+      }
+    );
+
     it('uses T3777_TARGET_MARKET and CATALOG_API_BASE from env', async () => {
       process.env.T3777_TARGET_MARKET = '276';
       process.env.CATALOG_API_BASE = 'https://catalog.staging.example.com/';

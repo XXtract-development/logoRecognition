@@ -58,8 +58,8 @@ class WorkflowShapeTests(unittest.TestCase):
         self.assertEqual(cond, "github.ref == 'refs/heads/acc' && "
                                "(github.event_name == 'push' || github.event_name == 'workflow_dispatch')")
 
-    def test_job_may_only_write_contents(self):
-        self.assertEqual(deploy_job()['permissions'], {'contents': 'write'})
+    def test_job_may_write_contents_and_only_read_runs(self):
+        self.assertEqual(deploy_job()['permissions'], {'contents': 'write', 'actions': 'read'})
 
     def test_job_moves_branch_with_script_and_commit_sha(self):
         steps = deploy_job()['steps']

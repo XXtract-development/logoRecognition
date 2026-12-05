@@ -9,6 +9,19 @@ import nutriscore_measure as m  # noqa: E402
 SECRET = "nutriscore-test:SUPERSECRETVALUE"
 
 
+def test_base_url_comes_from_the_environment(monkeypatch):
+    import importlib
+
+    monkeypatch.delenv("LOGO_BASE_URL", raising=False)
+    assert importlib.reload(m).BASE == "http://localhost:8010"
+    monkeypatch.setenv("LOGO_BASE_URL", "https://logo.example.com/")
+    assert importlib.reload(m).BASE == "https://logo.example.com"
+    monkeypatch.setenv("LOGO_BASE_URL", "")
+    assert importlib.reload(m).BASE == "http://localhost:8010"
+    monkeypatch.undo()
+    importlib.reload(m)
+
+
 def test_key_is_part_after_first_colon():
     assert m.parse_key(SECRET) == "SUPERSECRETVALUE"
     assert m.parse_key("naam:a:b") == "a:b"
